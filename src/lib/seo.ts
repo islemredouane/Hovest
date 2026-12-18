@@ -11,7 +11,7 @@ export function getSiteUrl(): string {
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : undefined) ||
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined) ||
-    "https://hovest.dz";
+    "https://hovest.vercel.app";
   return raw.replace(/\/+$/, "");
 }
 

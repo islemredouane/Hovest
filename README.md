@@ -1,3 +1,5 @@
+<a id="top"></a>
+
 <div align="center">
 
 <img src=".github/assets/banner.webp" alt="HOVEST — Wear Your Narrative Streetwear Storefront" width="100%" />
@@ -9,10 +11,11 @@
 **Architectural Algerian streetwear storefront, interactive drop showcase, 69-wilaya COD checkout, and private operations studio — crafted in Oran 31000.**
 
 <p>
+  <a href="https://hovest.vercel.app/en"><img src="https://img.shields.io/badge/Live_Store-hovest.vercel.app-0A5649?style=for-the-badge&logo=vercel&logoColor=F4F2ED" alt="Live on Vercel" /></a>
   <img src="https://img.shields.io/badge/Next.js-16.5.1-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/React-19.3.1-0A5649?style=for-the-badge&logo=react&logoColor=F4F2ED" alt="React 19" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-4.3-0E0F0E?style=for-the-badge&logo=tailwindcss&logoColor=C7B8EA" alt="Tailwind CSS 4" />
-  <img src="https://img.shields.io/badge/TypeScript-5-111211?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5" />
+  <img src="https://img.shields.io/badge/PWA-Standalone_%26_Offline-0A5649?style=for-the-badge&labelColor=111211" alt="PWA Ready" />
   <img src="https://img.shields.io/badge/Locales-EN_%C2%B7_FR_%C2%B7_AR-C7B8EA?style=for-the-badge&labelColor=0A5649" alt="Trilingual EN FR AR" />
   <img src="https://img.shields.io/badge/Origin-Oran_31000%2C_DZ-0A5649?style=for-the-badge" alt="Oran 31000 Algeria" />
 </p>
@@ -131,9 +134,9 @@
     <td width="50%" valign="top">
       <h3>Motion, Social Proof & Accessibility</h3>
       <ul>
-        <li><strong>Curated Social Proof & Filter Drawer:</strong> 3-card initial grid with <code>+3 Load More</code>, clickable photo lightbox, and category/photo filters inside <code>ReviewsDrawer</code>.</li>
-        <li><strong>Circular Theme Reveal:</strong> Smooth View Transitions API circular spread originating from the theme toggle button.</li>
-        <li><strong>Motion & Scroll Physics:</strong> Scroll progress rail, subtle magnetic pills, spotlight hover cards, kinetic display typography, and Lenis smooth scrolling.</li>
+        <li><strong>Verified COD Social Proof:</strong> Curated 3-card initial grid with <code>+3 Load More</code>, clickable photo lightbox, and category/photo filters inside <code>ReviewsDrawer</code>.</li>
+        <li><strong>Progressive Web App (PWA):</strong> Installable app shell (<code>manifest.webmanifest</code>, <code>sw.js</code>, offline fallback, safe-area iOS header coverage, and iOS Add-to-Home-Screen guide).</li>
+        <li><strong>Circular Theme Reveal & Motion Physics:</strong> Smooth View Transitions API circular spread, scroll progress rail, magnetic pills, kinetic display typography, and Lenis smooth scrolling.</li>
         <li><strong>Command Search (⌘K / Ctrl+K):</strong> Instant overlay filtering drops, colorways, archives, and pages with tactile badges.</li>
         <li><strong>Hydration-Safe Trilingual RTL:</strong> Deterministic SSR across <code>en</code>, <code>fr</code>, and <code>ar</code>, RTL-specific marquee keyframes, and reduced-motion support.</li>
       </ul>
@@ -290,8 +293,11 @@ Every shareable route generates its own `1200×630` PNG social card via `src/lib
 .
 ├── .github/assets/                 # README banner, stats, preview & multi-screen showcase assets
 ├── public/
+│   ├── icons/                      # Standard (192/512) & maskable (512) PNG PWA launcher icons
 │   ├── images/hovest/              # Brand marks (badge, logotypes) & editorial product media
-│   └── llms.txt                    # AI Engine Optimization (AEO) brand & catalog summary
+│   ├── llms.txt                    # AI Engine Optimization (AEO) brand & catalog summary
+│   ├── offline.html                # Self-contained EN/FR/AR (RTL) offline fallback shell
+│   └── sw.js                       # Production service worker (Network-First pages + SWR media)
 ├── src/
 │   ├── app/
 │   │   ├── [locale]/               # Trilingual routes: en (default), fr, ar
@@ -312,6 +318,7 @@ Every shareable route generates its own `1200×630` PNG social card via `src/lib
 │   ├── components/
 │   │   ├── admin/                  # OpsDashboard & order fulfillment controls
 │   │   ├── motion/                 # KineticText, MagneticPill, MarqueeTicker, SlideToConfirm, Lenis
+│   │   ├── pwa/                    # PwaRuntime connectivity/update pills, iOS guide & install button
 │   │   ├── seo/                    # JsonLd structured schema components
 │   │   ├── storefront/             # HeroFlagship, BagDrawer, CommunityProofStrip, ReviewsDrawer, CommandSearch
 │   │   └── ui/                     # Accessible primitives (Button, Badge, HovestSelect, QuantityStepper)
@@ -333,8 +340,26 @@ Every shareable route generates its own `1200×630` PNG social card via `src/lib
 
 <div align="center">
 
-**HOVEST™ Streetwear Studio** — Oran 31000, Algeria
+<a href="https://hovest.vercel.app/en">
+  <img src=".github/assets/footer.webp" alt="HOVEST™ — Oran 31000 Architectural Streetwear Studio — Live at hovest.vercel.app/en" width="100%" />
+</a>
 
-Instagram [`@hovesst`](https://instagram.com/hovesst) • TikTok [`@hovestt`](https://tiktok.com/@hovestt) • Web [`hovest.dz`](https://hovest.dz)
+<br /><br />
+
+<p>
+  <a href="https://hovest.vercel.app/en"><img src="https://img.shields.io/badge/LIVE_STORE-hovest.vercel.app/en-0A5649?style=for-the-badge&logo=vercel&logoColor=F4F2ED" alt="Live Store" /></a>
+  <a href="https://www.instagram.com/hovesst/"><img src="https://img.shields.io/badge/Instagram-@hovesst-111211?style=for-the-badge&logo=instagram&logoColor=C7B8EA" alt="Instagram" /></a>
+  <a href="https://www.tiktok.com/@hovestt"><img src="https://img.shields.io/badge/TikTok-@hovestt-111211?style=for-the-badge&logo=tiktok&logoColor=F4F2ED" alt="TikTok" /></a>
+  <a href="https://www.facebook.com/hoveestt/"><img src="https://img.shields.io/badge/Facebook-Hovest-111211?style=for-the-badge&logo=facebook&logoColor=F4F2ED" alt="Facebook" /></a>
+  <a href="https://linktr.ee/hovest"><img src="https://img.shields.io/badge/Linktree-@hovest-0A5649?style=for-the-badge&logo=linktree&logoColor=C7B8EA" alt="Linktree" /></a>
+</p>
+
+<p>
+  <sub>
+    <strong>HOVEST™ Streetwear Studio</strong> • <code>35.6971° N, 0.6308° W</code> — Oran 31000, Algeria &nbsp;|&nbsp;
+    340 GSM Combed Cotton &nbsp;|&nbsp; ZR Express 69-Wilaya COD &nbsp;|&nbsp;
+    <a href="#top">Back to Top ↑</a>
+  </sub>
+</p>
 
 </div>
