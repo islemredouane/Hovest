@@ -48,6 +48,10 @@
 - **Focused Product Taxonomy:** Dedicated `/drops` (active stock), `/archive` (past editions `2025–SS26`), `/lookbook` (studio editorials & community colorway poll), `/atelier` (340 GSM craftsmanship & ZR Express COD transparency), and `/track` (direct receipt & WhatsApp lookup).
 - **Hardened Server APIs & Operations Console:** Cookie-authenticated HMAC-SHA256 admin workspace (`/[locale]/admin`), constant-time PIN verification, rate-limited endpoints, atomic JSON file storage (`.hovest-data/`), and optional Supabase + Telegram instant order notifications.
 
+<div align="center">
+  <img src=".github/assets/preview.webp" alt="HOVEST Storefront on Desktop Browser and Mobile Device" width="100%" />
+</div>
+
 ---
 
 <a id="core-features"></a>
@@ -192,7 +196,7 @@ Every shareable route generates its own `1200×630` PNG social card via `src/lib
 
 ```text
 .
-├── .github/assets/                 # README visual banner & platform metrics cards
+├── .github/assets/                 # README banner, desktop/mobile preview & metrics cards
 ├── public/
 │   ├── images/hovest/              # Brand marks (badge, logotypes) & editorial product media
 │   └── llms.txt                    # AI Engine Optimization (AEO) brand & catalog summary
