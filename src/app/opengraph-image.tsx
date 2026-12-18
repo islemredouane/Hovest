@@ -10,8 +10,8 @@ export default async function Image() {
     headline: "WEAR YOUR NARRATIVE.",
     subline: "ARCHITECTURAL STREETWEAR",
     description:
-      "340 GSM heavyweight 100% combed cotton boxy hoodies. 15 Urban Legacy colorways & ZR Express 58-wilaya Cash on Delivery.",
-    specs: ["340 GSM COTTON", "58 WILAYAS COD", "3,800 DZD"],
+      "340 GSM heavyweight 100% combed cotton boxy hoodies. 15 Urban Legacy colorways & ZR Express 69-wilaya Cash on Delivery.",
+    specs: ["340 GSM COTTON", "69 WILAYAS COD", "3,800 DZD"],
     photoPath: "/images/hovest/urban-legacy-forest.jpg",
     secondaryPhotoPath: "/images/hovest/new-person-lifestyle.jpg",
     photoLabel: "URBAN LEGACY",

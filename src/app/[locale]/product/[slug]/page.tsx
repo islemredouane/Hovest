@@ -455,16 +455,16 @@ function ProductDetailContent() {
             </div>
           </div>
 
-          {/* Compact Shipping Summary Strip (Full 58-Wilaya Simulator stays in bottom Tarifs ZR tab) */}
+          {/* Compact Shipping Summary Strip (Full 69-Wilaya Simulator stays in bottom Tarifs ZR tab) */}
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-hairline bg-surface/55 px-4 py-3 text-xs">
             <span className="inline-flex items-center gap-2 text-ink font-medium">
               <Truck className="h-4 w-4 text-emerald-brand shrink-0" />
               <span>
                 {t3(
                   locale,
-                  `ZR Express 58 wilayas from 300 DZD (${selectedWilaya.code}: ${formatDZD(shippingFee, locale)})`,
-                  `ZR Express 58 wilayas dès 300 DA (${selectedWilaya.code} : ${formatDZD(shippingFee, locale)})`,
-                  "توصيل ZR Express لـ 58 ولاية ابتداءً من 300 دج"
+                  `ZR Express 69 wilayas from 300 DZD (${selectedWilaya.code}: ${formatDZD(shippingFee, locale)})`,
+                  `ZR Express 69 wilayas dès 300 DA (${selectedWilaya.code} : ${formatDZD(shippingFee, locale)})`,
+                  "توصيل ZR Express لـ 69 ولاية ابتداءً من 300 دج"
                 )}
               </span>
             </span>

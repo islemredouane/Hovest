@@ -310,7 +310,7 @@ export function MobileMenu({
                         TikTok
                       </a>
                     </div>
-                    <span dir="ltr">58 WILAYAS • COD DZ</span>
+                    <span dir="ltr">69 WILAYAS • COD DZ</span>
                   </div>
                 </div>
               </motion.div>

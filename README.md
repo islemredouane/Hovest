@@ -6,7 +6,7 @@
 
 # **HOVEST™** — *Wear Your Narrative*
 
-**Architectural Algerian streetwear storefront, interactive drop showcase, 58-wilaya COD checkout, and private operations studio — crafted in Oran 31000.**
+**Architectural Algerian streetwear storefront, interactive drop showcase, 69-wilaya COD checkout, and private operations studio — crafted in Oran 31000.**
 
 <p>
   <img src="https://img.shields.io/badge/Next.js-16.5.1-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
@@ -36,7 +36,7 @@
 
 ## Overview
 
-**HOVEST™** is the flagship full-stack web platform and order-management studio for Algeria's architectural streetwear label based in **Oran (`35.6971° N, 0.6308° W`)**. Built with Next.js App Router, React 19, Motion, GSAP, and Tailwind CSS v4, the storefront delivers a tactile, editorial shopping experience tailored for mobile-first buyers and collectors across all **58 Algerian wilayas** with **Cash on Delivery (COD)**.
+**HOVEST™** is the flagship full-stack web platform and order-management studio for Algeria's architectural streetwear label based in **Oran (`35.6971° N, 0.6308° W`)**. Built with Next.js App Router, React 19, Motion, GSAP, and Tailwind CSS v4, the storefront delivers a tactile, editorial shopping experience tailored for mobile-first buyers and collectors across all **69 Algerian wilayas** with **Cash on Delivery (COD)**.
 
 <div align="center">
   <img src=".github/assets/stats.webp" alt="HOVEST Platform Key Metrics" width="100%" />
@@ -44,7 +44,7 @@
 
 ### Key Architectural Highlights
 
-- **Zero-Friction Algerian COD Flow:** Action-first Bag drawer with ready-to-dispatch quick picks, interactive size & quantity selection, visual Stop-Desk vs Home delivery switcher across all 58 wilayas, automatic multi-piece bundle savings (`-400 DZD`), and thermal-inspired **Atelier Ticket** receipts with PNG export & WhatsApp sharing.
+- **Zero-Friction Algerian COD Flow:** Action-first Bag drawer with ready-to-dispatch quick picks, interactive size & quantity selection, visual Stop-Desk vs Home delivery switcher across all 69 wilayas, automatic multi-piece bundle savings (`-400 DZD`), and thermal-inspired **Atelier Ticket** receipts with PNG export & WhatsApp sharing.
 - **Trilingual First-Class Experience:** Default **English (`/en`)**, **French (`/fr`)**, and native **RTL Arabic (`/ar`)** routes with paired geometric & Arabic display typography (`Alexandria`, `IBM Plex Sans Arabic`) and dedicated RTL marquee keyframes.
 - **Verified COD Social Proof:** Curated 3-card initial delivery grid (`CommunityProofStrip`) with controlled `+3 Load More` expansion, customer fit telemetry (`height · weight · size`), clickable photo lightbox verification, and a filterable slide-over `ReviewsDrawer`.
 - **Private Operations Studio & Hardened APIs:** Cookie-authenticated HMAC-SHA256 admin workspace (`/[locale]/admin`), timing-safe PIN verification, rate-limited endpoints, atomic persistence, and Telegram + Supabase integrations.
@@ -69,7 +69,7 @@
       </p>
     </td>
     <td width="50%" valign="top">
-      <h3>58-Wilaya COD Checkout & Action Bag</h3>
+      <h3>69-Wilaya COD Checkout & Action Bag</h3>
       <img src=".github/assets/screen-checkout.webp" alt="HOVEST Slide-to-Confirm COD Checkout and Bag Drawer" width="100%" />
       <p>
         Distraction-free Cash on Delivery checkout with automatic Stop-Desk vs Home savings, promo validation, <code>SlideToConfirm</code> gesture, and an action-first Bag drawer with in-stock quick picks even when empty.
@@ -124,7 +124,7 @@
         <li><strong>Hero Narrative Deck:</strong> Full-viewport editorial photography with dual-layer directional contrast scrims, manual look switching, and a balanced 3-pill mobile quick bar.</li>
         <li><strong>Active Drop & Colorway Matrix:</strong> 15 structured swatches for <em>Urban Legacy</em>, <em>New Person</em> heavy fleece, and signature starter packs.</li>
         <li><strong>Fit Concierge & Size Guide:</strong> Interactive height/weight & boxy fit calculator paired with live wilaya Stop-Desk / Home pricing.</li>
-        <li><strong>Slide-to-Confirm COD Checkout:</strong> 58-wilaya selector, promo code validation, multi-item bundle discount, and downloadable PNG Atelier Ticket receipts.</li>
+        <li><strong>Slide-to-Confirm COD Checkout:</strong> 69-wilaya selector, promo code validation, multi-item bundle discount, and downloadable PNG Atelier Ticket receipts.</li>
         <li><strong>Action-First Bag Drawer:</strong> Undo-removal toast, live bundle progress bar, and curated in-stock quick picks when empty.</li>
       </ul>
     </td>
@@ -180,7 +180,7 @@ The private operations dashboard (`/[locale]/admin` → `OpsDashboard`) provides
 | **2. Catalog & Stock** | Add new pieces, edit DZD pricing inline, toggle `active` vs `archive` drop status, and flip per-colorway `inStock` availability with live server sync (`PATCH /api/store-config`). |
 | **3. Promos** | Create fixed-amount (`DZD`) or percentage (`%`) promo codes and toggle active campaigns in real time. |
 | **4. VIP & Poll** | Live community next-colorway poll vote breakdown + searchable VIP waitlist and sold-out restock alert contacts with 1-click clipboard export. |
-| **5. ZR Express (58)** | Update the studio WhatsApp confirmation line and adjust Stop-Desk or Home delivery tariffs across all 58 Algerian wilayas. |
+| **5. ZR Express (69)** | Update the studio WhatsApp confirmation line and adjust Stop-Desk or Home delivery tariffs across all 69 Algerian wilayas. |
 
 ### API Endpoints
 
@@ -272,7 +272,7 @@ Every shareable route generates its own `1200×630` PNG social card via `src/lib
 | Route Pattern | Open Graph & Twitter Files | Card Focus |
 | :--- | :--- | :--- |
 | `/` & `/[locale]` | `src/app/opengraph-image.tsx` • `src/app/[locale]/opengraph-image.tsx` | Localized flagship banner (`URBAN LEGACY` + `NEW PERSON`) |
-| `/[locale]/drops` | `src/app/[locale]/drops/opengraph-image.tsx` & `twitter-image.tsx` | Active FW26/27 Drops (`340 GSM` • `15 Colorways` • `58 Wilayas`) |
+| `/[locale]/drops` | `src/app/[locale]/drops/opengraph-image.tsx` & `twitter-image.tsx` | Active FW26/27 Drops (`340 GSM` • `15 Colorways` • `69 Wilayas`) |
 | `/[locale]/archive` | `src/app/[locale]/archive/opengraph-image.tsx` & `twitter-image.tsx` | Studio Editions `2025–SS26` gallery card |
 | `/[locale]/lookbook` | `src/app/[locale]/lookbook/opengraph-image.tsx` & `twitter-image.tsx` | Oran Studio Lookbook editorial spread |
 | `/[locale]/atelier` | `src/app/[locale]/atelier/opengraph-image.tsx` & `twitter-image.tsx` | 340 GSM Craftsmanship, Lilac Mailers & COD Delivery |
@@ -318,7 +318,7 @@ Every shareable route generates its own `1200×630` PNG social card via `src/lib
 │   ├── data/
 │   │   ├── catalog.ts              # Product definitions, 15 colorways, specs & sizing tables
 │   │   ├── reviews.ts              # Verified COD customer delivery reports & fit telemetry
-│   │   └── wilayas.ts              # All 58 Algerian wilayas with Stop-Desk & Home COD tariffs
+│   │   └── wilayas.ts              # All 69 Algerian wilayas (01–69) with Stop-Desk & Home COD tariffs
 │   └── lib/
 │       ├── i18n/                   # Locale config (en, fr, ar) & complete trilingual dictionaries
 │       ├── server/                 # admin-auth.ts, hovest-db.ts, rate-limit.ts

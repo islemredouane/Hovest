@@ -199,7 +199,7 @@ export default async function ProductOgImage({
                 fontWeight: 800,
               }}
             >
-              ZR EXPRESS • 58 WILAYAS
+              ZR EXPRESS • 69 WILAYAS
             </div>
           </div>
         </div>

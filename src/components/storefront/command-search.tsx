@@ -387,7 +387,7 @@ export function CommandSearch({
                             onClick={() => handleScopeChange("wilayas")}
                             className="font-mono text-[10px] text-emerald-brand hover:underline cursor-pointer"
                           >
-                            {t3(locale, "View all 58 wilayas →", "Voir les 58 wilayas →", "عرض 58 ولاية ←")}
+                            {t3(locale, "View all 69 wilayas →", "Voir les 69 wilayas →", "عرض 69 ولاية ←")}
                           </button>
                         )}
                       </div>

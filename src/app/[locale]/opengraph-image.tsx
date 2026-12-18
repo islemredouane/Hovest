@@ -25,12 +25,12 @@ export default async function LocaleOgImage({
     description: t3(
       typedLocale,
       "Architectural streetwear designed in Oran. Heavyweight combed cotton, frosted lilac packaging & ZR Express Cash on Delivery.",
-      "Mode urbaine architecturale conçue à Oran. Coton peigné lourd, pochette lilas givrée & livraison ZR Express COD 58 wilayas.",
-      "Architectural streetwear from Oran (31000). 340 GSM 100% cotton hoodies & ZR Express 58-wilaya Cash on Delivery."
+      "Mode urbaine architecturale conçue à Oran. Coton peigné lourd, pochette lilas givrée & livraison ZR Express COD 69 wilayas.",
+      "Architectural streetwear from Oran (31000). 340 GSM 100% cotton hoodies & ZR Express 69-wilaya Cash on Delivery."
     ),
     specs: [
       "340 GSM COTTON",
-      "58 WILAYAS COD",
+      "69 WILAYAS COD",
       typedLocale === "fr" ? "3 800 DA" : "3,800 DZD",
     ],
     photoPath: "/images/hovest/urban-legacy-forest.jpg",

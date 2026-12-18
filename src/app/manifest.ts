@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "HOVEST™ — WEAR YOUR NARRATIVE",
     short_name: "HOVEST",
     description:
-      "Architectural streetwear founded in Oran (31000). 340 GSM 100% cotton & ZR Express delivery across 58 wilayas.",
+      "Architectural streetwear founded in Oran (31000). 340 GSM 100% cotton & ZR Express delivery across 69 wilayas.",
     start_url: "/en",
     display: "standalone",
     background_color: "#F4F2ED",

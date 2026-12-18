@@ -107,7 +107,7 @@ export function Footer({
             <Link href={`/${locale}/atelier`} className="hover:text-emerald-brand transition-colors">
               {dict.nav.atelier}
             </Link>
-            <span dir="ltr">ZR EXPRESS • 58 WILAYAS COD</span>
+            <span dir="ltr">ZR EXPRESS • 69 WILAYAS COD</span>
           </div>
         </div>
       </footer>
@@ -335,7 +335,7 @@ export function Footer({
                 </button>
               </div>
               <div className="pt-1 font-mono text-[11px] text-muted">
-                <span>ZR Express • 58 Wilayas COD</span>
+                <span>ZR Express • 69 Wilayas COD</span>
               </div>
             </div>
           </div>

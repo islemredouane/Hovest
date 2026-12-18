@@ -65,7 +65,7 @@ export default async function AtelierPage({
           },
           {
             icon: Truck,
-            title: "تغطية 58/69 ولاية عبر ZR Express",
+            title: "تغطية 69 ولاية عبر ZR Express",
             desc: "توصيل للمنزل أو استلام من أقرب مكتب Stopdesk بأسعار مخفضة تبدأ من 300 دج لوهران و400 دج للعاصمة.",
           },
         ]
@@ -88,7 +88,7 @@ export default async function AtelierPage({
             },
             {
               icon: Truck,
-              title: "Réseau ZR Express 58/69 Wilayas",
+              title: "Réseau ZR Express 69 Wilayas",
               desc: "Expédition quotidienne depuis Oran (31000) vers domicile ou bureau Stopdesk dès 300 DA (Oran) et 400 DA (Alger).",
             },
           ]
@@ -110,7 +110,7 @@ export default async function AtelierPage({
             },
             {
               icon: Truck,
-              title: "ZR Express Across 58/69 Wilayas",
+              title: "ZR Express Across 69 Wilayas",
               desc: "Daily dispatch from Oran (31000) to your door or nearest Stopdesk pickup branch starting at 300 DZD (Oran) and 400 DZD (Algiers).",
             },
           ];

@@ -56,9 +56,9 @@ export function CommunityProofStrip({ locale }: { locale: Locale }) {
             <p className="font-mono text-xs uppercase tracking-[0.18em] text-emerald-brand">
               {t3(
                 locale,
-                "VERIFIED DELIVERIES • 58 WILAYAS",
-                "LIVRAISONS VÉRIFIÉES • 58 WILAYAS",
-                "ثقة وتوصيلات حقيقية • 58 ولاية"
+                "VERIFIED DELIVERIES • 69 WILAYAS",
+                "LIVRAISONS VÉRIFIÉES • 69 WILAYAS",
+                "ثقة وتوصيلات حقيقية • 69 ولاية"
               )}
             </p>
             <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight">

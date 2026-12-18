@@ -159,7 +159,7 @@ export default function ArchivePage() {
               locale,
               "340 GSM hoodies in stock across 15 colorways, delivered Cash on Delivery via ZR Express.",
               "Sweats 340 GSM disponibles immédiatement en 15 coloris, paiement à la livraison ZR Express.",
-              "هوديز 340 GSM متوفرة بـ 15 لوناً مع التوصيل عبر ZR Express لـ 58 ولاية."
+              "هوديز 340 GSM متوفرة بـ 15 لوناً مع التوصيل عبر ZR Express لـ 69 ولاية."
             )}
           </p>
         </div>

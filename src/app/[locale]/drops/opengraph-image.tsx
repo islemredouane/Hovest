@@ -19,8 +19,8 @@ export default async function DropsOgImage({
     subline: "URBAN LEGACY & NEW PERSON",
     description: t3(
       typedLocale,
-      "Immediate 24–72h ZR Express dispatch across 58 wilayas. Pick from 15 colorways and inspect before paying cash.",
-      "Pièces prêtes à expédier sous 24–72h via ZR Express vers 58 wilayas. 15 coloris au choix & paiement après vérification.",
+      "Immediate 24–72h ZR Express dispatch across 69 wilayas. Pick from 15 colorways and inspect before paying cash.",
+      "Pièces prêtes à expédier sous 24–72h via ZR Express vers 69 wilayas. 15 coloris au choix & paiement après vérification.",
       "Ready-to-ship 340 GSM boxy hoodies in 15 colorways with 24–72h Cash on Delivery across Algeria."
     ),
     specs: ["URBAN LEGACY", "NEW PERSON", typedLocale === "fr" ? "3 800 DA" : "3,800 DZD"],

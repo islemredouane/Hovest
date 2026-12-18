@@ -9,7 +9,7 @@ import {
   type ProductItem,
   type PromoCode,
 } from "@/data/catalog";
-import { WILAYA_RATES, type WilayaRate } from "@/data/wilayas";
+import { mergeWilayaRates, WILAYA_RATES, type WilayaRate } from "@/data/wilayas";
 
 export interface CartItem {
   key: string;
@@ -354,7 +354,7 @@ export const useHovestStore = create<HovestState>()(
             ? { products: config.products }
             : {}),
           ...(Array.isArray(config.wilayas) && config.wilayas.length > 0
-            ? { wilayas: config.wilayas }
+            ? { wilayas: mergeWilayaRates(config.wilayas) }
             : {}),
           ...(Array.isArray(config.promoCodes) && config.promoCodes.length > 0
             ? { promoCodes: config.promoCodes }
@@ -370,6 +370,14 @@ export const useHovestStore = create<HovestState>()(
     {
       name: "hovest-store-v1",
       skipHydration: true,
+      merge: (persistedState, currentState) => {
+        const persisted = (persistedState ?? {}) as Partial<HovestState>;
+        return {
+          ...currentState,
+          ...persisted,
+          wilayas: mergeWilayaRates(persisted.wilayas),
+        };
+      },
       partialize: (state) => ({
         theme: state.theme,
         cart: state.cart,

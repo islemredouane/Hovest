@@ -763,7 +763,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
             { id: "catalog", label: t3(locale, "Catalog & Stock", "Catalogue & Stock", "المنتجات والمخزون") },
             { id: "promos", label: t3(locale, `Promos (${promoCodes.length})`, `Promos (${promoCodes.length})`, `الأكواد (${promoCodes.length})`) },
             { id: "vip", label: t3(locale, "VIP & Poll", "VIP & Sondage", `VIP (${vipLeads.length})`) },
-            { id: "zrexpress", label: "ZR Express (58)" },
+            { id: "zrexpress", label: "ZR Express (69)" },
           ].map((t) => {
             const active = activeAdminTab === t.id;
             return (
@@ -1709,7 +1709,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
           </div>
         </Tabs.Content>
 
-        {/* Tab 5: Owner WhatsApp + ZR Express 58-Wilaya Table */}
+        {/* Tab 5: Owner WhatsApp + ZR Express 69-Wilaya Table */}
         <Tabs.Content value="zrexpress" className="hovest-tab-content space-y-6">
           <div className="rounded-2xl border border-hairline bg-elevated p-5 flex flex-col sm:flex-row sm:items-end gap-4">
             <label className="w-full sm:flex-1 space-y-1.5">
@@ -1754,9 +1754,9 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
               onChange={(e) => setWilayaSearch(e.target.value)}
               placeholder={t3(
                 locale,
-                "Filter 58 wilayas (e.g. 31, Oran, Algiers, وهران)...",
-                "Filtrer les 58 wilayas (ex : 31, Oran, Alger, وهران)...",
-                "بحث في 58 ولاية (مثال: 31، وهران، الجزائر)..."
+                "Filter 69 wilayas (e.g. 31, Oran, Algiers, وهران)...",
+                "Filtrer les 69 wilayas (ex : 31, Oran, Alger, وهران)...",
+                "بحث في 69 ولاية (مثال: 31، وهران، الجزائر)..."
               )}
               className="w-full max-w-sm rounded-xl border border-hairline bg-elevated px-4 py-2.5 text-xs focus:border-emerald-brand focus:outline-none"
             />

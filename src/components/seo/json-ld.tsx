@@ -40,9 +40,9 @@ export function StoreOrganizationJsonLd({ locale }: { locale: Locale }) {
         slogan: "WEAR YOUR NARRATIVE",
         description: t3(
           locale,
-          "Architectural streetwear studio founded in Oran (31000). Heavyweight 340 GSM boxy hoodies with Cash on Delivery via ZR Express across 58 wilayas in Algeria.",
-          "Marque streetwear architecturale fondée à Oran (31000). Sweats à capuche en molleton lourd 340 GSM coupe boxy et paiement à la livraison ZR Express vers 58 wilayas.",
-          "علامة ستريت وير معمارية تأسست في وهران (31000). هوديز قطن ثقيل 340 GSM بقصة بوكسي وتوصيل مع الدفع عند الاستلام لـ 58 ولاية عبر ZR Express."
+          "Architectural streetwear studio founded in Oran (31000). Heavyweight 340 GSM boxy hoodies with Cash on Delivery via ZR Express across 69 wilayas in Algeria.",
+          "Marque streetwear architecturale fondée à Oran (31000). Sweats à capuche en molleton lourd 340 GSM coupe boxy et paiement à la livraison ZR Express vers 69 wilayas.",
+          "علامة ستريت وير معمارية تأسست في وهران (31000). هوديز قطن ثقيل 340 GSM بقصة بوكسي وتوصيل مع الدفع عند الاستلام لـ 69 ولاية عبر ZR Express."
         ),
         foundingLocation: {
           "@type": "Place",

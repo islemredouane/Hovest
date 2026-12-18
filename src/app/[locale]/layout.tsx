@@ -32,9 +32,9 @@ export async function generateMetadata({
     ),
     description: t3(
       typedLocale,
-      "Architectural streetwear founded in Oran (31000). Heavyweight 340 GSM 100% combed cotton boxy hoodies, 15 Urban Legacy colorways & New Person, ZR Express COD across 58 wilayas.",
-      "Mode urbaine architecturale fondée à Oran (31000). Sweats à capuche boxy 340 GSM 100 % coton peigné, 15 coloris Urban Legacy & New Person, paiement à la livraison ZR Express 58 wilayas.",
-      "هوديز HOVEST™ قطن ثقيل 340 GSM بقصة بوكسي أوفرسايزد من وهران 31000. إصدار Urban Legacy بـ 15 لوناً مع التوصيل والدفع عند الاستلام عبر ZR Express لـ 58 ولاية."
+      "Architectural streetwear founded in Oran (31000). Heavyweight 340 GSM 100% combed cotton boxy hoodies, 15 Urban Legacy colorways & New Person, ZR Express COD across 69 wilayas.",
+      "Mode urbaine architecturale fondée à Oran (31000). Sweats à capuche boxy 340 GSM 100 % coton peigné, 15 coloris Urban Legacy & New Person, paiement à la livraison ZR Express 69 wilayas.",
+      "هوديز HOVEST™ قطن ثقيل 340 GSM بقصة بوكسي أوفرسايزد من وهران 31000. إصدار Urban Legacy بـ 15 لوناً مع التوصيل والدفع عند الاستلام عبر ZR Express لـ 69 ولاية."
     ),
     keywords:
       typedLocale === "ar"
@@ -56,7 +56,7 @@ export async function generateMetadata({
               "340 GSM coton",
               "Urban Legacy",
               "New Person",
-              "ZR Express 58 wilayas",
+              "ZR Express 69 wilayas",
               "Paiement à la livraison Algérie",
             ]
           : [
@@ -67,7 +67,7 @@ export async function generateMetadata({
               "340 GSM heavyweight cotton",
               "Urban Legacy",
               "New Person",
-              "ZR Express 58 wilayas",
+              "ZR Express 69 wilayas",
               "Cash on delivery Algeria",
             ],
   });

@@ -245,7 +245,7 @@ export function CollectionEntryRail({ locale }: { locale: Locale }) {
             </div>
             <div className="min-w-0 flex-1 space-y-0.5">
               <p className="truncate font-mono text-[10px] uppercase tracking-wider text-emerald-brand">
-                {t3(locale, "58 WILAYAS • FROM 300 DZD", "58 WILAYAS • DÈS 300 DA", "58 ولاية • 300+ دج")}
+                {t3(locale, "69 WILAYAS • FROM 300 DZD", "69 WILAYAS • DÈS 300 DA", "69 ولاية • 300+ دج")}
               </p>
               <p className="truncate font-display text-sm font-bold text-ink group-hover:text-emerald-brand transition-colors">
                 {t3(locale, "Size & Shipping Calculator", "Calculateur Taille & Tarifs", "حاسبة المقاس والتوصيل")}

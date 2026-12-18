@@ -75,7 +75,32 @@ export const WILAYA_RATES: WilayaRate[] = [
   { code: "56", nameFr: "Djanet", nameAr: "جانت", domicile: 1600, stopdesk: 1050, etaDays: "4-6" },
   { code: "57", nameFr: "El M'Ghair", nameAr: "المغير", domicile: 950, stopdesk: 600, etaDays: "2-3" },
   { code: "58", nameFr: "El Meniaa", nameAr: "المنيعة", domicile: 1100, stopdesk: 700, etaDays: "3-5" },
+  { code: "59", nameFr: "Aflou", nameAr: "أفلو", domicile: 950, stopdesk: 600, etaDays: "2-3" },
+  { code: "60", nameFr: "Barika", nameAr: "بريكة", domicile: 800, stopdesk: 450, etaDays: "2-3" },
+  { code: "61", nameFr: "El Kantara", nameAr: "القنطرة", domicile: 950, stopdesk: 600, etaDays: "2-3" },
+  { code: "62", nameFr: "Bir El Ater", nameAr: "بئر العاتر", domicile: 850, stopdesk: 450, etaDays: "2-3" },
+  { code: "63", nameFr: "El Aricha", nameAr: "العريشة", domicile: 700, stopdesk: 450, etaDays: "1-2" },
+  { code: "64", nameFr: "Ksar Chellala", nameAr: "قصر الشلالة", domicile: 750, stopdesk: 450, etaDays: "1-2" },
+  { code: "65", nameFr: "Aïn Oussera", nameAr: "عين وسارة", domicile: 950, stopdesk: 600, etaDays: "2-3" },
+  { code: "66", nameFr: "Messaad", nameAr: "مسعد", domicile: 950, stopdesk: 600, etaDays: "2-3" },
+  { code: "67", nameFr: "Ksar El Boukhari", nameAr: "قصر البخاري", domicile: 800, stopdesk: 450, etaDays: "2-3" },
+  { code: "68", nameFr: "Bou Saâda", nameAr: "بوسعادة", domicile: 850, stopdesk: 500, etaDays: "2-3" },
+  { code: "69", nameFr: "El Abiodh Sidi Cheikh", nameAr: "الأبيض سيدي الشيخ", domicile: 1000, stopdesk: 600, etaDays: "2-4" },
 ];
+
+/**
+ * Merges persisted wilaya tariffs with canonical 69-wilaya defaults so older
+ * 58-wilaya snapshots automatically gain wilayas 59–69 without losing admin edits.
+ */
+export function mergeWilayaRates(saved?: WilayaRate[] | null): WilayaRate[] {
+  if (!Array.isArray(saved) || saved.length === 0) return WILAYA_RATES;
+  const byCode = new Map(saved.map((w) => [w.code, w]));
+  const merged = WILAYA_RATES.map((def) => byCode.get(def.code) ?? def);
+  for (const w of saved) {
+    if (!WILAYA_RATES.some((def) => def.code === w.code)) merged.push(w);
+  }
+  return merged;
+}
 
 export function getWilayaLabel(
   wilaya: Pick<WilayaRate, "code" | "nameFr" | "nameAr">,

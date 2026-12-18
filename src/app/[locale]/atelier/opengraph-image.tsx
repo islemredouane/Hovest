@@ -19,8 +19,8 @@ export default async function AtelierOgImage({
     subline: "340 GSM CARE • COD INSPECTION",
     description: t3(
       typedLocale,
-      "Heavyweight combed cotton care guide, frosted lilac packaging, 48h size exchanges & ZR Express 58-wilaya coverage.",
-      "Entretien du coton lourd 340 GSM, pochette lilas givrée, échange de taille sous 48h & réseau ZR Express 58 wilayas.",
+      "Heavyweight combed cotton care guide, frosted lilac packaging, 48h size exchanges & ZR Express 69-wilaya coverage.",
+      "Entretien du coton lourd 340 GSM, pochette lilas givrée, échange de taille sous 48h & réseau ZR Express 69 wilayas.",
       "340 GSM cotton care, inspect-before-paying Cash on Delivery, and 48-hour size exchanges."
     ),
     specs: ["30°C COLD WASH", "OPEN BEFORE PAY", "48H EXCHANGE"],

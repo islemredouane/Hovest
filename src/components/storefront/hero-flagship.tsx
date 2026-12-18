@@ -161,7 +161,7 @@ export function HeroFlagship({
             dir="ltr"
             className="hidden sm:inline-flex font-mono text-[11px] uppercase tracking-[0.16em] text-white/85 drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)]"
           >
-            340 GSM • 58 WILAYAS COD
+            340 GSM • 69 WILAYAS COD
           </span>
         </div>
 

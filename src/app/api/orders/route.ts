@@ -5,7 +5,7 @@ import {
   type ProductItem,
   type PromoCode,
 } from "@/data/catalog";
-import { WILAYA_RATES, type WilayaRate } from "@/data/wilayas";
+import { mergeWilayaRates, WILAYA_RATES, type WilayaRate } from "@/data/wilayas";
 import {
   isAuthorizedAdmin,
   isSameOriginRequest,
@@ -304,11 +304,11 @@ export async function POST(req: Request) {
       ? storeConfig.products
       : INITIAL_PRODUCTS
   ) as ProductItem[];
-  const activeWilayas = (
+  const activeWilayas = mergeWilayaRates(
     Array.isArray(storeConfig?.wilayas) && storeConfig.wilayas.length > 0
-      ? storeConfig.wilayas
+      ? (storeConfig.wilayas as WilayaRate[])
       : WILAYA_RATES
-  ) as WilayaRate[];
+  );
   const activePromos = (
     Array.isArray(storeConfig?.promoCodes)
       ? storeConfig.promoCodes

@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     template: "%s | HOVEST™ Oran",
   },
   description:
-    "Architectural streetwear studio founded in Oran (31000). Heavyweight 340 GSM 100% combed cotton boxy hoodies with ZR Express Cash on Delivery across 58/69 wilayas in Algeria.",
+    "Architectural streetwear studio founded in Oran (31000). Heavyweight 340 GSM 100% combed cotton boxy hoodies with ZR Express Cash on Delivery across 69 wilayas in Algeria.",
   applicationName: SITE_NAME,
   authors: [{ name: "HOVEST™ Atelier Oran", url: "https://www.instagram.com/hovesst/" }],
   creator: SITE_NAME,
@@ -86,13 +86,13 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: "HOVEST™ — WEAR YOUR NARRATIVE | Oran 31000",
     description:
-      "FW26/27 Urban Legacy (15 Colorways) & New Person — 340 GSM heavyweight fleece, ZR Express 58-wilaya Cash on Delivery.",
+      "FW26/27 Urban Legacy (15 Colorways) & New Person — 340 GSM heavyweight fleece, ZR Express 69-wilaya Cash on Delivery.",
     url: `${SITE_URL}/en`,
   },
   twitter: {
     card: "summary_large_image",
     title: "HOVEST™ — WEAR YOUR NARRATIVE",
-    description: "340 GSM Streetwear Oran 31000 • FW26/27 Collection • COD 58 Wilayas.",
+    description: "340 GSM Streetwear Oran 31000 • FW26/27 Collection • COD 69 Wilayas.",
   },
 };
 

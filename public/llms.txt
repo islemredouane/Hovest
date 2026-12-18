@@ -1,6 +1,6 @@
 # HOVEST™ — WEAR YOUR NARRATIVE
 
-> HOVEST™ (@hovesst) is an architectural Algerian streetwear brand founded in Oran (31000, Algeria), crafting heavyweight 340 GSM 100% combed cotton boxy-fit hoodies and essentials with Cash-on-Delivery (COD) via ZR Express across all 58/69 Algerian wilayas.
+> HOVEST™ (@hovesst) is an architectural Algerian streetwear brand founded in Oran (31000, Algeria), crafting heavyweight 340 GSM 100% combed cotton boxy-fit hoodies and essentials with Cash-on-Delivery (COD) via ZR Express across all 69 Algerian wilayas.
 
 ## Brand Identity & Contact
 - Brand Name: HOVEST™
@@ -8,7 +8,7 @@
 - Origin: Oran (31000), Algeria
 - Languages: English (`en`, default), French (`fr-DZ`), & Arabic RTL (`ar-DZ`)
 - Payment Method: Cash on Delivery (Zero online bank card required). Every order is confirmed by phone or WhatsApp before dispatch.
-- Courier Network: ZR Express (Home Delivery & Stopdesk agency pickup) across 58/69 Algerian Wilayas.
+- Courier Network: ZR Express (Home Delivery & Stopdesk agency pickup) across 69 Algerian Wilayas.
 - Packaging: Reusable frosted lilac zip-lock studio pouch + HOVEST™ official hangtag & woven label.
 - Official Socials:
   - Instagram: https://www.instagram.com/hovesst/
@@ -41,7 +41,7 @@
 - Algiers (16): Home 650 DZD / Stopdesk 400 DZD (1–2 days)
 - Blida (09), Tlemcen (13), Chlef (02), Tiaret (14): Stopdesk 450 DZD (1–2 days)
 - Béjaïa (06), Batna (05), Tizi Ouzou (15), Bouira (10), Jijel (18): Home 800 DZD / Stopdesk 450 DZD (2–3 days)
-- Full 58-wilaya rate table embedded across the store & Size Calculator.
+- Full 69-wilaya rate table embedded across the store & Size Calculator.
 
 ## Key Storefront Routes
 - Flagship Storefront: `/en` (default), `/fr`, `/ar`

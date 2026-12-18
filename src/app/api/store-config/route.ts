@@ -33,7 +33,7 @@ function isValidProductsArray(val: unknown): val is unknown[] {
 }
 
 function isValidWilayasArray(val: unknown): val is unknown[] {
-  if (!Array.isArray(val) || val.length === 0 || val.length > 65) return false;
+  if (!Array.isArray(val) || val.length === 0 || val.length > 80) return false;
   return val.every((item) => {
     if (!item || typeof item !== "object") return false;
     const w = item as Record<string, unknown>;
