@@ -1,0 +1,368 @@
+"use client";
+
+import Link from "next/link";
+import * as Dialog from "@radix-ui/react-dialog";
+import { Minus, Plus, RotateCcw, ShoppingBag, Trash2, X } from "lucide-react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { getColorwayLabel } from "@/data/catalog";
+import { t3, type Locale } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { EASE_OUT_EXPO, EASE_SHEET, SPRING_FLOATING } from "@/lib/motion";
+import { formatDZD } from "@/lib/utils";
+import { useHovestStore } from "@/lib/store/hovest-store";
+import { Button } from "@/components/ui/button";
+import { AnimatedPrice } from "@/components/motion/micro-interactions";
+
+/**
+ * Native-feeling iOS side drawer for HOVEST™ Bag ("Panier"):
+ * - Emil Kowalski Vaul physics (cubic-bezier(0.32, 0.72, 0, 1)) on open & close.
+ * - RTL-aware slide direction (slides from left in Arabic RTL, right in French LTR).
+ * - AnimatePresence mode="popLayout" + LayoutGroup so removing or adding items glides siblings seamlessly.
+ */
+export function BagDrawer({
+  locale,
+  dict,
+}: {
+  locale: Locale;
+  dict: Dictionary;
+}) {
+  const isRtl = locale === "ar";
+  const bagOpen = useHovestStore((s) => s.bagOpen);
+  const setBagOpen = useHovestStore((s) => s.setBagOpen);
+  const cart = useHovestStore((s) => s.cart);
+  const products = useHovestStore((s) => s.products);
+  const updateQty = useHovestStore((s) => s.updateQty);
+  const removeFromCart = useHovestStore((s) => s.removeFromCart);
+  const lastRemovedItem = useHovestStore((s) => s.lastRemovedItem);
+  const restoreLastRemoved = useHovestStore((s) => s.restoreLastRemoved);
+  const dismissUndo = useHovestStore((s) => s.dismissUndo);
+
+  const getLivePrice = (productId: string) =>
+    products.find((p) => p.id === productId)?.priceDzd ?? 3800;
+
+  const subtotal = cart.reduce(
+    (sum, item) => sum + getLivePrice(item.productId) * item.quantity,
+    0
+  );
+  const totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const bundleDiscount = totalQty >= 2 ? 400 : 0;
+  const netSubtotal = Math.max(0, subtotal - bundleDiscount);
+
+  return (
+    <Dialog.Root open={bagOpen} onOpenChange={setBagOpen}>
+      <AnimatePresence>
+        {bagOpen && (
+          <Dialog.Portal forceMount>
+            <Dialog.Overlay asChild forceMount>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.24, ease: "easeOut" }}
+                className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs"
+              />
+            </Dialog.Overlay>
+
+            <Dialog.Content asChild forceMount aria-describedby={undefined}>
+              <motion.div
+                dir={isRtl ? "rtl" : "ltr"}
+                initial={{ x: isRtl ? "-100%" : "100%" }}
+                animate={{ x: 0 }}
+                exit={{ x: isRtl ? "-100%" : "100%" }}
+                transition={{ duration: 0.42, ease: EASE_SHEET }}
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={isRtl ? { left: 0.35, right: 0 } : { left: 0, right: 0.35 }}
+                onDragEnd={(_, info) => {
+                  const swipedOut = isRtl ? info.offset.x < -85 : info.offset.x > 85;
+                  if (swipedOut) setBagOpen(false);
+                }}
+                className={`fixed inset-y-0 end-0 z-50 flex w-full max-w-md flex-col border-s border-hairline bg-canvas text-ink shadow-2xl focus:outline-none ${
+                  isRtl ? "locale-ar" : ""
+                }`}
+              >
+                <div className="flex items-center justify-between border-b border-hairline px-5 py-4 shrink-0">
+                  <div className="flex items-center gap-2.5">
+                    <ShoppingBag className="h-4 w-4 text-emerald-brand" />
+                    <Dialog.Title className="font-display text-base font-bold uppercase tracking-wider">
+                      {dict.bag.title}
+                    </Dialog.Title>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setBagOpen(false)}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-surface active:scale-95 transition-all cursor-pointer"
+                    aria-label="Close bag"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div
+                  data-lenis-prevent="true"
+                  className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-4"
+                >
+                  {/* Animated Undo Toast on Item Removal */}
+                  <AnimatePresence>
+                    {lastRemovedItem && (
+                      <motion.div
+                        key={`undo-${lastRemovedItem.key}`}
+                        initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                        transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                        className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-emerald-brand/35 bg-elevated px-3.5 py-2.5 text-xs shadow-sm"
+                      >
+                        <span className="truncate text-muted">
+                          {lastRemovedItem.title} ({lastRemovedItem.size}){" "}
+                          {t3(locale, "removed", "retiré", "حُذفت")}
+                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={restoreLastRemoved}
+                            className="inline-flex items-center gap-1 rounded-full bg-emerald-brand px-3 py-1 font-mono text-[11px] font-semibold text-emerald-ink hover:brightness-110 cursor-pointer"
+                          >
+                            <RotateCcw className="h-3 w-3" />
+                            <span>{t3(locale, "Undo", "Annuler", "تراجع")}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={dismissUndo}
+                            className="p-1 text-muted hover:text-ink cursor-pointer"
+                            aria-label="Dismiss undo"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  <AnimatePresence mode="wait" initial={false}>
+                    {cart.length === 0 ? (
+                      <motion.div
+                        key="bag-empty"
+                        initial={{ opacity: 0, scale: 0.96 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                        className="flex h-full flex-col items-center justify-center text-center py-12"
+                      >
+                        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-lilac/35 text-emerald-brand">
+                          <ShoppingBag className="h-7 w-7" />
+                        </div>
+                        <p className="font-semibold">{dict.bag.emptyTitle}</p>
+                        <p className="mt-1 max-w-xs text-xs text-muted">{dict.bag.emptyDesc}</p>
+                      </motion.div>
+                    ) : (
+                      <LayoutGroup id="bag-items-group">
+                        <motion.div
+                          key="bag-list"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.18 }}
+                          className="space-y-3"
+                        >
+                          <AnimatePresence mode="popLayout" initial={false}>
+                            {cart.map((item) => {
+                              const unitPrice = getLivePrice(item.productId);
+                              return (
+                                <motion.div
+                                  key={item.key}
+                                  layout="position"
+                                  initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                                  exit={{
+                                    opacity: 0,
+                                    scale: 0.94,
+                                    x: isRtl ? -20 : 20,
+                                  }}
+                                  transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                                  className="flex gap-3.5 rounded-2xl border border-hairline bg-elevated p-3"
+                                >
+                                  <img
+                                    src={item.image}
+                                    alt={item.title}
+                                    className="h-22 w-18 rounded-xl object-cover border border-hairline shrink-0"
+                                  />
+                                  <div className="flex flex-1 flex-col justify-between min-w-0">
+                                    <div className="flex items-start justify-between gap-2">
+                                      <div className="min-w-0">
+                                        <h4 className="font-display text-sm font-bold truncate">
+                                          {item.title}
+                                        </h4>
+                                        <div className="mt-1 flex items-center gap-2 text-xs text-muted">
+                                          <span
+                                            className="inline-block h-2.5 w-2.5 rounded-full border border-black/15 shrink-0"
+                                            style={{ backgroundColor: item.colorHex }}
+                                          />
+                                          <span className="truncate">
+                                            {getColorwayLabel(
+                                              {
+                                                id: item.colorId,
+                                                nameEn: item.colorNameEn,
+                                                nameFr: item.colorNameFr,
+                                                nameAr: item.colorNameAr,
+                                              },
+                                              locale
+                                            )}
+                                          </span>
+                                          <span className="font-mono shrink-0">• {item.size}</span>
+                                        </div>
+                                      </div>
+                                      <motion.button
+                                        type="button"
+                                        whileTap={{ scale: 0.88 }}
+                                        onClick={() => removeFromCart(item.key)}
+                                        className="rounded-full p-1 text-muted hover:text-signal hover:bg-signal/10 transition-colors cursor-pointer shrink-0"
+                                        aria-label={dict.bag.remove}
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </motion.button>
+                                    </div>
+
+                                    <div className="mt-3 flex items-center justify-between">
+                                      <div className="inline-flex items-center rounded-full border border-hairline bg-surface">
+                                        <motion.button
+                                          type="button"
+                                          whileTap={{ scale: 0.86 }}
+                                          onClick={() => updateQty(item.key, item.quantity - 1)}
+                                          className="p-1.5 hover:text-emerald-brand transition-colors cursor-pointer"
+                                          aria-label="Decrease quantity"
+                                        >
+                                          <Minus className="h-3 w-3" />
+                                        </motion.button>
+                                        <div className="relative flex w-6 justify-center overflow-hidden font-mono text-xs tabular-nums">
+                                          <AnimatePresence mode="popLayout" initial={false}>
+                                            <motion.span
+                                              key={item.quantity}
+                                              initial={{ y: 8, opacity: 0 }}
+                                              animate={{ y: 0, opacity: 1 }}
+                                              exit={{ y: -8, opacity: 0 }}
+                                              transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                                            >
+                                              {item.quantity}
+                                            </motion.span>
+                                          </AnimatePresence>
+                                        </div>
+                                        <motion.button
+                                          type="button"
+                                          whileTap={{ scale: 0.86 }}
+                                          onClick={() => updateQty(item.key, item.quantity + 1)}
+                                          className="p-1.5 hover:text-emerald-brand transition-colors cursor-pointer"
+                                          aria-label="Increase quantity"
+                                        >
+                                          <Plus className="h-3 w-3" />
+                                        </motion.button>
+                                      </div>
+                                      <span className="font-mono text-sm font-semibold text-emerald-brand tabular-nums">
+                                        {formatDZD(unitPrice * item.quantity, locale)}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </motion.div>
+                              );
+                            })}
+                          </AnimatePresence>
+                        </motion.div>
+                      </LayoutGroup>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                <div className="border-t border-hairline bg-surface/60 px-5 py-4 space-y-3 shrink-0">
+                  {cart.length > 0 && (
+                    <div className="rounded-xl border border-hairline bg-elevated/80 px-3 py-2 space-y-1.5">
+                      <div className="flex items-center justify-between font-mono text-[10px]">
+                        <span className="text-emerald-brand font-semibold">
+                          {totalQty >= 2
+                            ? t3(
+                                locale,
+                                `✓ Bundle -${formatDZD(400, locale)} unlocked`,
+                                `✓ Offre Duo -${formatDZD(400, locale)} débloquée`,
+                                "✓ تم تفعيل خصم الباك -400 دج"
+                              )
+                            : t3(
+                                locale,
+                                `Add 1 more piece for -${formatDZD(400, locale)}`,
+                                `Plus qu'1 pièce pour -${formatDZD(400, locale)}`,
+                                "أضف قطعة أخرى لخصم 400 دج"
+                              )}
+                        </span>
+                        <span className="text-muted">{Math.min(2, totalQty)}/2</span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface">
+                        <motion.div
+                          initial={false}
+                          animate={{ width: `${Math.min(100, (totalQty / 2) * 100)}%` }}
+                          transition={SPRING_FLOATING}
+                          className="h-full rounded-full bg-emerald-brand"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="rounded-xl border border-lilac/60 bg-lilac/25 px-3 py-2 text-[11px] text-ink">
+                    {dict.bag.packagingNote}
+                  </div>
+
+                  <AnimatePresence initial={false}>
+                    {cart.length > 0 && (
+                      <motion.div
+                        key="bag-footer-checkout"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 8 }}
+                        transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                        className="space-y-3"
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="text-muted">
+                              {dict.bag.subtotal} ({totalQty})
+                            </span>
+                            <span className="font-mono font-semibold tabular-nums">
+                              {formatDZD(subtotal, locale)}
+                            </span>
+                          </div>
+                          {bundleDiscount > 0 && (
+                            <div className="flex items-center justify-between text-xs font-semibold text-emerald-brand">
+                              <span>{dict.checkout.bundleBadge}</span>
+                              <span className="font-mono tabular-nums">
+                                -{formatDZD(bundleDiscount, locale)}
+                              </span>
+                            </div>
+                          )}
+                          <div className="flex items-center justify-between text-sm pt-1 border-t border-hairline/70">
+                            <span className="font-semibold text-ink">
+                              {t3(locale, "Net subtotal", "Sous-total net", "المجموع الصافي")}
+                            </span>
+                            <span className="font-mono text-base font-bold text-emerald-brand">
+                              <AnimatedPrice amountDzd={netSubtotal} locale={locale} />
+                            </span>
+                          </div>
+                        </div>
+                        <p className="text-[11px] text-muted">{dict.bag.deliveryNote}</p>
+                        <Link
+                          href={`/${locale}/checkout`}
+                          onClick={() => setBagOpen(false)}
+                          className="block"
+                        >
+                          <Button variant="emerald" size="lg" className="w-full">
+                            {dict.bag.proceedCheckout}
+                          </Button>
+                        </Link>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </motion.div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        )}
+      </AnimatePresence>
+    </Dialog.Root>
+  );
+}

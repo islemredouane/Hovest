@@ -1,0 +1,349 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #f4f2ed;
+  --bg-surface: #e4e2dd;
+  --bg-elevated: #ffffff;
+  --ink-primary: #111211;
+  --ink-muted: #666864;
+  --brand-emerald: #0a5649;
+  --brand-emerald-ink: #f4f2ed;
+  --accent-lilac: #c7b8ea;
+  --accent-signal: #d9421b;
+  --border-hairline: rgba(17, 18, 17, 0.12);
+}
+
+.dark {
+  --bg-canvas: #0e0f0e;
+  --bg-surface: #171918;
+  --bg-elevated: #1f2220;
+  --ink-primary: #f4f2ed;
+  --ink-muted: #929691;
+  --brand-emerald: #0d6b5b;
+  --brand-emerald-ink: #f4f2ed;
+  --accent-lilac: #b5a3e3;
+  --accent-signal: #e04f26;
+  --border-hairline: rgba(244, 242, 237, 0.12);
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-ink: var(--ink-primary);
+  --color-muted: var(--ink-muted);
+  --color-emerald-brand: var(--brand-emerald);
+  --color-emerald-ink: var(--brand-emerald-ink);
+  --color-lilac: var(--accent-lilac);
+  --color-signal: var(--accent-signal);
+  --color-hairline: var(--border-hairline);
+
+  --font-sans: var(--font-jakarta), var(--font-ibm-arabic), system-ui, sans-serif;
+  --font-display: var(--font-syncopate), var(--font-michroma), var(--font-alexandria), var(--font-ibm-arabic), system-ui, sans-serif;
+  --font-logo: var(--font-michroma), var(--font-syncopate), system-ui, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: var(--font-plex-mono), var(--font-ibm-arabic), ui-monospace, monospace;
+  --font-arabic: var(--font-ibm-arabic), var(--font-alexandria), system-ui, sans-serif;
+  --font-arabic-display: var(--font-alexandria), var(--font-ibm-arabic), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: auto;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  color-scheme: light;
+  accent-color: var(--brand-emerald);
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+::selection {
+  background-color: var(--brand-emerald);
+  color: var(--brand-emerald-ink);
+}
+
+/* Remove native grey Chrome/Safari numeric spinners */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+[dir="rtl"],
+[dir="rtl"] body,
+[dir="rtl"] .font-sans,
+.locale-ar,
+.locale-ar .font-sans {
+  font-family: var(--font-ibm-arabic), var(--font-jakarta), system-ui, sans-serif;
+}
+
+[dir="rtl"] .font-display,
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+.locale-ar .font-display,
+.locale-ar h1,
+.locale-ar h2,
+.locale-ar h3 {
+  font-family: var(--font-alexandria), var(--font-ibm-arabic), var(--font-syncopate), sans-serif;
+  letter-spacing: 0em;
+}
+
+[dir="rtl"] .font-mono,
+.locale-ar .font-mono {
+  font-family: var(--font-plex-mono), var(--font-ibm-arabic), sans-serif;
+  letter-spacing: 0 !important;
+}
+
+/* Prevent CSS letter-spacing from breaking connected Arabic script */
+[dir="rtl"] [class*="tracking-"],
+.locale-ar [class*="tracking-"] {
+  letter-spacing: 0 !important;
+}
+
+/* Optical Arabic Type Scale: Arabic glyphs sit ~15% smaller optically than uppercase Latin */
+.locale-ar :is(.text-\[10px\], .text-\[11px\]):not([dir="ltr"]):not([dir="ltr"] *) {
+  font-size: 0.78125rem;
+  line-height: 1.45;
+}
+
+.locale-ar .text-\[12px\]:not([dir="ltr"]):not([dir="ltr"] *),
+.locale-ar .text-xs:not([dir="ltr"]):not([dir="ltr"] *) {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.locale-ar .text-sm:not([dir="ltr"]):not([dir="ltr"] *) {
+  font-size: 0.96875rem;
+  line-height: 1.65;
+}
+
+.font-latin-display {
+  font-family: var(--font-syncopate), var(--font-michroma), system-ui, sans-serif !important;
+}
+
+.font-logo-tagline {
+  font-family: var(--font-michroma), system-ui, sans-serif !important;
+}
+
+[dir="rtl"] .font-latin-display {
+  letter-spacing: -0.02em !important;
+}
+
+/* Subtle Oran concrete micro-grain overlay (zero GPU bloat) */
+.concrete-grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Marquee animation */
+@keyframes hovest-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-hovest-marquee {
+  display: flex;
+  width: max-content;
+  animation: hovest-marquee 26s linear infinite;
+}
+
+[dir="rtl"] .animate-hovest-marquee {
+  animation-direction: reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hovest-marquee {
+    animation: none;
+  }
+  .hovest-accordion-content,
+  .hovest-tab-content {
+    animation: none !important;
+  }
+}
+
+/* Radix Accordion smooth open/close driven by computed content height */
+@keyframes hovest-accordion-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+}
+
+@keyframes hovest-accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+.hovest-accordion-content {
+  overflow: hidden;
+  will-change: height, opacity;
+}
+
+.hovest-accordion-content[data-state="open"] {
+  animation: hovest-accordion-down 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hovest-accordion-content[data-state="closed"] {
+  animation: hovest-accordion-up 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes hovest-tab-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hovest-tab-content[data-state="active"] {
+  animation: hovest-tab-enter 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Custom Scrollbar (refined sleek editorial pill: 6px wide, zero < > end arrows) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-button,
+::-webkit-scrollbar-button:single-button,
+::-webkit-scrollbar-button:start:decrement,
+::-webkit-scrollbar-button:end:increment {
+  display: none;
+  width: 0;
+  height: 0;
+  appearance: none;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(17, 18, 17, 0.24);
+  border-radius: 9999px;
+  transition: background-color 0.2s ease;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #333634;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--brand-emerald);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Hide outer page scrollbar across all viewports (mobile + desktop) while keeping wheel/touch scroll */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* Unigram-style View Transition circular spread (disable default crossfade + freeze CSS transitions during snapshot) */
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  display: block;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+html.theme-vt-active,
+html.theme-vt-active *,
+html.theme-vt-active *::before,
+html.theme-vt-active *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+@keyframes hovest-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.hovest-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(17, 18, 17, 0.06) 25%,
+    rgba(10, 86, 73, 0.11) 50%,
+    rgba(17, 18, 17, 0.06) 75%
+  );
+  background-size: 200% 100%;
+  animation: hovest-shimmer 1.4s infinite linear;
+}
+
+.dark .hovest-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(244, 242, 237, 0.06) 25%,
+    rgba(13, 107, 91, 0.16) 50%,
+    rgba(244, 242, 237, 0.06) 75%
+  );
+  background-size: 200% 100%;
+}

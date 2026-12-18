@@ -1,0 +1,102 @@
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { cookies } from "next/headers";
+
+export const ADMIN_COOKIE_NAME = "hovest_admin_session";
+const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7;
+
+/** Returns configured admin PIN (customizable via HOVEST_ADMIN_PIN). */
+export function getAdminPin(): string {
+  return process.env.HOVEST_ADMIN_PIN?.trim() || "31000";
+}
+
+function getSessionSecret(): string {
+  const explicit = process.env.HOVEST_SESSION_SECRET?.trim();
+  if (explicit) return explicit;
+  // Derive a server-only signing key so the raw PIN is never stored in browser cookies.
+  return createHash("sha256")
+    .update(`hovest-oran-31000::${getAdminPin()}`)
+    .digest("hex");
+}
+
+/** Constant-time string comparison via SHA-256 digests to avoid length/timing leaks. */
+export function timingSafeMatch(a: string, b: string): boolean {
+  const da = createHash("sha256").update(a).digest();
+  const db = createHash("sha256").update(b).digest();
+  return timingSafeEqual(da, db);
+}
+
+/** Signs an HMAC-SHA256 admin session token with expiration timestamp. */
+export function createAdminSessionToken(): string {
+  const payload = Buffer.from(
+    JSON.stringify({ role: "admin", exp: Date.now() + SESSION_TTL_MS }),
+    "utf8"
+  ).toString("base64url");
+  const sig = createHmac("sha256", getSessionSecret())
+    .update(payload)
+    .digest("base64url");
+  return `${payload}.${sig}`;
+}
+
+/** Verifies HMAC signature and session expiration in constant time. */
+export function verifyAdminSessionToken(token: string | undefined): boolean {
+  if (!token) return false;
+  const parts = token.split(".");
+  if (parts.length !== 2) return false;
+
+  const [payload, sig] = parts;
+  if (!payload || !sig) return false;
+
+  const expectedSig = createHmac("sha256", getSessionSecret())
+    .update(payload)
+    .digest("base64url");
+  if (!timingSafeMatch(sig, expectedSig)) return false;
+
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8")
+    ) as { role?: string; exp?: number };
+    return (
+      parsed.role === "admin" &&
+      typeof parsed.exp === "number" &&
+      parsed.exp > Date.now()
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Verifies admin privileges via signed HttpOnly session cookie or x-admin-pin header. */
+export async function isAuthorizedAdmin(req: Request): Promise<boolean> {
+  const pin = getAdminPin();
+  const headerPin = req.headers.get("x-admin-pin")?.trim();
+  if (headerPin && timingSafeMatch(headerPin, pin)) return true;
+
+  const jar = await cookies();
+  const token = jar.get(ADMIN_COOKIE_NAME)?.value;
+  return verifyAdminSessionToken(token);
+}
+
+/** Basic CSRF origin guard for browser-originating state mutations. */
+export function isSameOriginRequest(req: Request): boolean {
+  const origin = req.headers.get("origin");
+  if (!origin) return true; // Non-browser / server-to-server requests without Origin
+  const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  if (!host) return false;
+  try {
+    const originHost = new URL(origin).host;
+    return originHost === host;
+  } catch {
+    return false;
+  }
+}
+
+/** Safely parses JSON request body without leaking parser stack traces. */
+export async function parseJsonBody<T>(req: Request): Promise<T | null> {
+  try {
+    const data = (await req.json()) as T;
+    if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
