@@ -9,14 +9,14 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { t3, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { EASE_EDITORIAL, MOTION_TIMING, SPRING_TACTILE } from "@/lib/motion";
+import { EASE_EDITORIAL, SPRING_TACTILE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { KineticHeading } from "@/components/motion/kinetic-text";
 import { MagneticWrapper } from "@/components/motion/micro-interactions";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 
 interface CampaignLook {
   id: string;
@@ -204,20 +204,24 @@ export function HeroFlagship({
 
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-5 pt-1">
               <MagneticWrapper>
-                <motion.a
-                  href="#active-drop"
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ duration: MOTION_TIMING.tap }}
-                  className="inline-block"
+                <Link
+                  href={`/${locale}/drops`}
+                  className={buttonVariants({
+                    size: "lg",
+                    className:
+                      "group h-11 sm:h-12 px-5 sm:px-7 bg-[#F4F2ED] text-[#111211] hover:bg-lilac hover:text-[#111211] font-semibold shadow-lg whitespace-nowrap active:scale-[0.97] transition-transform",
+                  })}
                 >
-                  <Button
-                    size="lg"
-                    className="h-11 sm:h-12 px-5 sm:px-7 bg-[#F4F2ED] text-[#111211] hover:bg-lilac hover:text-[#111211] font-semibold shadow-lg whitespace-nowrap"
-                  >
-                    <span>{dict.hero.ctaPrimary}</span>
-                    <ArrowDownRight className="h-4 w-4" />
-                  </Button>
-                </motion.a>
+                  <span>{dict.hero.ctaPrimary}</span>
+                  <ArrowUpRight
+                    className={cn(
+                      "h-4 w-4 transition-transform group-hover:-translate-y-0.5",
+                      isRtl
+                        ? "-scale-x-100 group-hover:-translate-x-0.5"
+                        : "group-hover:translate-x-0.5"
+                    )}
+                  />
+                </Link>
               </MagneticWrapper>
 
               <Link
