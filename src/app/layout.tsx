@@ -66,6 +66,14 @@ export const metadata: Metadata = {
   description:
     "Architectural streetwear studio founded in Oran (31000). Heavyweight 340 GSM 100% combed cotton boxy hoodies with ZR Express Cash on Delivery across 69 wilayas in Algeria.",
   applicationName: SITE_NAME,
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "HOVEST™",
+  },
+  formatDetection: {
+    telephone: false,
+  },
   authors: [{ name: "HOVEST™ Atelier Oran", url: "https://www.instagram.com/hovesst/" }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
@@ -99,6 +107,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#F4F2ED" },
     { media: "(prefers-color-scheme: dark)", color: "#0E0F0E" },

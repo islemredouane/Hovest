@@ -11,6 +11,7 @@ import { switchThemeSmooth } from "@/lib/motion";
 import { isValidAlgerianPhone, sanitizeAlgerianPhone } from "@/lib/utils";
 import { HovestEmblem, HovestWordmark } from "./hovest-logo";
 import { LanguageSwitcher } from "./language-switcher";
+import { PwaInstallButton } from "@/components/pwa/pwa-install-button";
 
 /**
  * Modern architectural luxury streetwear footer:
@@ -333,6 +334,7 @@ export function Footer({
                       : t3(locale, "Light", "Clair", "فاتح")}
                   </span>
                 </button>
+                <PwaInstallButton locale={locale} />
               </div>
               <div className="pt-1 font-mono text-[11px] text-muted">
                 <span>ZR Express • 69 Wilayas COD</span>

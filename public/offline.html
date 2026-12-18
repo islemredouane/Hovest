@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0A5649" />
+    <title>HOVEST™ — Offline</title>
+    <style>
+      :root {
+        --bg: #f4f2ed;
+        --surface: #ffffff;
+        --ink: #111211;
+        --muted: #666a67;
+        --emerald: #0a5649;
+        --emerald-ink: #f4f2ed;
+        --lilac: #c7b8ea;
+        --border: rgba(17, 18, 17, 0.12);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e0f0e;
+          --surface: #171918;
+          --ink: #f4f2ed;
+          --muted: #a1a6a2;
+          --emerald: #0a5649;
+          --emerald-ink: #f4f2ed;
+          --lilac: #c7b8ea;
+          --border: rgba(244, 242, 237, 0.14);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+      }
+      .card {
+        width: 100%;
+        max-width: 440px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        padding: 32px 26px;
+        text-align: center;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.12);
+      }
+      .mark {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 20px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #0d6859 0%, #0a5649 60%, #06332b 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #f4f2ed;
+        font-weight: 800;
+        font-size: 13px;
+        letter-spacing: 0.12em;
+      }
+      .badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(199, 184, 234, 0.28);
+        color: var(--ink);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 22px;
+        line-height: 1.25;
+        font-weight: 700;
+      }
+      p {
+        margin: 0 0 24px;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--muted);
+      }
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      button, a.secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 46px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+      }
+      button.primary {
+        background: var(--emerald);
+        color: var(--emerald-ink);
+      }
+      a.secondary {
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid var(--border);
+      }
+      .meta {
+        margin-top: 22px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card" role="main">
+      <div class="mark">HOVEST</div>
+      <span class="badge" id="badge">OFFLINE MODE</span>
+      <h1 id="title">No internet connection right now</h1>
+      <p id="desc">
+        Your shopping bag stays saved on this device. Reconnect to browse live stock or place your ZR Express 69-wilaya Cash on Delivery order.
+      </p>
+      <div class="actions">
+        <button type="button" class="primary" id="retryBtn">Retry Connection</button>
+        <a href="/en" class="secondary" id="homeLink">Open Saved Storefront</a>
+      </div>
+      <div class="meta">ORAN 31000 • 340 GSM • 69 WILAYAS COD</div>
+    </main>
+
+    <script>
+      (function () {
+        var path = window.location.pathname || "";
+        var lang = path.startsWith("/ar") ? "ar" : path.startsWith("/fr") ? "fr" : "";
+        if (!lang && navigator.language) {
+          var nav = navigator.language.toLowerCase();
+          lang = nav.startsWith("ar") ? "ar" : nav.startsWith("fr") ? "fr" : "en";
+        }
+        var copy = {
+          en: {
+            dir: "ltr",
+            badge: "OFFLINE MODE",
+            title: "No internet connection right now",
+            desc: "Your shopping bag stays saved on this device. Reconnect to browse live stock or place your ZR Express 69-wilaya Cash on Delivery order.",
+            retry: "Retry Connection",
+            home: "Open Saved Storefront",
+            href: "/en"
+          },
+          fr: {
+            dir: "ltr",
+            badge: "HORS LIGNE",
+            title: "Aucune connexion Internet",
+            desc: "Votre panier reste enregistré sur cet appareil. Reconnectez-vous pour consulter le stock ou commander via ZR Express (69 wilayas).",
+            retry: "Réessayer la connexion",
+            home: "Ouvrir l'accueil enregistré",
+            href: "/fr"
+          },
+          ar: {
+            dir: "rtl",
+            badge: "وضع عدم الاتصال",
+            title: "لا يوجد اتصال بالإنترنت حالياً",
+            desc: "تبقى سلة التسوق الخاصة بك محفوظة على هذا الجهاز. أعد الاتصال لتصفح التوفر وتأكيد طلب الدفع عند الاستلام عبر ZR Express لـ 69 ولاية.",
+            retry: "إعادة المحاولة",
+            home: "فتح الصفحة المحفوظة",
+            href: "/ar"
+          }
+        }[lang || "en"];
+
+        document.documentElement.lang = lang || "en";
+        document.documentElement.dir = copy.dir;
+        document.getElementById("badge").textContent = copy.badge;
+        document.getElementById("title").textContent = copy.title;
+        document.getElementById("desc").textContent = copy.desc;
+        document.getElementById("retryBtn").textContent = copy.retry;
+        var homeLink = document.getElementById("homeLink");
+        homeLink.textContent = copy.home;
+        homeLink.href = copy.href;
+
+        document.getElementById("retryBtn").addEventListener("click", function () {
+          window.location.reload();
+        });
+        window.addEventListener("online", function () {
+          window.location.reload();
+        });
+      })();
+    </script>
+  </body>
+</html>

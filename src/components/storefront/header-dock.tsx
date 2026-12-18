@@ -66,14 +66,15 @@ export function HeaderDock({
   ];
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-30 w-full transition-all duration-300",
-        scrolled
-          ? "border-b border-hairline bg-canvas/88 backdrop-blur-xl shadow-[0_1px_0_rgba(0,0,0,0.03)]"
-          : "border-b border-hairline/60 bg-canvas/70 backdrop-blur-md"
-      )}
-    >
+    <>
+      <header
+        className={cn(
+          "fixed inset-x-0 top-0 z-30 w-full pt-[env(safe-area-inset-top)] transition-all duration-300",
+          scrolled
+            ? "border-b border-hairline bg-canvas/98 backdrop-blur-xl shadow-[0_1px_0_rgba(0,0,0,0.03)]"
+            : "border-b border-hairline/60 bg-canvas/92 backdrop-blur-md"
+        )}
+      >
       <div className="mx-auto flex h-18 sm:h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-10 xl:gap-14 lg:px-10">
         {/* Zone 1: Brand Identity */}
         <Link
@@ -245,6 +246,11 @@ export function HeaderDock({
           )}
         </div>
       </div>
-    </header>
+      </header>
+      <div
+        aria-hidden="true"
+        className="h-[calc(4.5rem+env(safe-area-inset-top))] sm:h-[calc(5rem+env(safe-area-inset-top))] w-full shrink-0"
+      />
+    </>
   );
 }

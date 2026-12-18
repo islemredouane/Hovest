@@ -136,7 +136,7 @@ export function FitConciergeDrawer({
                   isRtl ? "locale-ar" : ""
                 }`}
               >
-          <div className="flex items-center justify-between gap-3 border-b border-hairline px-5 py-4 shrink-0">
+          <div className="flex items-center justify-between gap-3 border-b border-hairline px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4 shrink-0">
             <div className="flex min-w-0 flex-1 items-center gap-2.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-lilac text-[#111211]">
                 <Ruler className="h-4 w-4" />

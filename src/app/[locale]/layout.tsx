@@ -9,6 +9,7 @@ import { ScrollProgressRail } from "@/components/motion/scroll-progress";
 import { HeaderDock } from "@/components/storefront/header-dock";
 import { Footer } from "@/components/storefront/footer";
 import { StorefrontOverlays } from "@/components/storefront/storefront-overlays";
+import { PwaRuntime } from "@/components/pwa/pwa-runtime";
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -99,6 +100,7 @@ export default async function LocaleLayout({
         <main className="flex-1">{children}</main>
         <Footer locale={typedLocale} dict={dict} />
         <StorefrontOverlays locale={typedLocale} dict={dict} />
+        <PwaRuntime locale={typedLocale} />
       </div>
     </RuntimeProviders>
   );

@@ -94,7 +94,7 @@ export function BagDrawer({
                   isRtl ? "locale-ar" : ""
                 }`}
               >
-                <div className="flex items-center justify-between border-b border-hairline px-5 py-4 shrink-0">
+                <div className="flex items-center justify-between border-b border-hairline px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4 shrink-0">
                   <div className="flex items-center gap-2.5">
                     <ShoppingBag className="h-4 w-4 text-emerald-brand" />
                     <Dialog.Title className="font-display text-base font-bold uppercase tracking-wider">

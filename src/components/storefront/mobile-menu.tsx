@@ -88,8 +88,8 @@ export function MobileMenu({
               >
                 <Dialog.Title className="sr-only">Navigation HOVEST</Dialog.Title>
 
-                {/* Menu Top Bar (aligned cleanly with mobile header proportions) */}
-                <div className="flex h-18 w-full shrink-0 items-center justify-between gap-2 border-b border-hairline px-4 sm:px-6">
+                {/* Menu Top Bar (aligned cleanly with mobile header proportions + iOS safe-area) */}
+                <div className="flex h-[calc(4.5rem+env(safe-area-inset-top))] w-full shrink-0 items-center justify-between gap-2 border-b border-hairline px-4 pt-[env(safe-area-inset-top)] sm:px-6">
                   <Link
                     href={`/${locale}`}
                     onClick={closeMenu}
