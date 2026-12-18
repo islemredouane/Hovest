@@ -20,9 +20,9 @@ export async function generateMetadata({
     ),
     description: t3(
       typedLocale,
-      "Fast checkout with zero bank card required — confirmed by phone or WhatsApp and shipped via ZR Express.",
-      "Commande rapide sans carte bancaire — confirmation par téléphone ou WhatsApp et livraison ZR Express.",
-      "أتمم طلبك بدون بطاقة بنكية — تأكيد عبر الهاتف أو واتساب وتوصيل ZR Express."
+      "Fast checkout with zero bank card required - confirmed by phone or WhatsApp and shipped via ZR Express.",
+      "Commande rapide sans carte bancaire - confirmation par téléphone ou WhatsApp et livraison ZR Express.",
+      "أتمم طلبك بدون بطاقة بنكية - تأكيد عبر الهاتف أو واتساب وتوصيل ZR Express."
     ),
     noIndex: true,
   });

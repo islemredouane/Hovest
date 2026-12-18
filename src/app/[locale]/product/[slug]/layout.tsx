@@ -17,7 +17,7 @@ export async function generateMetadata({
   return buildPageMetadata({
     locale: typedLocale,
     path: `/product/${product.slug}`,
-    title: `${product.title} — ${copy.subtitle} (${product.priceDzd} ${t3(typedLocale, "DZD", "DA", "دج")})`,
+    title: `${product.title} - ${copy.subtitle} (${product.priceDzd} ${t3(typedLocale, "DZD", "DA", "دج")})`,
     description: copy.description,
     keywords: [
       product.title,

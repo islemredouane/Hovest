@@ -175,9 +175,9 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
           setPinError(
             t3(
               locale,
-              "Session expired — please unlock again.",
-              "Session expirée — déverrouillez à nouveau.",
-              "انتهت الجلسة — أدخل الرمز مجدداً."
+              "Session expired - please unlock again.",
+              "Session expirée - déverrouillez à nouveau.",
+              "انتهت الجلسة - أدخل الرمز مجدداً."
             )
           );
           return;
@@ -219,9 +219,9 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
         setPinError(
           t3(
             locale,
-            "Session expired — please unlock again.",
-            "Session expirée — déverrouillez à nouveau.",
-            "انتهت الجلسة — أدخل الرمز مجدداً."
+            "Session expired - please unlock again.",
+            "Session expirée - déverrouillez à nouveau.",
+            "انتهت الجلسة - أدخل الرمز مجدداً."
           )
         );
         return;
@@ -317,9 +317,9 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
       setPinError(
         t3(
           locale,
-          "Session expired — please unlock again.",
-          "Session expirée — déverrouillez à nouveau.",
-          "انتهت الجلسة — أدخل الرمز مجدداً."
+          "Session expired - please unlock again.",
+          "Session expirée - déverrouillez à nouveau.",
+          "انتهت الجلسة - أدخل الرمز مجدداً."
         )
       );
       return;
@@ -547,7 +547,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
       status: "active",
       priceDzd: Math.max(500, newPrice || 3800),
       gsm: newGsm || 340,
-      fabricEn: "100% Combed Cotton — 340 GSM Heavyweight Fleece.",
+      fabricEn: "100% Combed Cotton - 340 GSM Heavyweight Fleece.",
       fabricFr: "Molleton 340 GSM 100 % coton peigné.",
       fabricAr: "قطن طبيعي 100% بوزن 340 GSM.",
       fitEn: "Unisex Boxy Oversized Fit.",
@@ -1034,7 +1034,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
                         </div>
                         <p className="mt-1 font-semibold">{order.customerName}</p>
                         <p className="font-mono text-xs text-muted">
-                          {order.wilayaCode} {order.wilayaName} — {order.commune}
+                          {order.wilayaCode} {order.wilayaName} - {order.commune}
                         </p>
                       </div>
                       <div className="text-end shrink-0">
@@ -1775,7 +1775,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
                   {filteredWilayas.map((w) => (
                     <tr key={w.code} className="border-b border-hairline/50">
                       <td className="p-3 font-medium">
-                        {w.code} — {getWilayaLabel(w, locale)}
+                        {w.code} - {getWilayaLabel(w, locale)}
                       </td>
                       <td className="p-3">
                         <input

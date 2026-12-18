@@ -28,7 +28,7 @@ interface PwaCopy {
 
 export const PWA_COPY: Record<Locale, PwaCopy> = {
   en: {
-    offlineLabel: "Offline mode — Saved pages & bag available",
+    offlineLabel: "Offline mode - Saved pages & bag available",
     reconnectedLabel: "Connection restored",
     updateReady: "New HOVEST update ready",
     updateBtn: "Refresh",
@@ -42,7 +42,7 @@ export const PWA_COPY: Record<Locale, PwaCopy> = {
     close: "Close",
   },
   fr: {
-    offlineLabel: "Hors ligne — Pages enregistrées et panier actifs",
+    offlineLabel: "Hors ligne - Pages enregistrées et panier actifs",
     reconnectedLabel: "Connexion rétablie",
     updateReady: "Nouvelle mise à jour HOVEST prête",
     updateBtn: "Actualiser",
@@ -56,7 +56,7 @@ export const PWA_COPY: Record<Locale, PwaCopy> = {
     close: "Fermer",
   },
   ar: {
-    offlineLabel: "وضع عدم الاتصال — السلة والصفحات المحفوظة متاحة",
+    offlineLabel: "وضع عدم الاتصال - السلة والصفحات المحفوظة متاحة",
     reconnectedLabel: "تمت استعادة الاتصال",
     updateReady: "يتوفر تحديث جديد لتطبيق HOVEST",
     updateBtn: "تحديث",

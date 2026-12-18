@@ -52,8 +52,8 @@ export default function ArchivePage() {
             <span>
               {t3(
                 locale,
-                `STUDIO ARCHIVE • 2025 — SS26 (${archiveProducts.length} PIECES)`,
-                `ARCHIVE ATELIER • 2025 — SS26 (${archiveProducts.length} PIÈCES)`,
+                `STUDIO ARCHIVE • 2025 - SS26 (${archiveProducts.length} PIECES)`,
+                `ARCHIVE ATELIER • 2025 - SS26 (${archiveProducts.length} PIÈCES)`,
                 `الأرشيف الرسمي • ${archiveProducts.length} إصدارات`
               )}
             </span>

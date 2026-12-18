@@ -105,18 +105,15 @@ export function initPwaClient(): () => void {
   window.addEventListener("appinstalled", onAppInstalled);
   displayMq?.addEventListener?.("change", onDisplayChange);
 
+  let onVisibilityChange: (() => void) | undefined;
+
   if ("serviceWorker" in navigator) {
     if (process.env.NODE_ENV === "production") {
-      let refreshing = false;
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (refreshing) return;
-        refreshing = true;
-        window.location.reload();
-      });
-
       navigator.serviceWorker
         .register("/sw.js", { scope: "/", updateViaCache: "none" })
         .then((registration) => {
+          registration.update().catch(() => undefined);
+
           if (registration.waiting) {
             waitingWorker = registration.waiting;
             updateSnapshot({ updateReady: true });
@@ -131,6 +128,13 @@ export function initPwaClient(): () => void {
               }
             });
           });
+
+          onVisibilityChange = () => {
+            if (document.visibilityState === "visible") {
+              registration.update().catch(() => undefined);
+            }
+          };
+          document.addEventListener("visibilitychange", onVisibilityChange);
         })
         .catch(() => undefined);
     } else {
@@ -148,6 +152,9 @@ export function initPwaClient(): () => void {
     window.removeEventListener("beforeinstallprompt", onBeforeInstall);
     window.removeEventListener("appinstalled", onAppInstalled);
     displayMq?.removeEventListener?.("change", onDisplayChange);
+    if (onVisibilityChange) {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    }
   };
 }
 

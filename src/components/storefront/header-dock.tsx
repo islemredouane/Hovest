@@ -69,10 +69,10 @@ export function HeaderDock({
     <>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-30 w-full pt-[env(safe-area-inset-top)] transition-all duration-300",
+          "fixed inset-x-0 top-0 z-30 w-full pt-[env(safe-area-inset-top)] transition-all duration-300 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-32 before:bg-canvas",
           scrolled
-            ? "border-b border-hairline bg-canvas/98 backdrop-blur-xl shadow-[0_1px_0_rgba(0,0,0,0.03)]"
-            : "border-b border-hairline/60 bg-canvas/92 backdrop-blur-md"
+            ? "border-b border-hairline bg-canvas shadow-[0_1px_0_rgba(0,0,0,0.03)]"
+            : "border-b border-hairline/60 bg-canvas/95 backdrop-blur-md"
         )}
       >
       <div className="mx-auto flex h-18 sm:h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-10 xl:gap-14 lg:px-10">
@@ -86,7 +86,7 @@ export function HeaderDock({
           <HovestWordmark className="inline-flex shrink-0 [&_img]:h-5 [&_img]:sm:h-6.5" />
         </Link>
 
-        {/* Zone 2: Centered Editorial Navigation (Desktop) — Hidden during Checkout (Baymard rule) */}
+        {/* Zone 2: Centered Editorial Navigation (Desktop) - Hidden during Checkout (Baymard rule) */}
         {isCheckout ? (
           <div className="hidden lg:flex items-center justify-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-emerald-brand">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0" />

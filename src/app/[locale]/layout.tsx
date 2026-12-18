@@ -27,9 +27,9 @@ export async function generateMetadata({
     locale: typedLocale,
     title: t3(
       typedLocale,
-      "HOVEST™ — WEAR YOUR NARRATIVE | Oran 31000 Streetwear",
-      "HOVEST™ — WEAR YOUR NARRATIVE | Streetwear Architectural Oran",
-      "HOVEST™ — ستريت وير معماري من وهران | 340 GSM"
+      "HOVEST™ - WEAR YOUR NARRATIVE | Oran 31000 Streetwear",
+      "HOVEST™ - WEAR YOUR NARRATIVE | Streetwear Architectural Oran",
+      "HOVEST™ - ستريت وير معماري من وهران | 340 GSM"
     ),
     description: t3(
       typedLocale,

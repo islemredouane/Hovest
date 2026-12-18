@@ -23,7 +23,7 @@ export interface CustomerReview {
   dateEn: string;
   dateFr: string;
   dateAr: string;
-  /** Optional customer fit telemetry — proven apparel CRO trust signal. */
+  /** Optional customer fit telemetry - proven apparel CRO trust signal. */
   fitMeta?: {
     heightCm: number;
     weightKg: number;
@@ -50,9 +50,9 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     wilayaEn: "Algiers • #16",
     wilayaFr: "Alger • #16",
     wilayaAr: "الجزائر • 16",
-    pieceEn: "URBAN LEGACY — Forest Green (L)",
-    pieceFr: "URBAN LEGACY — Vert Forêt (L)",
-    pieceAr: "URBAN LEGACY — أخضر غابوي (L)",
+    pieceEn: "URBAN LEGACY - Forest Green (L)",
+    pieceFr: "URBAN LEGACY - Vert Forêt (L)",
+    pieceAr: "URBAN LEGACY - أخضر غابوي (L)",
     quoteEn:
       "Truly heavyweight 340 GSM fabric that holds its shape at the shoulders. Opened the frosted lilac pouch to inspect it before paying the ZR Express courier.",
     quoteFr:
@@ -77,9 +77,9 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     wilayaEn: "Oran • #31",
     wilayaFr: "Oran • #31",
     wilayaAr: "وهران • 31",
-    pieceEn: "NEW PERSON — Lilac (M)",
-    pieceFr: "NEW PERSON — Lilas (M)",
-    pieceAr: "NEW PERSON — ليليكي (M)",
+    pieceEn: "NEW PERSON - Lilac (M)",
+    pieceFr: "NEW PERSON - Lilas (M)",
+    pieceAr: "NEW PERSON - ليليكي (M)",
     quoteEn:
       "Phone confirmation came the same day and Stopdesk pickup had zero hidden fees. The boxy fit drapes effortlessly.",
     quoteFr:
@@ -130,9 +130,9 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     wilayaEn: "Sétif • #19",
     wilayaFr: "Sétif • #19",
     wilayaAr: "سطيف • 19",
-    pieceEn: "URBAN LEGACY — Sand Beige (S)",
-    pieceFr: "URBAN LEGACY — Beige Sable (S)",
-    pieceAr: "URBAN LEGACY — بيج رملي (S)",
+    pieceEn: "URBAN LEGACY - Sand Beige (S)",
+    pieceFr: "URBAN LEGACY - Beige Sable (S)",
+    pieceAr: "URBAN LEGACY - بيج رملي (S)",
     quoteEn:
       "The burgundy print on Sand Beige looks crisp even after washing. Zero shrinkage and super soft brushed interior.",
     quoteFr:
@@ -156,9 +156,9 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     wilayaEn: "Béjaïa • #06",
     wilayaFr: "Béjaïa • #06",
     wilayaAr: "بجاية • 06",
-    pieceEn: "URBAN LEGACY — Dark Brown (L)",
-    pieceFr: "URBAN LEGACY — Marron Foncé (L)",
-    pieceAr: "URBAN LEGACY — بني داكن (L)",
+    pieceEn: "URBAN LEGACY - Dark Brown (L)",
+    pieceFr: "URBAN LEGACY - Marron Foncé (L)",
+    pieceAr: "URBAN LEGACY - بني داكن (L)",
     quoteEn:
       "Double-lined hood actually stands up instead of collapsing flat. Worth every dinar compared to standard market hoodies.",
     quoteFr:
@@ -182,9 +182,9 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     wilayaEn: "Annaba • #23",
     wilayaFr: "Annaba • #23",
     wilayaAr: "عنابة • 23",
-    pieceEn: "NEW PERSON — Charcoal (M)",
-    pieceFr: "NEW PERSON — Anthracite (M)",
-    pieceAr: "NEW PERSON — رمادي فحمي (M)",
+    pieceEn: "NEW PERSON - Charcoal (M)",
+    pieceFr: "NEW PERSON - Anthracite (M)",
+    pieceAr: "NEW PERSON - رمادي فحمي (M)",
     quoteEn:
       "Took 72h to arrive at the Annaba Stopdesk because of the weekend, but WhatsApp tracking kept me updated and the puff print detail is unreal.",
     quoteFr:
@@ -208,9 +208,9 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     wilayaEn: "Tlemcen • #13",
     wilayaFr: "Tlemcen • #13",
     wilayaAr: "تلمسان • 13",
-    pieceEn: "2-Hoodie Bundle — Turquoise & Lilac (M)",
-    pieceFr: "Pack 2 Sweats — Turquoise & Lilas (M)",
-    pieceAr: "عرض قطعتين — فيروزي وليليكي (M)",
+    pieceEn: "2-Hoodie Bundle - Turquoise & Lilac (M)",
+    pieceFr: "Pack 2 Sweats - Turquoise & Lilas (M)",
+    pieceAr: "عرض قطعتين - فيروزي وليليكي (M)",
     quoteEn:
       "Ordered one for myself and one as a gift. The lilac mailer packaging makes it look like an international studio drop right out of the bag.",
     quoteFr:
@@ -233,11 +233,11 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     wilayaEn: "Blida • #09",
     wilayaFr: "Blida • #09",
     wilayaAr: "البليدة • 09",
-    pieceEn: "URBAN LEGACY — Obsidian Black (L)",
-    pieceFr: "URBAN LEGACY — Noir Obsidienne (L)",
-    pieceAr: "URBAN LEGACY — أسود داكن (L)",
+    pieceEn: "URBAN LEGACY - Obsidian Black (L)",
+    pieceFr: "URBAN LEGACY - Noir Obsidienne (L)",
+    pieceAr: "URBAN LEGACY - أسود داكن (L)",
     quoteEn:
-      "Clean boxy crop at the waist—doesn't bunch up awkwardly when sitting. Ribbing at the cuffs is tight and thick.",
+      "Clean boxy crop at the waist - doesn't bunch up awkwardly when sitting. Ribbing at the cuffs is tight and thick.",
     quoteFr:
       "Coupe boxy propre à la taille, ne fait pas de plis gênants. Les bords-côtes aux poignets sont bien épais et serrés.",
     quoteAr:
@@ -258,9 +258,9 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     wilayaEn: "Ouargla • #30",
     wilayaFr: "Ouargla • #30",
     wilayaAr: "ورقلة • 30",
-    pieceEn: "URBAN LEGACY — Burnt Orange (XL)",
-    pieceFr: "URBAN LEGACY — Orange Brûlé (XL)",
-    pieceAr: "URBAN LEGACY — برتقالي محروق (XL)",
+    pieceEn: "URBAN LEGACY - Burnt Orange (XL)",
+    pieceFr: "URBAN LEGACY - Orange Brûlé (XL)",
+    pieceAr: "URBAN LEGACY - برتقالي محروق (XL)",
     quoteEn:
       "Rare to find a streetwear brand that ships fast down south with COD inspection. Color matches the website photos accurately.",
     quoteFr:
@@ -284,11 +284,11 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     wilayaEn: "Tizi Ouzou • #15",
     wilayaFr: "Tizi Ouzou • #15",
     wilayaAr: "تيزي وزو • 15",
-    pieceEn: "NEW PERSON — Raw Cream (S)",
-    pieceFr: "NEW PERSON — Crème Écru (S)",
-    pieceAr: "NEW PERSON — كريمي طبيعي (S)",
+    pieceEn: "NEW PERSON - Raw Cream (S)",
+    pieceFr: "NEW PERSON - Crème Écru (S)",
+    pieceAr: "NEW PERSON - كريمي طبيعي (S)",
     quoteEn:
-      "Checked stitching inside the seams before paying the courier—super clean overlock and zero loose threads.",
+      "Checked stitching inside the seams before paying the courier - super clean overlock and zero loose threads.",
     quoteFr:
       "J'ai vérifié les coutures intérieures avant de payer le livreur : finitions impeccables, aucun fil qui dépasse.",
     quoteAr:
@@ -309,9 +309,9 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     wilayaEn: "Batna • #05",
     wilayaFr: "Batna • #05",
     wilayaAr: "باتنة • 05",
-    pieceEn: "2-Hoodie Bundle — Forest & Navy (L)",
-    pieceFr: "Pack 2 Sweats — Vert Forêt & Marine (L)",
-    pieceAr: "عرض قطعتين — أخضر غابوي وبحري (L)",
+    pieceEn: "2-Hoodie Bundle - Forest & Navy (L)",
+    pieceFr: "Pack 2 Sweats - Vert Forêt & Marine (L)",
+    pieceAr: "عرض قطعتين - أخضر غابوي وبحري (L)",
     quoteEn:
       "Stopdesk pickup saved on delivery fees and the 400 DA bundle deal made it an easy decision for two heavyweight hoodies.",
     quoteFr:
@@ -334,9 +334,9 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     wilayaEn: "Mostaganem • #27",
     wilayaFr: "Mostaganem • #27",
     wilayaAr: "مستغانم • 27",
-    pieceEn: "URBAN LEGACY — Sage Green (M)",
-    pieceFr: "URBAN LEGACY — Vert Sauge (M)",
-    pieceAr: "URBAN LEGACY — أخضر مريمية (M)",
+    pieceEn: "URBAN LEGACY - Sage Green (M)",
+    pieceFr: "URBAN LEGACY - Vert Sauge (M)",
+    pieceAr: "URBAN LEGACY - أخضر مريمية (M)",
     quoteEn:
       "Ordered Thursday morning, arrived Friday afternoon in Mostaganem. The 340 GSM weight is legit for winter evenings.",
     quoteFr:

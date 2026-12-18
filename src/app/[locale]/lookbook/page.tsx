@@ -19,7 +19,7 @@ export async function generateMetadata({
       typedLocale,
       "Oran Lookbook & Community Poll",
       "Lookbook Oran & Vote Communauté",
-      "معرض الإطلالات وتصويت الألوان — وهران"
+      "معرض الإطلالات وتصويت الألوان - وهران"
     ),
     description: t3(
       typedLocale,
@@ -33,30 +33,30 @@ export async function generateMetadata({
 const STUDIO_ARCHIVES = [
   {
     src: "/images/hovest/urban-legacy-beige.jpg",
-    titleEn: "URBAN LEGACY — Sand Beige",
-    titleFr: "URBAN LEGACY — Beige Sable",
-    titleAr: "URBAN LEGACY — بيج رملي",
+    titleEn: "URBAN LEGACY - Sand Beige",
+    titleFr: "URBAN LEGACY - Beige Sable",
+    titleAr: "URBAN LEGACY - بيج رملي",
     spec: "340 GSM • FW26/27",
   },
   {
     src: "/images/hovest/urban-legacy-brown.jpg",
-    titleEn: "URBAN LEGACY — Dark Brown",
-    titleFr: "URBAN LEGACY — Marron Foncé",
-    titleAr: "URBAN LEGACY — بني داكن",
+    titleEn: "URBAN LEGACY - Dark Brown",
+    titleFr: "URBAN LEGACY - Marron Foncé",
+    titleAr: "URBAN LEGACY - بني داكن",
     spec: "340 GSM • FW26/27",
   },
   {
     src: "/images/hovest/urban-legacy-turquoise.jpg",
-    titleEn: "URBAN LEGACY — Turquoise",
-    titleFr: "URBAN LEGACY — Bleu Turquoise",
-    titleAr: "URBAN LEGACY — أزرق فيروزي",
+    titleEn: "URBAN LEGACY - Turquoise",
+    titleFr: "URBAN LEGACY - Bleu Turquoise",
+    titleAr: "URBAN LEGACY - أزرق فيروزي",
     spec: "340 GSM • FW26/27",
   },
   {
     src: "/images/hovest/archive-chase-dreams.jpg",
-    titleEn: "CHASE DREAMS — Sage",
-    titleFr: "CHASE DREAMS — Sauge",
-    titleAr: "CHASE DREAMS — أخضر مريمية",
+    titleEn: "CHASE DREAMS - Sage",
+    titleFr: "CHASE DREAMS - Sauge",
+    titleAr: "CHASE DREAMS - أخضر مريمية",
     spec: "340 GSM • 2025",
   },
   {
@@ -68,9 +68,9 @@ const STUDIO_ARCHIVES = [
   },
   {
     src: "/images/hovest/archive-chasing-sunsets-tote.jpg",
-    titleEn: "CHASING SUNSETS — Canvas Tote",
-    titleFr: "CHASING SUNSETS — Sac Cabas",
-    titleAr: "CHASING SUNSETS — حقيبة قطن",
+    titleEn: "CHASING SUNSETS - Canvas Tote",
+    titleFr: "CHASING SUNSETS - Sac Cabas",
+    titleAr: "CHASING SUNSETS - حقيبة قطن",
     spec: "35 × 40 cm",
   },
 ];

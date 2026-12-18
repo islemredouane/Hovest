@@ -3,7 +3,7 @@ import { getProductCopy, INITIAL_PRODUCTS } from "@/data/catalog";
 import { isValidLocale, t3, type Locale } from "@/lib/i18n/config";
 import { loadPublicImageDataUri, OG_CONTENT_TYPE, OG_SIZE } from "@/lib/og-helper";
 
-export const alt = "HOVEST™ Piece — 340 GSM Boxy Fit";
+export const alt = "HOVEST™ Piece - 340 GSM Boxy Fit";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

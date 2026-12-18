@@ -1,6 +1,6 @@
 import { OG_CONTENT_TYPE, OG_SIZE, renderEditorialOgCard } from "@/lib/og-helper";
 
-export const alt = "HOVEST™ — WEAR YOUR NARRATIVE | Oran 31000 Streetwear";
+export const alt = "HOVEST™ - WEAR YOUR NARRATIVE | Oran 31000 Streetwear";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

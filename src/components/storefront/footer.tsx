@@ -90,7 +90,7 @@ export function Footer({
       setSubscribed(true);
       setContactInput("");
     } catch {
-      setVipError(t3(locale, "Network error — please try again.", "Erreur réseau — réessayez.", "خطأ في الشبكة."));
+      setVipError(t3(locale, "Network error - please try again.", "Erreur réseau - réessayez.", "خطأ في الشبكة."));
     } finally {
       setVipSubmitting(false);
     }
@@ -150,7 +150,7 @@ export function Footer({
               {dict.footer.manifesto}
             </p>
             <p dir="ltr" className="inline-block font-mono text-[11px] uppercase tracking-[0.18em] text-emerald-brand">
-              35.6971° N • 0.6308° W — ORAN 31000, DZ
+              35.6971° N • 0.6308° W - ORAN 31000, DZ
             </p>
           </div>
 

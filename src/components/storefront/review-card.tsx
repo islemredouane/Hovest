@@ -119,7 +119,7 @@ export function ReviewCard({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={review.photo}
-                alt={`${review.name} — ${copy.piece}`}
+                alt={`${review.name} - ${copy.piece}`}
                 loading="lazy"
                 decoding="async"
                 className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover/photo:scale-105"
@@ -251,7 +251,7 @@ export function ReviewPhotoLightbox({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={review.photo}
-                    alt={`${review.name} — ${copy.piece}`}
+                    alt={`${review.name} - ${copy.piece}`}
                     className="max-h-[60dvh] w-full object-contain"
                   />
                 </div>

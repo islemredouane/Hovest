@@ -77,8 +77,8 @@ export function FitConciergeDrawer({
       setConciergeError(
         t3(
           locale,
-          "Network error — please try again.",
-          "Erreur réseau — veuillez réessayer.",
+          "Network error - please try again.",
+          "Erreur réseau - veuillez réessayer.",
           "تعذر الاتصال بالخادم. حاول مجدداً."
         )
       );
@@ -273,8 +273,8 @@ export function FitConciergeDrawer({
                     <span>
                       {t3(
                         locale,
-                        "340 GSM BOXY FIT — CALCULATING...",
-                        "COUPE BOXY 340 GSM — CALCUL...",
+                        "340 GSM BOXY FIT - CALCULATING...",
+                        "COUPE BOXY 340 GSM - CALCUL...",
                         "تحليل المقاس 340 GSM..."
                       )}
                     </span>

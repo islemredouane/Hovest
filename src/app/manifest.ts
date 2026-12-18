@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "HOVEST™ — WEAR YOUR NARRATIVE",
+    name: "HOVEST™ - WEAR YOUR NARRATIVE",
     short_name: "HOVEST",
     description:
       "Architectural streetwear founded in Oran (31000). 340 GSM 100% cotton & ZR Express delivery across 69 wilayas.",

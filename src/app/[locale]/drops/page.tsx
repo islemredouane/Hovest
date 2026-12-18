@@ -73,7 +73,7 @@ export default function DropsPage() {
           <p className="max-w-2xl text-sm text-muted leading-relaxed">
             {t3(
               locale,
-              "Only pieces ready for immediate dispatch. Ships within 24–72h via ZR Express with Cash on Delivery — no card needed.",
+              "Only pieces ready for immediate dispatch. Ships within 24–72h via ZR Express with Cash on Delivery - no card needed.",
               "Uniquement les pièces disponibles immédiatement. Expédition sous 24–72h via ZR Express, paiement à la livraison sans carte bancaire.",
               "جميع القطع هنا متوفرة فوراً للتوصيل السريع خلال 24–72 ساعة عبر ZR Express مع الدفع عند الاستلام."
             )}
@@ -158,7 +158,7 @@ export default function DropsPage() {
           <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
             <Archive className="h-3.5 w-3.5 text-emerald-brand shrink-0" />
             <span>
-              {t3(locale, "HOVEST™ ARCHIVE 2025 — SS26", "ARCHIVE HOVEST™ 2025 — SS26", "الإصدارات السابقة")}
+              {t3(locale, "HOVEST™ ARCHIVE 2025 - SS26", "ARCHIVE HOVEST™ 2025 - SS26", "الإصدارات السابقة")}
             </span>
           </p>
           <h2 className="font-display text-lg sm:text-xl font-bold text-ink">

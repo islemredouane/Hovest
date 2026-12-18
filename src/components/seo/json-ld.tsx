@@ -72,7 +72,7 @@ export function StoreOrganizationJsonLd({ locale }: { locale: Locale }) {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
         url: `${SITE_URL}/${locale}`,
-        name: `${SITE_NAME} — WEAR YOUR NARRATIVE`,
+        name: `${SITE_NAME} - WEAR YOUR NARRATIVE`,
         publisher: { "@id": `${SITE_URL}/#organization` },
         inLanguage: [t3(locale, "en-DZ", "fr-DZ", "ar-DZ")],
         potentialAction: {

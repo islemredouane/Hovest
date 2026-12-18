@@ -462,7 +462,7 @@ export async function shareOrderReceiptWhatsApp({
   const summaryText = t3(
     locale,
     [
-      `🧾 *HOVEST™ ORAN RECEIPT* — ${order.id ?? ""}`,
+      `🧾 *HOVEST™ ORAN RECEIPT* - ${order.id ?? ""}`,
       itemsText,
       `📍 ${order.wilayaCode ?? ""} ${order.wilayaName ?? ""} (${(order.deliveryMode ?? "domicile").toUpperCase()})`,
       `💰 *Total due on delivery:* ${formatDZD(order.totalDzd ?? 0, locale)}`,
@@ -471,7 +471,7 @@ export async function shareOrderReceiptWhatsApp({
       .filter(Boolean)
       .join("\n"),
     [
-      `🧾 *REÇU HOVEST™ ORAN* — ${order.id ?? ""}`,
+      `🧾 *REÇU HOVEST™ ORAN* - ${order.id ?? ""}`,
       itemsText,
       `📍 ${order.wilayaCode ?? ""} ${order.wilayaName ?? ""} (${(order.deliveryMode ?? "domicile").toUpperCase()})`,
       `💰 *Total à payer à la livraison :* ${formatDZD(order.totalDzd ?? 0, locale)}`,
@@ -480,7 +480,7 @@ export async function shareOrderReceiptWhatsApp({
       .filter(Boolean)
       .join("\n"),
     [
-      `🧾 *إيصال طلب HOVEST™* — ${order.id ?? ""}`,
+      `🧾 *إيصال طلب HOVEST™* - ${order.id ?? ""}`,
       itemsText,
       `📍 ${order.wilayaCode ?? ""} ${order.wilayaName ?? ""} (${(order.deliveryMode ?? "domicile").toUpperCase()})`,
       `💰 *الإجمالي عند الاستلام:* ${formatDZD(order.totalDzd ?? 0, locale)}`,

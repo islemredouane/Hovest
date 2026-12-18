@@ -60,7 +60,7 @@ const alexandria = Alexandria({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "HOVEST™ — WEAR YOUR NARRATIVE | Oran 31000",
+    default: "HOVEST™ - WEAR YOUR NARRATIVE | Oran 31000",
     template: "%s | HOVEST™ Oran",
   },
   description:
@@ -92,14 +92,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: "HOVEST™ — WEAR YOUR NARRATIVE | Oran 31000",
+    title: "HOVEST™ - WEAR YOUR NARRATIVE | Oran 31000",
     description:
-      "FW26/27 Urban Legacy (15 Colorways) & New Person — 340 GSM heavyweight fleece, ZR Express 69-wilaya Cash on Delivery.",
+      "FW26/27 Urban Legacy (15 Colorways) & New Person - 340 GSM heavyweight fleece, ZR Express 69-wilaya Cash on Delivery.",
     url: `${SITE_URL}/en`,
   },
   twitter: {
     card: "summary_large_image",
-    title: "HOVEST™ — WEAR YOUR NARRATIVE",
+    title: "HOVEST™ - WEAR YOUR NARRATIVE",
     description: "340 GSM Streetwear Oran 31000 • FW26/27 Collection • COD 69 Wilayas.",
   },
 };

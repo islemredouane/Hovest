@@ -1,7 +1,7 @@
 import { isValidLocale, t3, type Locale } from "@/lib/i18n/config";
 import { OG_CONTENT_TYPE, OG_SIZE, renderEditorialOgCard } from "@/lib/og-helper";
 
-export const alt = "HOVEST™ — WEAR YOUR NARRATIVE | Oran 31000";
+export const alt = "HOVEST™ - WEAR YOUR NARRATIVE | Oran 31000";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

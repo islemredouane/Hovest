@@ -1,4 +1,4 @@
-# HOVEST™ — WEAR YOUR NARRATIVE
+# HOVEST™ - WEAR YOUR NARRATIVE
 
 > HOVEST™ (@hovesst) is an architectural Algerian streetwear brand founded in Oran (31000, Algeria), crafting heavyweight 340 GSM 100% combed cotton boxy-fit hoodies and essentials with Cash-on-Delivery (COD) via ZR Express across all 69 Algerian wilayas.
 
@@ -16,11 +16,11 @@
   - Facebook: https://www.facebook.com/hoveestt/
   - Linktree: https://linktr.ee/hovest
 
-## Active Collections (FW26/27 — Default Price 3,800 DZD)
+## Active Collections (FW26/27 - Default Price 3,800 DZD)
 - **URBAN LEGACY**: 340 GSM 100% combed cotton unisex boxy oversized hoodie with high-density back screen print and woven interior label. Available in 15 studio colorways (Forest Green, Sand Beige, Dark Brown, Turquoise Blue, Frosted Lilac, Burnt Orange, Royal Blue, Navy Blue, Pure White, Charcoal Grey, Crimson Red, Sage Green, Obsidian Black, Raw Cream, Sky Blue). Sizes S, M, L, XL.
 - **NEW PERSON**: 340 GSM heavyweight fleece limited edition in Signature Lilac, delivered in its frosted lilac zip pouch. Sizes S, M, L, XL.
 
-## Archive Heritage Drops (2025 — SS26)
+## Archive Heritage Drops (2025 - SS26)
 - **CHASE DREAMS (not people)** (2025 Archive): 340 GSM sage & gold boxy hoodie.
 - **CHASING SUNSETS** (SS26 Archive): Heavyweight cotton canvas tote bag (35 × 40 cm).
 - **BE WATER MY FRIEND** (2025 Archive): 250 GSM acid-washed oversized tee.
@@ -46,7 +46,7 @@
 ## Key Storefront Routes
 - Flagship Storefront: `/en` (default), `/fr`, `/ar`
 - In-Stock Shop: `/en/drops`, `/fr/drops`, `/ar/drops`
-- Studio Archive (2025 — SS26): `/en/archive`, `/fr/archive`, `/ar/archive`
+- Studio Archive (2025 - SS26): `/en/archive`, `/fr/archive`, `/ar/archive`
 - Lookbook & Community Poll: `/en/lookbook`, `/fr/lookbook`, `/ar/lookbook`
 - Quality, 340 GSM Care & Delivery Standards: `/en/atelier`, `/fr/atelier`, `/ar/atelier`
 - Order Receipt Lookup (by Phone / HV reference): `/en/track`, `/fr/track`, `/ar/track`

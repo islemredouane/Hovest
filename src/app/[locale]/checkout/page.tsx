@@ -235,9 +235,9 @@ function CheckoutContent() {
       setErrorMsg(
         t3(
           locale,
-          "Network error — please try again.",
-          "Erreur réseau — veuillez réessayer.",
-          "خطأ في الشبكة — حاول مجدداً."
+          "Network error - please try again.",
+          "Erreur réseau - veuillez réessayer.",
+          "خطأ في الشبكة - حاول مجدداً."
         )
       );
     } finally {

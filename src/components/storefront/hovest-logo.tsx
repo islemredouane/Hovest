@@ -27,7 +27,7 @@ export function HovestWordmark({
             ? "/images/hovest/hovest-wordmark-white.png"
             : "/images/hovest/hovest-wordmark-dark.png"
         }
-        alt="HOVEST™ — Wear Your Narrative"
+        alt="HOVEST™ - Wear Your Narrative"
         decoding="async"
         className={cn(
           "w-auto object-contain transition-opacity",

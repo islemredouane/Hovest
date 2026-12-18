@@ -209,8 +209,8 @@ function ProductDetailContent() {
       setRestockError(
         t3(
           locale,
-          "Network error — please try again.",
-          "Erreur réseau — réessayez.",
+          "Network error - please try again.",
+          "Erreur réseau - réessayez.",
           "خطأ في الشبكة."
         )
       );
@@ -565,8 +565,8 @@ function ProductDetailContent() {
                     ✓{" "}
                     {t3(
                       locale,
-                      "Saved — we will notify you as soon as this color restocks.",
-                      "Numéro enregistré — prévenu en priorité au réassort.",
+                      "Saved - we will notify you as soon as this color restocks.",
+                      "Numéro enregistré - prévenu en priorité au réassort.",
                       "تم تسجيل رقمك، سنتواصل معك فور توفرها."
                     )}
                   </p>

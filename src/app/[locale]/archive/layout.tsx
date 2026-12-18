@@ -16,9 +16,9 @@ export async function generateMetadata({
     path: "/archive",
     title: t3(
       typedLocale,
-      "Studio Archive (2025 — SS26) — HOVEST™ Oran",
-      "Archive Atelier (2025 — SS26) — Éditions Passées HOVEST™",
-      "أرشيف الاستوديو (2025 — SS26) — HOVEST™ وهران"
+      "Studio Archive (2025 - SS26) - HOVEST™ Oran",
+      "Archive Atelier (2025 - SS26) - Éditions Passées HOVEST™",
+      "أرشيف الاستوديو (2025 - SS26) - HOVEST™ وهران"
     ),
     description: t3(
       typedLocale,

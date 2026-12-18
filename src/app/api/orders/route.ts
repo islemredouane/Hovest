@@ -84,10 +84,10 @@ async function notifyTelegram(order: StoredOrder) {
   ).replace(/[()]/g, "");
 
   const text = [
-    `🟢 *NOUVELLE COMMANDE HOVEST™* — \`${order.id}\``,
+    `🟢 *NOUVELLE COMMANDE HOVEST™* - \`${order.id}\``,
     `👤 *Client:* ${escapeTelegramMarkdown(order.customerName)}`,
     `📞 *Tél:* ${escapeTelegramMarkdown(order.phone)}`,
-    `📍 *Wilaya:* ${escapeTelegramMarkdown(order.wilayaCode)} ${escapeTelegramMarkdown(order.wilayaName)} — ${escapeTelegramMarkdown(order.commune)}`,
+    `📍 *Wilaya:* ${escapeTelegramMarkdown(order.wilayaCode)} ${escapeTelegramMarkdown(order.wilayaName)} - ${escapeTelegramMarkdown(order.commune)}`,
     `🚚 *Mode:* ${order.deliveryMode.toUpperCase()} (${order.shippingDzd} DA)`,
     `📦 *Articles (${totalUnits} pièce${totalUnits > 1 ? "s" : ""}):*\n${lines}`,
     order.discountDzd

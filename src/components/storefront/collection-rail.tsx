@@ -209,7 +209,7 @@ export function CollectionEntryRail({ locale }: { locale: Locale }) {
                 </span>
               </p>
               <p className="truncate font-display text-sm font-bold text-ink group-hover:text-emerald-brand transition-colors">
-                {t3(locale, "Studio Archive 2025–26", "Archive Atelier 2025–26", "أرشيف 2025 — SS26")}
+                {t3(locale, "Studio Archive 2025–26", "Archive Atelier 2025–26", "أرشيف 2025 - SS26")}
               </p>
               <p className="truncate text-[11px] text-muted">
                 {t3(

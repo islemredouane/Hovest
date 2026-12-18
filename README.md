@@ -2,13 +2,13 @@
 
 <div align="center">
 
-<img src=".github/assets/banner.webp" alt="HOVEST — Wear Your Narrative Streetwear Storefront" width="100%" />
+<img src=".github/assets/banner.webp" alt="HOVEST - Wear Your Narrative Streetwear Storefront" width="100%" />
 
 <br /><br />
 
-# **HOVEST™** — *Wear Your Narrative*
+# **HOVEST™** - *Wear Your Narrative*
 
-**Architectural Algerian streetwear storefront, interactive drop showcase, 69-wilaya COD checkout, and private operations studio — crafted in Oran 31000.**
+**Architectural Algerian streetwear storefront, interactive drop showcase, 69-wilaya COD checkout, and private operations studio - crafted in Oran 31000.**
 
 <p>
   <a href="https://hovest.vercel.app/en"><img src="https://img.shields.io/badge/Live_Store-hovest.vercel.app-0A5649?style=for-the-badge&logo=vercel&logoColor=F4F2ED" alt="Live on Vercel" /></a>
@@ -242,7 +242,7 @@ flowchart TB
 
 ## Design System
 
-Grounded in architectural brutalism meets heavyweight cotton craft — concrete cream daylight alternating with deep studio dark mode, anchored by HOVEST emerald and frosted lilac mailer accents.
+Grounded in architectural brutalism meets heavyweight cotton craft - concrete cream daylight alternating with deep studio dark mode, anchored by HOVEST emerald and frosted lilac mailer accents.
 
 ### Color Palette Tokens (`src/app/globals.css`)
 
@@ -341,7 +341,7 @@ Every shareable route generates its own `1200×630` PNG social card via `src/lib
 <div align="center">
 
 <a href="https://hovest.vercel.app/en">
-  <img src=".github/assets/footer.webp" alt="HOVEST™ — Oran 31000 Architectural Streetwear Studio — Live at hovest.vercel.app/en" width="100%" />
+  <img src=".github/assets/footer.webp" alt="HOVEST™ - Oran 31000 Architectural Streetwear Studio - Live at hovest.vercel.app/en" width="100%" />
 </a>
 
 <br /><br />
@@ -356,7 +356,7 @@ Every shareable route generates its own `1200×630` PNG social card via `src/lib
 
 <p>
   <sub>
-    <strong>HOVEST™ Streetwear Studio</strong> • <code>35.6971° N, 0.6308° W</code> — Oran 31000, Algeria &nbsp;|&nbsp;
+    <strong>HOVEST™ Streetwear Studio</strong> • <code>35.6971° N, 0.6308° W</code> - Oran 31000, Algeria &nbsp;|&nbsp;
     340 GSM Combed Cotton &nbsp;|&nbsp; ZR Express 69-Wilaya COD &nbsp;|&nbsp;
     <a href="#top">Back to Top ↑</a>
   </sub>

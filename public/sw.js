@@ -5,7 +5,7 @@
  * - Uses Cache-First for immutable Next.js hashed bundles & icons, and bounded Stale-While-Revalidate for studio media.
  */
 
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const PAGES_CACHE = `hovest-pages-${CACHE_VERSION}`;
 const STATIC_CACHE = `hovest-static-${CACHE_VERSION}`;
 const MEDIA_CACHE = `hovest-media-${CACHE_VERSION}`;
@@ -22,7 +22,10 @@ const NAVIGATION_TIMEOUT_MS = 5500;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) => cache.addAll(CORE_ASSETS))
+    caches
+      .open(STATIC_CACHE)
+      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then(() => self.skipWaiting())
   );
 });
 

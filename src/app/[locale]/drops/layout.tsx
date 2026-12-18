@@ -16,9 +16,9 @@ export async function generateMetadata({
     path: "/drops",
     title: t3(
       typedLocale,
-      "In-Stock Shop FW26/27 — 340 GSM Hoodies in 15 Colorways",
-      "Boutique En Stock FW26/27 — Sweats 340 GSM 15 Coloris",
-      "التشكيلة المتوفرة FW26/27 — 15 لوناً بقطن 340 GSM"
+      "In-Stock Shop FW26/27 - 340 GSM Hoodies in 15 Colorways",
+      "Boutique En Stock FW26/27 - Sweats 340 GSM 15 Coloris",
+      "التشكيلة المتوفرة FW26/27 - 15 لوناً بقطن 340 GSM"
     ),
     description: t3(
       typedLocale,

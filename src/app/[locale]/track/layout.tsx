@@ -14,9 +14,9 @@ export async function generateMetadata({
     path: "/track",
     title: t3(
       typedLocale,
-      "My Order — HOVEST™ Oran",
-      "Ma Commande — HOVEST™ Oran",
-      "طلبي — HOVEST™ وهران"
+      "My Order - HOVEST™ Oran",
+      "Ma Commande - HOVEST™ Oran",
+      "طلبي - HOVEST™ وهران"
     ),
     description: t3(
       typedLocale,
