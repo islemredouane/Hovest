@@ -2,15 +2,25 @@
 
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Minus, Plus, RotateCcw, ShoppingBag, Trash2, X } from "lucide-react";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { getColorwayLabel } from "@/data/catalog";
+import {
+  ArrowUpRight,
+  Minus,
+  Plus,
+  RotateCcw,
+  Ruler,
+  ShoppingBag,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react";
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { getColorwayLabel, getProductCopy } from "@/data/catalog";
 import { t3, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { EASE_OUT_EXPO, EASE_SHEET, SPRING_FLOATING } from "@/lib/motion";
 import { formatDZD } from "@/lib/utils";
 import { useHovestStore } from "@/lib/store/hovest-store";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { AnimatedPrice } from "@/components/motion/micro-interactions";
 
 /**
@@ -27,10 +37,13 @@ export function BagDrawer({
   dict: Dictionary;
 }) {
   const isRtl = locale === "ar";
+  const reducedMotion = useReducedMotion();
   const bagOpen = useHovestStore((s) => s.bagOpen);
   const setBagOpen = useHovestStore((s) => s.setBagOpen);
+  const setConciergeOpen = useHovestStore((s) => s.setConciergeOpen);
   const cart = useHovestStore((s) => s.cart);
   const products = useHovestStore((s) => s.products);
+  const activeDrops = products.filter((p) => p.status === "active").slice(0, 2);
   const updateQty = useHovestStore((s) => s.updateQty);
   const removeFromCart = useHovestStore((s) => s.removeFromCart);
   const lastRemovedItem = useHovestStore((s) => s.lastRemovedItem);
@@ -88,14 +101,15 @@ export function BagDrawer({
                       {dict.bag.title}
                     </Dialog.Title>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setBagOpen(false)}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-surface active:scale-95 transition-all cursor-pointer"
-                    aria-label="Close bag"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
+                  <Dialog.Close asChild>
+                    <button
+                      type="button"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-hairline bg-surface text-ink hover:border-emerald-brand active:scale-95 transition-colors cursor-pointer"
+                      aria-label={t3(locale, "Close bag", "Fermer le panier", "إغلاق الحقيبة")}
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </Dialog.Close>
                 </div>
 
                 <div
@@ -143,17 +157,134 @@ export function BagDrawer({
                     {cart.length === 0 ? (
                       <motion.div
                         key="bag-empty"
-                        initial={{ opacity: 0, scale: 0.96 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                        className="flex h-full flex-col items-center justify-center text-center py-12"
+                        initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={reducedMotion ? undefined : { opacity: 0, y: 6 }}
+                        transition={{ duration: reducedMotion ? 0 : 0.22, ease: EASE_OUT_EXPO }}
+                        className="flex min-h-full flex-col justify-between gap-6 py-4"
                       >
-                        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-lilac/35 text-emerald-brand">
-                          <ShoppingBag className="h-7 w-7" />
+                        {/* Empty State Hero & Action Cluster */}
+                        <div className="flex flex-col items-center text-center pt-4">
+                          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-lilac/60 bg-lilac/30 text-emerald-brand shadow-xs">
+                            <ShoppingBag className="h-7 w-7" />
+                          </div>
+                          <h3 className="font-display text-base font-bold text-ink">
+                            {dict.bag.emptyTitle}
+                          </h3>
+                          <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-muted">
+                            {dict.bag.emptyDesc}
+                          </p>
+
+                          <div className="mt-5 flex w-full flex-col gap-2.5">
+                            <Link
+                              href={`/${locale}/drops`}
+                              onClick={() => setBagOpen(false)}
+                              className={buttonVariants({
+                                variant: "emerald",
+                                size: "lg",
+                                className: "w-full justify-between px-6",
+                              })}
+                            >
+                              <span className="inline-flex items-center gap-2">
+                                <Sparkles className="h-4 w-4 shrink-0" />
+                                <span>{dict.hero.ctaPrimary}</span>
+                              </span>
+                              <ArrowUpRight
+                                className={`h-4 w-4 shrink-0 ${isRtl ? "-scale-x-100" : ""}`}
+                              />
+                            </Link>
+
+                            <div className="grid grid-cols-2 gap-2">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="w-full"
+                                onClick={() => {
+                                  setBagOpen(false);
+                                  setConciergeOpen(true);
+                                }}
+                              >
+                                <Ruler className="h-3.5 w-3.5 shrink-0 text-emerald-brand" />
+                                <span>{t3(locale, "Size Guide", "Guide Tailles", "دليل المقاس")}</span>
+                              </Button>
+
+                              <Link
+                                href={`/${locale}/archive`}
+                                onClick={() => setBagOpen(false)}
+                                className={buttonVariants({
+                                  variant: "outline",
+                                  size: "sm",
+                                  className: "w-full",
+                                })}
+                              >
+                                <span>{dict.nav.archive}</span>
+                                <ArrowUpRight
+                                  className={`h-3.5 w-3.5 shrink-0 ${isRtl ? "-scale-x-100" : ""}`}
+                                />
+                              </Link>
+                            </div>
+                          </div>
                         </div>
-                        <p className="font-semibold">{dict.bag.emptyTitle}</p>
-                        <p className="mt-1 max-w-xs text-xs text-muted">{dict.bag.emptyDesc}</p>
+
+                        {/* Curated Ready-to-Ship Quick Picks */}
+                        {activeDrops.length > 0 && (
+                          <div className="space-y-2.5 border-t border-hairline pt-4">
+                            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                              <span>
+                                {t3(
+                                  locale,
+                                  "Ready to Dispatch • 24–72h",
+                                  "Prêt à expédier • 24–72h",
+                                  "جاهز للشحن • 24–72 ساعة"
+                                )}
+                              </span>
+                              <span dir="ltr" className="text-emerald-brand font-semibold">
+                                -{formatDZD(400, locale)} / 2+
+                              </span>
+                            </div>
+
+                            <div className="space-y-2">
+                              {activeDrops.map((prod) => {
+                                const defaultColor =
+                                  prod.colorways.find((c) => c.id === prod.defaultColorId) ??
+                                  prod.colorways[0];
+                                const prodCopy = getProductCopy(prod, locale);
+                                return (
+                                  <Link
+                                    key={prod.id}
+                                    href={`/${locale}/product/${prod.slug}`}
+                                    onClick={() => setBagOpen(false)}
+                                    className="group flex items-center gap-3 rounded-2xl border border-hairline bg-elevated p-2.5 transition-colors hover:border-emerald-brand/50"
+                                  >
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                      src={defaultColor?.image ?? prod.gallery[0]}
+                                      alt={prod.title}
+                                      className="h-16 w-14 shrink-0 rounded-xl border border-hairline object-cover"
+                                    />
+                                    <div className="min-w-0 flex-1">
+                                      <p className="truncate font-display text-xs font-bold text-ink group-hover:text-emerald-brand transition-colors">
+                                        {prod.title}
+                                      </p>
+                                      <p className="mt-0.5 truncate text-[11px] text-muted">
+                                        {prodCopy.subtitle}
+                                      </p>
+                                      <p className="mt-1 font-mono text-xs font-semibold text-emerald-brand tabular-nums">
+                                        {formatDZD(prod.priceDzd, locale)}
+                                      </p>
+                                    </div>
+                                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface text-ink group-hover:border-emerald-brand group-hover:bg-emerald-brand group-hover:text-emerald-ink transition-colors">
+                                      <ArrowUpRight
+                                        className={`h-3.5 w-3.5 ${isRtl ? "-scale-x-100" : ""}`}
+                                      />
+                                    </span>
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
                       </motion.div>
                     ) : (
                       <LayoutGroup id="bag-items-group">

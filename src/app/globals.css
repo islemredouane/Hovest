@@ -167,6 +167,15 @@ body {
   }
 }
 
+@keyframes hovest-marquee-rtl {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(50%);
+  }
+}
+
 .animate-hovest-marquee {
   display: flex;
   width: max-content;
@@ -174,7 +183,8 @@ body {
 }
 
 [dir="rtl"] .animate-hovest-marquee {
-  animation-direction: reverse;
+  animation-name: hovest-marquee-rtl;
+  animation-direction: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {

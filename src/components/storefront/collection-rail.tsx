@@ -9,8 +9,9 @@ import { useHovestStore } from "@/lib/store/hovest-store";
 import { cn } from "@/lib/utils";
 
 /**
- * Slim 1-tap horizontal collection pills visible on mobile/tablet (<lg) above the Hero,
- * allowing first-time visitors to jump directly to Stock Actif, Archive, or Size Guide.
+ * Slim 3-pill conversion quick bar visible on mobile/tablet (<lg) above the Hero:
+ * Keeps only essential high-intent triggers (In Stock, Archive, Size) in a clean
+ * single row with zero horizontal cut-off and crisp Dark/Light mode contrast.
  */
 export function MobileCollectionQuickBar({ locale }: { locale: Locale }) {
   const products = useHovestStore((s) => s.products);
@@ -18,53 +19,61 @@ export function MobileCollectionQuickBar({ locale }: { locale: Locale }) {
 
   const activeCount = products.filter((p) => p.status === "active").length;
   const archiveCount = products.filter((p) => p.status === "archive").length;
-
-  const chips = [
-    {
-      href: `/${locale}/drops`,
-      label: t3(locale, `In Stock (${activeCount})`, `En Stock (${activeCount})`, `متوفر الآن (${activeCount})`),
-      highlight: true,
-    },
-    {
-      href: `/${locale}/archive`,
-      label: t3(locale, `Archive (${archiveCount})`, `Archive (${archiveCount})`, `الأرشيف (${archiveCount})`),
-      highlight: false,
-    },
-    {
-      href: `/${locale}/lookbook`,
-      label: t3(locale, "Lookbook", "Lookbook", "معرض الإطلالات"),
-      highlight: false,
-    },
-  ];
+  const pillTypography =
+    locale === "ar"
+      ? "font-display text-[11.5px] leading-none"
+      : "font-sans text-xs leading-none";
 
   return (
     <nav
       aria-label={t3(locale, "Quick collection access", "Accès rapide aux collections", "وصول سريع للمجموعات")}
-      className="lg:hidden w-full shrink-0 mx-auto max-w-7xl px-4 pt-2 pb-1"
+      className="lg:hidden w-full shrink-0 mx-auto max-w-7xl px-4 pt-2 pb-1.5"
     >
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {chips.map((chip) => (
-          <Link
-            key={chip.href}
-            href={chip.href}
-            className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-sans text-xs font-semibold whitespace-nowrap transition-colors",
-              chip.highlight
-                ? "border-emerald-brand bg-emerald-brand/12 text-emerald-brand"
-                : "border-hairline bg-elevated text-ink hover:border-emerald-brand/60"
+      <div className="flex items-center justify-between gap-1.5 sm:gap-2">
+        <Link
+          href={`/${locale}/drops`}
+          className={cn(
+            "inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-emerald-brand px-2.5 py-1.5 font-semibold text-emerald-ink shadow-xs hover:brightness-110 whitespace-nowrap transition-all",
+            pillTypography
+          )}
+        >
+          <span>
+            {t3(
+              locale,
+              `In Stock (${activeCount})`,
+              `En Stock (${activeCount})`,
+              `متوفر (${activeCount})`
             )}
-          >
-            <span>{chip.label}</span>
-          </Link>
-        ))}
+          </span>
+        </Link>
+
+        <Link
+          href={`/${locale}/archive`}
+          className={cn(
+            "inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-hairline bg-elevated px-2.5 py-1.5 font-medium text-ink hover:border-emerald-brand/60 whitespace-nowrap transition-colors",
+            pillTypography
+          )}
+        >
+          <span>
+            {t3(
+              locale,
+              `Archive (${archiveCount})`,
+              `Archive (${archiveCount})`,
+              `الأرشيف (${archiveCount})`
+            )}
+          </span>
+        </Link>
 
         <button
           type="button"
           onClick={() => setConciergeOpen(true)}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-elevated px-3.5 py-1.5 font-sans text-xs font-semibold text-muted hover:text-emerald-brand hover:border-emerald-brand/60 whitespace-nowrap transition-colors cursor-pointer"
+          className={cn(
+            "inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-hairline bg-elevated px-2.5 py-1.5 font-medium text-ink hover:text-emerald-brand hover:border-emerald-brand/60 whitespace-nowrap transition-colors cursor-pointer",
+            pillTypography
+          )}
         >
           <Ruler className="h-3.5 w-3.5 text-emerald-brand shrink-0" />
-          <span>{t3(locale, "Size Guide", "Tailles", "دليل المقاس")}</span>
+          <span>{t3(locale, "Size Guide", "Guide Tailles", "دليل المقاس")}</span>
         </button>
       </div>
     </nav>

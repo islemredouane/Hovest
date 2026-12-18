@@ -19,12 +19,13 @@
 
 <p>
   <a href="#overview">Overview</a> •
+  <a href="#screens">Screens</a> •
   <a href="#core-features">Core Features</a> •
+  <a href="#admin-operations-studio">Admin Studio</a> •
   <a href="#architecture">Architecture</a> •
   <a href="#design-system">Design System</a> •
-  <a href="#social-cards--seoaeo">Social Cards & SEO/AEO</a> •
-  <a href="#project-structure">Structure</a> •
-  <a href="#getting-started">Getting Started</a>
+  <a href="#social-cards--seoaeo">SEO / AEO</a> •
+  <a href="#project-structure">Structure</a>
 </p>
 
 </div>
@@ -35,22 +36,79 @@
 
 ## Overview
 
-**HOVEST™** is the flagship full-stack web platform and order-management studio for Algeria's architectural streetwear label based in **Oran (`35.6971° N, 0.6308° W`)**. Built with Next.js App Router, React 19, Motion, GSAP, and Tailwind CSS v4, the storefront delivers a tactile, editorial shopping experience tailored for non-technical buyers and collectors across all **58 Algerian wilayas** with **Cash on Delivery (COD)**.
+**HOVEST™** is the flagship full-stack web platform and order-management studio for Algeria's architectural streetwear label based in **Oran (`35.6971° N, 0.6308° W`)**. Built with Next.js App Router, React 19, Motion, GSAP, and Tailwind CSS v4, the storefront delivers a tactile, editorial shopping experience tailored for mobile-first buyers and collectors across all **58 Algerian wilayas** with **Cash on Delivery (COD)**.
 
 <div align="center">
   <img src=".github/assets/stats.webp" alt="HOVEST Platform Key Metrics" width="100%" />
 </div>
 
-### Key Architectural Goals
+### Key Architectural Highlights
 
-- **Zero-Friction Algerian COD Flow:** Direct 1-click order drawer, interactive size & quantity selection, visual Stop-Desk vs Home delivery switcher across all 58 wilayas, automatic bundle savings (`-400 DZD` multi-piece promo), and instant thermal-inspired **Atelier Ticket** receipts with downloadable PNG export & WhatsApp sharing.
-- **Trilingual First-Class Experience:** Default **English (`/en`)**, **French (`/fr`)**, and native **RTL Arabic (`/ar`)** routes with paired geometric & Arabic display typography (`Alexandria`, `IBM Plex Sans Arabic`).
-- **Focused Product Taxonomy:** Dedicated `/drops` (active stock), `/archive` (past editions `2025–SS26`), `/lookbook` (studio editorials & community colorway poll), `/atelier` (340 GSM craftsmanship & ZR Express COD transparency), and `/track` (direct receipt & WhatsApp lookup).
-- **Hardened Server APIs & Operations Console:** Cookie-authenticated HMAC-SHA256 admin workspace (`/[locale]/admin`), constant-time PIN verification, rate-limited endpoints, atomic JSON file storage (`.hovest-data/`), and optional Supabase + Telegram instant order notifications.
+- **Zero-Friction Algerian COD Flow:** Action-first Bag drawer with ready-to-dispatch quick picks, interactive size & quantity selection, visual Stop-Desk vs Home delivery switcher across all 58 wilayas, automatic multi-piece bundle savings (`-400 DZD`), and thermal-inspired **Atelier Ticket** receipts with PNG export & WhatsApp sharing.
+- **Trilingual First-Class Experience:** Default **English (`/en`)**, **French (`/fr`)**, and native **RTL Arabic (`/ar`)** routes with paired geometric & Arabic display typography (`Alexandria`, `IBM Plex Sans Arabic`) and dedicated RTL marquee keyframes.
+- **Verified COD Social Proof:** Curated 3-card initial delivery grid (`CommunityProofStrip`) with controlled `+3 Load More` expansion, customer fit telemetry (`height · weight · size`), clickable photo lightbox verification, and a filterable slide-over `ReviewsDrawer`.
+- **Private Operations Studio & Hardened APIs:** Cookie-authenticated HMAC-SHA256 admin workspace (`/[locale]/admin`), timing-safe PIN verification, rate-limited endpoints, atomic persistence, and Telegram + Supabase integrations.
 
 <div align="center">
   <img src=".github/assets/preview.webp" alt="HOVEST Storefront on Desktop Browser and Mobile Device" width="100%" />
 </div>
+
+---
+
+<a id="screens"></a>
+
+## Screens Showcase
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Active Drops & Product Detail</h3>
+      <img src=".github/assets/screen-catalog.webp" alt="HOVEST Active Drops Catalog and Product Detail Page" width="100%" />
+      <p>
+        Live stock catalog (<code>/drops</code>) and interactive product detail view (<code>/product/urban-legacy</code>) with 15-colorway switching, boxy garment measurements, and inline ZR Express tariff estimation.
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>58-Wilaya COD Checkout & Action Bag</h3>
+      <img src=".github/assets/screen-checkout.webp" alt="HOVEST Slide-to-Confirm COD Checkout and Bag Drawer" width="100%" />
+      <p>
+        Distraction-free Cash on Delivery checkout with automatic Stop-Desk vs Home savings, promo validation, <code>SlideToConfirm</code> gesture, and an action-first Bag drawer with in-stock quick picks even when empty.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Verified COD Reviews & Arabic RTL</h3>
+      <img src=".github/assets/screen-social-rtl.webp" alt="HOVEST Verified COD Reviews Drawer and Arabic RTL Mobile Storefront" width="100%" />
+      <p>
+        Filterable <code>ReviewsDrawer</code> (<em>All</em>, <em>With photos</em>, <em>By drop</em>, <em>Bundles</em>) backed by wilaya delivery speed & fit telemetry, paired with full RTL Arabic navigation and <code>Alexandria</code> quick pills.
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Oran Lookbook & Atelier Standards</h3>
+      <img src=".github/assets/screen-editorial.webp" alt="HOVEST Lookbook and Atelier Craftsmanship Pages" width="100%" />
+      <p>
+        Interactive Oran studio lookbook with community drop polling alongside transparent 340 GSM fleece care, 48-hour size exchange, and open-before-pay COD guarantees.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Order Tracking & Studio Archive</h3>
+      <img src=".github/assets/screen-track-archive.webp" alt="HOVEST Order Tracking Receipt Lookup and Archive 2025-SS26 Gallery" width="100%" />
+      <p>
+        Phone & order-reference receipt lookup (<code>/track</code>) syncing live dispatch status and <strong>Atelier Ticket</strong> downloads, paired with the <code>2025–SS26</code> archive catalog & restock waitlist (<code>/archive</code>).
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Fit & ZR Concierge + Admin PIN Gate</h3>
+      <img src=".github/assets/screen-tools-admin.webp" alt="HOVEST Fit Concierge Drawer and PIN-Gated Admin Console" width="100%" />
+      <p>
+        Step-by-step sizing & wilaya tariff calculator (<code>FitConciergeDrawer</code>) alongside the private PIN-gated <strong>HOVEST Studio Admin</strong> console protected by HMAC-SHA256 sessions and sliding-window rate limits.
+      </p>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -61,22 +119,23 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>Storefront & Checkout Flow</h3>
+      <h3>Storefront & Conversion UX</h3>
       <ul>
-        <li><strong>Hero Narrative Deck:</strong> Viewport-framed flagship showcase with live fabric telemetry ticker and quick drop navigation.</li>
+        <li><strong>Hero Narrative Deck:</strong> Full-viewport editorial photography with dual-layer directional contrast scrims, manual look switching, and a balanced 3-pill mobile quick bar.</li>
         <li><strong>Active Drop & Colorway Matrix:</strong> 15 structured swatches for <em>Urban Legacy</em>, <em>New Person</em> heavy fleece, and signature starter packs.</li>
-        <li><strong>Fit Concierge & Size Guide:</strong> Interactive height/weight & fit recommendation helper accessible directly on product cards and PDPs.</li>
-        <li><strong>Slide-to-Confirm COD Checkout:</strong> 58-wilaya selector with live Stop-Desk / Home rates, promo code validation, and multi-item quantity controls.</li>
-        <li><strong>Downloadable Atelier Ticket:</strong> Receipt card generated client-side (<code>receipt-png.ts</code>) with PNG export and WhatsApp handoff.</li>
+        <li><strong>Fit Concierge & Size Guide:</strong> Interactive height/weight & boxy fit calculator paired with live wilaya Stop-Desk / Home pricing.</li>
+        <li><strong>Slide-to-Confirm COD Checkout:</strong> 58-wilaya selector, promo code validation, multi-item bundle discount, and downloadable PNG Atelier Ticket receipts.</li>
+        <li><strong>Action-First Bag Drawer:</strong> Undo-removal toast, live bundle progress bar, and curated in-stock quick picks when empty.</li>
       </ul>
     </td>
     <td width="50%" valign="top">
-      <h3>Motion, UI Craft & Accessibility</h3>
+      <h3>Motion, Social Proof & Accessibility</h3>
       <ul>
+        <li><strong>Curated Social Proof & Filter Drawer:</strong> 3-card initial grid with <code>+3 Load More</code>, clickable photo lightbox, and category/photo filters inside <code>ReviewsDrawer</code>.</li>
         <li><strong>Circular Theme Reveal:</strong> Smooth View Transitions API circular spread originating from the theme toggle button.</li>
         <li><strong>Motion & Scroll Physics:</strong> Scroll progress rail, subtle magnetic pills, spotlight hover cards, kinetic display typography, and Lenis smooth scrolling.</li>
-        <li><strong>Command Search (⌘K / Ctrl+K):</strong> Instant keyboard-accessible overlay filtering drops, colorways, archives, and pages with tactile badges.</li>
-        <li><strong>Hydration-Safe SSR:</strong> Deterministic locale rendering, strict <code>ltr</code>/<code>rtl</code> logical spacing, and reduced-motion support.</li>
+        <li><strong>Command Search (⌘K / Ctrl+K):</strong> Instant overlay filtering drops, colorways, archives, and pages with tactile badges.</li>
+        <li><strong>Hydration-Safe Trilingual RTL:</strong> Deterministic SSR across <code>en</code>, <code>fr</code>, and <code>ar</code>, RTL-specific marquee keyframes, and reduced-motion support.</li>
       </ul>
     </td>
   </tr>
@@ -84,10 +143,10 @@
     <td width="50%" valign="top">
       <h3>Backend, Security & Persistence</h3>
       <ul>
-        <li><strong>Signed Admin Sessions:</strong> HMAC-SHA256 <code>HttpOnly</code> session cookies (<code>admin-auth.ts</code>) with timing-safe SHA-256 PIN comparison.</li>
+        <li><strong>Signed Admin Sessions:</strong> HMAC-SHA256 <code>HttpOnly</code> session cookies (<code>admin-auth.ts</code>) with timing-safe SHA-256 PIN comparison and same-origin CSRF checks.</li>
         <li><strong>API Rate Limiting:</strong> Sliding-window protection (<code>rate-limit.ts</code>) across checkout orders, concierge queries, polls, VIP signups, and auth attempts.</li>
         <li><strong>Server-Derived Pricing:</strong> Order totals, wilaya shipping fees, and promo discounts verified server-side on <code>POST /api/orders</code>.</li>
-        <li><strong>Atomic Storage + Cloud Ready:</strong> Zero-dependency local persistence in <code>.hovest-data/</code> with optional Supabase and Telegram bot hooks.</li>
+        <li><strong>Atomic Storage + Cloud Ready:</strong> Local atomic persistence with optional Supabase sync and Telegram bot order alerts.</li>
       </ul>
     </td>
     <td width="50%" valign="top">
@@ -96,11 +155,43 @@
         <li><strong>Dynamic Edge OG & Twitter Cards:</strong> Bespoke <code>1200×630</code> PNG cards generated per route, locale, and product slug via <code>next/og</code>.</li>
         <li><strong>Trilingual Hreflang Alternates:</strong> Canonical URLs & <code>en-DZ</code>, <code>fr-DZ</code>, <code>ar-DZ</code> alternate tags across every indexable route.</li>
         <li><strong>AI Engine Optimization (AEO):</strong> Structured <code>public/llms.txt</code> manifesto + JSON-LD <code>Organization</code>, <code>Product</code>, and <code>BreadcrumbList</code> schemas.</li>
-        <li><strong>Admin Ops Console:</strong> Manage incoming orders, statuses, store promo config, and live analytics without exposing admin links in storefront UI.</li>
+        <li><strong>Zero-Leak Public UI:</strong> Admin routes are excluded from public storefront navigation and disallowed in <code>robots.ts</code>.</li>
       </ul>
     </td>
   </tr>
 </table>
+
+---
+
+<a id="admin-operations-studio"></a>
+
+## Admin Operations Studio & API Surface
+
+The private operations dashboard (`/[locale]/admin` → `OpsDashboard`) provides end-to-end fulfillment, catalog control, and Algerian COD logistics in one place without exposing any links in the public storefront:
+
+### Authentication & Security Model
+1. **PIN Gate (`POST /api/admin/auth`):** Validates the owner PIN using SHA-256 `timingSafeEqual` (`admin-auth.ts`), enforces same-origin checks, and rate-limits failed attempts (`5` tries per `15` minutes per IP).
+2. **Signed `HttpOnly` Cookie (`hovest_admin_session`):** Issues a 7-day HMAC-SHA256 signed session token so the raw PIN is never stored in browser storage or cookies.
+
+### 5-Tab Studio Workflow
+| Tab | Operational Capabilities |
+| :--- | :--- |
+| **1. Orders Pipeline** | Live KPI cards (*Needs Confirmation*, *Confirmation Rate*, *Active COD Revenue*, *VIP/Restock Leads*), search by name/phone/wilaya/`HV-` code, 5-stage status transitions (`To Confirm` → `Confirmed` → `Packed` → `ZR Express` → `Delivered` / `Cancelled`), inline tracking code & note editing, manual Instagram/WhatsApp order entry, 1-click WhatsApp confirmation message, and **ZR Express CSV export**. |
+| **2. Catalog & Stock** | Add new pieces, edit DZD pricing inline, toggle `active` vs `archive` drop status, and flip per-colorway `inStock` availability with live server sync (`PATCH /api/store-config`). |
+| **3. Promos** | Create fixed-amount (`DZD`) or percentage (`%`) promo codes and toggle active campaigns in real time. |
+| **4. VIP & Poll** | Live community next-colorway poll vote breakdown + searchable VIP waitlist and sold-out restock alert contacts with 1-click clipboard export. |
+| **5. ZR Express (58)** | Update the studio WhatsApp confirmation line and adjust Stop-Desk or Home delivery tariffs across all 58 Algerian wilayas. |
+
+### API Endpoints
+
+| Endpoint | Methods | Purpose |
+| :--- | :--- | :--- |
+| `/api/admin/auth` | `GET`, `POST`, `DELETE` | Check session status, unlock via PIN (`HttpOnly` HMAC cookie), and lock/logout. |
+| `/api/orders` | `GET`, `POST`, `PATCH` | Phone/code order lookup (public), server-priced COD order creation + Telegram alert, and admin pipeline updates. |
+| `/api/store-config` | `GET`, `PATCH` | Public hydration of live catalog/wilayas/promos and admin persistence for prices, stock, and tariffs. |
+| `/api/concierge` | `POST` | Server-side boxy hoodie sizing recommendation (`S`–`XL`) + wilaya ZR Express fee & ETA trace. |
+| `/api/poll` | `GET`, `POST` | Community next-colorway vote tally and rate-limited vote switching. |
+| `/api/vip` | `GET`, `POST` | VIP & restock contact capture (public) and admin lead retrieval. |
 
 ---
 
@@ -113,7 +204,8 @@ flowchart TB
     subgraph Client ["Storefront & Motion Layer (Next.js App Router)"]
         direction LR
         Pages["/[locale] • /drops • /archive<br/>/lookbook • /atelier • /product/[slug]"]
-        Checkout["/checkout • /track<br/>SlideToConfirm + AtelierTicket"]
+        Proof["CommunityProofStrip + ReviewsDrawer<br/>FitConcierge + Action BagDrawer"]
+        Checkout["/checkout • /track • /admin<br/>SlideToConfirm + AtelierTicket + OpsDashboard"]
         State["Zustand Store + Lenis<br/>Command Search • Theme Reveal"]
     end
 
@@ -126,7 +218,7 @@ flowchart TB
 
     subgraph Data ["Persistence & Notifications"]
         direction LR
-        LocalDB["hovest-db.ts<br/>Atomic .hovest-data JSON"]
+        LocalDB["hovest-db.ts<br/>Atomic JSON Storage"]
         Cloud["Optional Supabase<br/>& Telegram Bot Alerts"]
     end
 
@@ -167,7 +259,7 @@ Grounded in architectural brutalism meets heavyweight cotton craft — concrete 
 | **Display & Logo** | `Syncopate` • `Michroma` | Hero titles, drop numbers, architectural wordmarks |
 | **Body & UI** | `Plus Jakarta Sans` | Clean Latin copy, navigation, forms, and checkout labels |
 | **Technical Mono** | `IBM Plex Mono` | 340 GSM specs, DZD pricing, wilaya codes, thermal tickets |
-| **Arabic & RTL** | `Alexandria` • `IBM Plex Sans Arabic` | Native Arabic display headings, descriptions, and RTL UI |
+| **Arabic & RTL** | `Alexandria` • `IBM Plex Sans Arabic` | Native Arabic display headings, mobile quick pills, descriptions, and RTL UI |
 
 ---
 
@@ -196,7 +288,7 @@ Every shareable route generates its own `1200×630` PNG social card via `src/lib
 
 ```text
 .
-├── .github/assets/                 # README banner, desktop/mobile preview & metrics cards
+├── .github/assets/                 # README banner, stats, preview & multi-screen showcase assets
 ├── public/
 │   ├── images/hovest/              # Brand marks (badge, logotypes) & editorial product media
 │   └── llms.txt                    # AI Engine Optimization (AEO) brand & catalog summary
@@ -212,7 +304,7 @@ Every shareable route generates its own `1200×630` PNG social card via `src/lib
 │   │   │   ├── product/[slug]/     # Dynamic PDP + fit concierge + dynamic product OG cards
 │   │   │   └── track/              # Direct order receipt lookup & WhatsApp link
 │   │   ├── api/                    # Orders, concierge, poll, store-config, vip, admin/auth
-│   │   ├── globals.css             # Tailwind v4 design tokens & View Transition theme reveal
+│   │   ├── globals.css             # Tailwind v4 tokens, RTL keyframes & View Transition reveal
 │   │   ├── manifest.ts             # PWA web app manifest
 │   │   ├── opengraph-image.tsx     # Root 1200x630 Open Graph card (+ twitter-image.tsx)
 │   │   ├── robots.ts               # Search crawler directives
@@ -221,10 +313,11 @@ Every shareable route generates its own `1200×630` PNG social card via `src/lib
 │   │   ├── admin/                  # OpsDashboard & order fulfillment controls
 │   │   ├── motion/                 # KineticText, MagneticPill, MarqueeTicker, SlideToConfirm, Lenis
 │   │   ├── seo/                    # JsonLd structured schema components
-│   │   ├── storefront/             # HeroFlagship, ActiveDropShowcase, BagDrawer, AtelierTicket, CommandSearch
+│   │   ├── storefront/             # HeroFlagship, BagDrawer, CommunityProofStrip, ReviewsDrawer, CommandSearch
 │   │   └── ui/                     # Accessible primitives (Button, Badge, HovestSelect, QuantityStepper)
 │   ├── data/
 │   │   ├── catalog.ts              # Product definitions, 15 colorways, specs & sizing tables
+│   │   ├── reviews.ts              # Verified COD customer delivery reports & fit telemetry
 │   │   └── wilayas.ts              # All 58 Algerian wilayas with Stop-Desk & Home COD tariffs
 │   └── lib/
 │       ├── i18n/                   # Locale config (en, fr, ar) & complete trilingual dictionaries
@@ -233,59 +326,8 @@ Every shareable route generates its own `1200×630` PNG social card via `src/lib
 │       ├── og-helper.tsx           # Shared 1200x630 Editorial OG ImageResponse builder
 │       ├── receipt-png.ts          # Client-side thermal receipt PNG exporter
 │       └── seo.ts                  # Canonical URL & hreflang builders
-├── .env.example                    # Optional Supabase & Telegram notification keys
-├── AGENTS.md                       # Next.js 16 project conventions
-├── next.config.ts                  # Image, header & Next.js configuration
-└── package.json                    # Dependencies & scripts (pnpm)
+└── next.config.ts                  # Image, header & Next.js configuration
 ```
-
----
-
-<a id="getting-started"></a>
-
-## Getting Started
-
-### Prerequisites
-
-- **Node.js 20+** and **pnpm 10+** (`pnpm@10.30.1`)
-
-### Installation & Local Development
-
-```bash
-# 1. Install dependencies
-pnpm install
-
-# 2. Configure optional environment variables
-cp .env.example .env.local
-
-# 3. Start the development server
-pnpm dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) to browse the storefront (`/en` default, plus `/fr` and `/ar`).
-
-### Environment Variables
-
-The storefront works out-of-the-box without external credentials using atomic server storage in `.hovest-data/`. Configure `.env.local` for production customization and integrations:
-
-| Variable | Required | Description |
-| :--- | :--- | :--- |
-| `HOVEST_ADMIN_PIN` | Optional | Admin Ops Console PIN (defaults to `31000` in development) |
-| `HOVEST_SESSION_SECRET` | Recommended | Explicit secret used to sign HMAC-SHA256 admin session cookies |
-| `NEXT_PUBLIC_SITE_URL` | Optional | Canonical base URL for SEO/OG metadata (defaults to `https://hovest.dz`) |
-| `NEXT_PUBLIC_SUPABASE_URL` | Optional | Supabase project URL if enabling cloud database sync |
-| `SUPABASE_SERVICE_ROLE_KEY` | Optional | Supabase service role key for server-side order sync |
-| `TELEGRAM_BOT_TOKEN` | Optional | Telegram Bot token for instant owner order notifications |
-| `TELEGRAM_CHAT_ID` | Optional | Target Telegram chat ID for incoming order alerts |
-
-### Available Scripts
-
-| Command | Description |
-| :--- | :--- |
-| `pnpm dev` | Runs Next.js development server with Turbopack |
-| `pnpm build` | Builds optimized production bundle & static/dynamic OG cards |
-| `pnpm start` | Serves the production Next.js application |
-| `pnpm lint` | Runs ESLint across the repository |
 
 ---
 

@@ -613,7 +613,7 @@ const ar: Dictionary = {
     tickerItems: [
       "WEAR YOUR NARRATIVE",
       "قطن ثقيل 340 GSM",
-      "قصة بوكسي أوفرسايزد",
+      "تصميم بوكسي أوفرسايزد",
       "توصيل ZR EXPRESS لـ 58 ولاية",
       "وهران 31000 • الجزائر",
       "الدفع عند الاستلام",
@@ -624,13 +624,13 @@ const ar: Dictionary = {
     drops: "المتوفر الآن",
     archive: "الأرشيف",
     lookbook: "معرض الإطلالات",
-    track: "استرجاع طلبي",
+    track: "تتبع طلبي",
     atelier: "الجودة والتوصيل",
     checkout: "إتمام الطلب",
     admin: "إدارة الاستوديو",
     searchPlaceholder: "ابحث عن قطعة، لون أو ولاية...",
     bag: "الحقيبة",
-    fitAi: "دليل المقاس والقصّة",
+    fitAi: "دليل المقاس والتوصيل",
   },
   hero: {
     eyebrow: "وهران، الجزائر • إصدار FW26/27",
@@ -689,7 +689,7 @@ const ar: Dictionary = {
   },
   pdp: {
     backToDrops: "العودة للمتوفر",
-    tabSpecs: "الخامة والقصة",
+    tabSpecs: "الخامة والتفصيل",
     tabSizing: "جدول المقاسات (سم)",
     tabDelivery: "أسعار ZR Express",
     estimatorTitle: "حاسبة التوصيل حسب الولاية",
@@ -758,7 +758,7 @@ const ar: Dictionary = {
   track: {
     eyebrow: "HOVEST™ وهران • إيصال الطلب",
     title: "طلبي",
-    subtitle: "أدخل رقم هاتفك لاسترجاع تفاصيل طلبك، القطع وحالة التأكيد.",
+    subtitle: "أدخل رقم هاتفك لعرض تفاصيل طلبك، القطع وحالة التأكيد.",
     codeLabel: "رقم الطلب (اختياري)",
     codePlaceholder: "مثال: HV-4821AB",
     phoneLabel: "رقم الهاتف",
@@ -778,11 +778,11 @@ const ar: Dictionary = {
   atelier: {
     eyebrow: "وهران 31000 • الحرفية والجودة",
     title: "الأتيليه، العناية بالقطن والتوصيل",
-    subtitle: "تفاصيل قطن 340 GSM، نصائح الغسيل للحفاظ على القصّة، وضمان المعاينة قبل الدفع في كل الولايات.",
+    subtitle: "تفاصيل قطن 340 GSM، نصائح الغسيل للحفاظ على التصميم، وضمان المعاينة قبل الدفع في كل الولايات.",
   },
   concierge: {
     title: "دليل المقاس والتوصيل",
-    subtitle: "قصّة 340 GSM البوكسي وتعريفة ZR Express لولايتك.",
+    subtitle: "تفصيل 340 GSM البوكسي وتعريفة ZR Express لولايتك.",
     heightLabel: "طولك (سم)",
     weightLabel: "وزنك (كغ)",
     fitPreference: "الستايل المفضل",

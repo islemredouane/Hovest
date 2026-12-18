@@ -25,7 +25,7 @@ export function MarqueeTicker({
         {repeated.map((item, idx) => (
           <span
             key={`${item}-${idx}`}
-            className="inline-flex items-center gap-8 font-mono text-xs uppercase tracking-[0.18em] whitespace-nowrap"
+            className="inline-flex items-center gap-8 font-mono text-xs font-medium uppercase tracking-[0.18em] whitespace-nowrap"
           >
             <span>{item}</span>
             <span className="h-1.5 w-1.5 rounded-full bg-lilac" aria-hidden />
