@@ -33,7 +33,16 @@ export function RuntimeProviders({
     const root = document.documentElement;
     root.lang = locale;
     root.dir = locale === "ar" ? "rtl" : "ltr";
-    root.classList.toggle("dark", theme === "dark");
+    const isDark = theme === "dark";
+    root.classList.toggle("dark", isDark);
+    const barColor = isDark ? "#0E0F0E" : "#F4F2ED";
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.setAttribute("name", "theme-color");
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute("content", barColor);
   }, [locale, theme]);
 
   useEffect(() => {

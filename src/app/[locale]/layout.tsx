@@ -97,7 +97,7 @@ export default async function LocaleLayout({
       >
         <HeaderDock locale={typedLocale} dict={dict} />
         <ScrollProgressRail />
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 overflow-x-clip">{children}</main>
         <Footer locale={typedLocale} dict={dict} />
         <StorefrontOverlays locale={typedLocale} dict={dict} />
         <PwaRuntime locale={typedLocale} />

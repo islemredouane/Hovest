@@ -16,7 +16,7 @@ export function ScrollProgressRail() {
   return (
     <motion.div
       style={{ scaleX }}
-      className="fixed inset-x-0 top-[calc(4.5rem+env(safe-area-inset-top))] sm:top-[calc(5rem+env(safe-area-inset-top))] z-30 h-[2px] origin-left bg-emerald-brand/85 pointer-events-none"
+      className="fixed inset-x-0 top-[calc(4.5rem+env(safe-area-inset-top))] sm:top-[calc(5rem+env(safe-area-inset-top))] z-40 h-[2px] origin-left bg-emerald-brand/85 pointer-events-none"
       aria-hidden
     />
   );

@@ -69,10 +69,10 @@ export function HeaderDock({
     <>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-30 w-full pt-[env(safe-area-inset-top)] transition-all duration-300 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-32 before:bg-canvas",
+          "fixed inset-x-0 top-0 z-40 w-full bg-canvas pt-[env(safe-area-inset-top)] transition-colors duration-300 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-32 before:bg-canvas",
           scrolled
-            ? "border-b border-hairline bg-canvas shadow-[0_1px_0_rgba(0,0,0,0.03)]"
-            : "border-b border-hairline/60 bg-canvas/95 backdrop-blur-md"
+            ? "border-b border-hairline shadow-[0_1px_0_rgba(0,0,0,0.03)]"
+            : "border-b border-hairline/75"
         )}
       >
       <div className="mx-auto flex h-18 sm:h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-10 xl:gap-14 lg:px-10">

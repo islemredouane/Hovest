@@ -5,7 +5,7 @@
  * - Uses Cache-First for immutable Next.js hashed bundles & icons, and bounded Stale-While-Revalidate for studio media.
  */
 
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const PAGES_CACHE = `hovest-pages-${CACHE_VERSION}`;
 const STATIC_CACHE = `hovest-static-${CACHE_VERSION}`;
 const MEDIA_CACHE = `hovest-media-${CACHE_VERSION}`;
