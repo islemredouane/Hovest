@@ -87,11 +87,11 @@ function ActiveProductCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
       transition={{ duration: MOTION_TIMING.reveal, ease: EASE_EDITORIAL }}
-      className="group flex flex-col overflow-hidden rounded-3xl border border-hairline bg-elevated transition-colors duration-200 hover:border-ink/30"
+      className="group flex h-full w-full min-w-0 flex-col overflow-hidden rounded-3xl border border-hairline bg-elevated transition-colors duration-200 hover:border-ink/30"
     >
       <Link
         href={`/${locale}/product/${product.slug}?color=${activeColor.id}`}
-        className="relative aspect-[4/4.5] w-full overflow-hidden bg-surface"
+        className="relative block w-full shrink-0 aspect-[4/4.5] overflow-hidden bg-surface"
       >
         <AnimatePresence mode="wait">
           <motion.img
@@ -104,7 +104,7 @@ function ActiveProductCard({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0.4 }}
             transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
-            className="h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover"
           />
         </AnimatePresence>
 
@@ -120,7 +120,7 @@ function ActiveProductCard({
         </span>
       </Link>
 
-      <div className="flex flex-1 flex-col justify-between p-6 sm:p-7 space-y-5">
+      <div className="flex flex-1 flex-col gap-5 p-6 sm:p-7">
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 mb-1">
@@ -191,126 +191,128 @@ function ActiveProductCard({
           </div>
         </div>
 
-        {/* Size Pills */}
-        <div className="space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-            <span className="font-sans font-semibold text-muted">
-              {dict.drop.selectSize}
-            </span>
-            <button
-              type="button"
-              onClick={() => setConciergeOpen(true)}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-emerald-brand/35 bg-emerald-brand/10 px-3 py-1 font-sans text-xs font-semibold text-emerald-brand hover:bg-emerald-brand hover:text-emerald-ink transition-colors cursor-pointer"
-            >
-              <Ruler className="h-3.5 w-3.5 shrink-0" />
-              <span>{dict.drop.sizeGuideBtn}</span>
-            </button>
-          </div>
-          <div className="grid grid-cols-4 gap-2">
-            {product.sizes.map((size) => {
-              const active = size === selectedSize;
-              return (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => setSelectedSize(size)}
-                  className={cn(
-                    "relative z-10 min-h-11 rounded-full border py-2.5 font-mono text-sm font-semibold transition-colors cursor-pointer",
-                    active
-                      ? "border-emerald-brand text-emerald-ink"
-                      : "border-hairline bg-surface/50 text-ink hover:border-emerald-brand/60"
-                  )}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId={`size-pill-${product.id}`}
-                      transition={SPRING_TACTILE}
-                      className="absolute inset-0 -z-10 rounded-full bg-emerald-brand"
-                    />
-                  )}
-                  <span>{size}</span>
-                </button>
-              );
-            })}
-          </div>
-          <p className="font-mono text-[11px] text-muted flex flex-wrap items-center justify-between gap-2 px-1">
-            <span>
-              <strong className="text-emerald-brand">{activeMeasurement.size}</strong> :{" "}
-              <span dir="ltr">
-                {activeMeasurement.chestCm}×{activeMeasurement.lengthCm} cm
+        {/* Size Pills + Quantity + Actions pinned cleanly to card bottom */}
+        <div className="mt-auto space-y-5 pt-1">
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+              <span className="font-sans font-semibold text-muted">
+                {dict.drop.selectSize}
               </span>
-            </span>
-            <span dir="ltr">{activeMeasurement.heightRange} • {activeMeasurement.weightRangeKg}</span>
-          </p>
-        </div>
-
-        {/* Quantity Selector + Live Subtotal */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-hairline bg-surface/55 px-3.5 py-2.5">
-          <div className="flex items-center gap-2.5">
-            <span className="font-sans text-xs font-semibold text-muted">
-              {t3(locale, "Quantity", "Quantité", "الكمية")}
-            </span>
-            <QuantityStepper
-              value={quantity}
-              onChange={setQuantity}
-              size="sm"
-              ariaLabelDecrease={t3(locale, "Decrease quantity", "Diminuer la quantité", "تقليل الكمية")}
-              ariaLabelIncrease={t3(locale, "Increase quantity", "Augmenter la quantité", "زيادة الكمية")}
-            />
-          </div>
-
-          <div className="flex items-center gap-2 font-mono text-xs">
-            {qtyBundleDiscount > 0 && (
-              <span className="rounded-full bg-emerald-brand/15 px-2 py-0.5 text-[10px] font-bold text-emerald-brand">
-                -{formatDZD(qtyBundleDiscount, locale)}
-              </span>
-            )}
-            <span className="font-bold text-emerald-brand">
-              <AnimatedPrice amountDzd={qtyNetPrice} locale={locale} />
-            </span>
-          </div>
-        </div>
-
-        {canBuyNow ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <Button variant="emerald" size="lg" onClick={() => handleAdd(true)} className="w-full">
-              <span>{dict.drop.quickOrder}</span>
-            </Button>
-            <Button variant="tinted" size="lg" onClick={() => handleAdd(false)} className="w-full">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={addedFlash ? "ok" : "bag"}
-                  initial={{ scale: 0.65, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.65, opacity: 0 }}
-                  transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                  className="inline-flex items-center"
-                >
-                  {addedFlash ? <Check className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
-                </motion.span>
-              </AnimatePresence>
+              <button
+                type="button"
+                onClick={() => setConciergeOpen(true)}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-emerald-brand/35 bg-emerald-brand/10 px-3 py-1 font-sans text-xs font-semibold text-emerald-brand hover:bg-emerald-brand hover:text-emerald-ink transition-colors cursor-pointer"
+              >
+                <Ruler className="h-3.5 w-3.5 shrink-0" />
+                <span>{dict.drop.sizeGuideBtn}</span>
+              </button>
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {product.sizes.map((size) => {
+                const active = size === selectedSize;
+                return (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => setSelectedSize(size)}
+                    className={cn(
+                      "relative z-10 min-h-11 rounded-full border py-2.5 font-mono text-sm font-semibold transition-colors cursor-pointer",
+                      active
+                        ? "border-emerald-brand text-emerald-ink"
+                        : "border-hairline bg-surface/50 text-ink hover:border-emerald-brand/60"
+                    )}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId={`size-pill-${product.id}`}
+                        transition={SPRING_TACTILE}
+                        className="absolute inset-0 -z-10 rounded-full bg-emerald-brand"
+                      />
+                    )}
+                    <span>{size}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="font-mono text-[11px] text-muted flex flex-wrap items-center justify-between gap-2 px-1">
               <span>
-                {addedFlash
-                  ? t3(locale, "Added!", "Ajouté !", "أُضيفت ✓")
-                  : dict.drop.addToBag}
+                <strong className="text-emerald-brand">{activeMeasurement.size}</strong> :{" "}
+                <span dir="ltr">
+                  {activeMeasurement.chestCm}×{activeMeasurement.lengthCm} cm
+                </span>
               </span>
-            </Button>
+              <span dir="ltr">{activeMeasurement.heightRange} • {activeMeasurement.weightRangeKg}</span>
+            </p>
           </div>
-        ) : (
-          <Link href={`/${locale}/product/${product.slug}?color=${activeColor.id}`}>
-            <Button variant="outline" size="lg" className="w-full border-signal/45 text-signal hover:bg-signal/10">
-              <span>
-                {t3(
-                  locale,
-                  "Colorway sold out • View alternatives or restock alert",
-                  "Coloris épuisé • Voir les alternatives ou être prévenu",
-                  "هذا اللون غير متوفر • تصفح البدائل أو اطلب التنبيه"
-                )}
+
+          {/* Quantity Selector + Live Subtotal */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-hairline bg-surface/55 px-3.5 py-2.5">
+            <div className="flex items-center gap-2.5">
+              <span className="font-sans text-xs font-semibold text-muted">
+                {t3(locale, "Quantity", "Quantité", "الكمية")}
               </span>
-              <ArrowUpRight className={cn("h-4 w-4", locale === "ar" && "-scale-x-100")} />
-            </Button>
-          </Link>
-        )}
+              <QuantityStepper
+                value={quantity}
+                onChange={setQuantity}
+                size="sm"
+                ariaLabelDecrease={t3(locale, "Decrease quantity", "Diminuer la quantité", "تقليل الكمية")}
+                ariaLabelIncrease={t3(locale, "Increase quantity", "Augmenter la quantité", "زيادة الكمية")}
+              />
+            </div>
+
+            <div className="flex items-center gap-2 font-mono text-xs">
+              {qtyBundleDiscount > 0 && (
+                <span className="rounded-full bg-emerald-brand/15 px-2 py-0.5 text-[10px] font-bold text-emerald-brand">
+                  -{formatDZD(qtyBundleDiscount, locale)}
+                </span>
+              )}
+              <span className="font-bold text-emerald-brand">
+                <AnimatedPrice amountDzd={qtyNetPrice} locale={locale} />
+              </span>
+            </div>
+          </div>
+
+          {canBuyNow ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <Button variant="emerald" size="lg" onClick={() => handleAdd(true)} className="w-full">
+                <span>{dict.drop.quickOrder}</span>
+              </Button>
+              <Button variant="tinted" size="lg" onClick={() => handleAdd(false)} className="w-full">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={addedFlash ? "ok" : "bag"}
+                    initial={{ scale: 0.65, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.65, opacity: 0 }}
+                    transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                    className="inline-flex items-center"
+                  >
+                    {addedFlash ? <Check className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
+                  </motion.span>
+                </AnimatePresence>
+                <span>
+                  {addedFlash
+                    ? t3(locale, "Added!", "Ajouté !", "أُضيفت ✓")
+                    : dict.drop.addToBag}
+                </span>
+              </Button>
+            </div>
+          ) : (
+            <Link href={`/${locale}/product/${product.slug}?color=${activeColor.id}`}>
+              <Button variant="outline" size="lg" className="w-full border-signal/45 text-signal hover:bg-signal/10">
+                <span>
+                  {t3(
+                    locale,
+                    "Colorway sold out • View alternatives or restock alert",
+                    "Coloris épuisé • Voir les alternatives ou être prévenu",
+                    "هذا اللون غير متوفر • تصفح البدائل أو اطلب التنبيه"
+                  )}
+                </span>
+                <ArrowUpRight className={cn("h-4 w-4", locale === "ar" && "-scale-x-100")} />
+              </Button>
+            </Link>
+          )}
+        </div>
       </div>
     </motion.article>
   );
@@ -366,7 +368,7 @@ export function ActiveDropShowcase({
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         {activeProducts.map((product) => (
-          <SpotlightCard key={product.id} className="rounded-3xl flex">
+          <SpotlightCard key={product.id} className="rounded-3xl flex h-full w-full min-w-0">
             <ActiveProductCard
               product={product}
               locale={locale}

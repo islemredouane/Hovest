@@ -99,19 +99,20 @@ export function CatalogPieceCard({
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+      className="h-full w-full min-w-0"
     >
       <Link
         href={`/${locale}/product/${product.slug}`}
-        className="group flex h-full flex-col overflow-hidden rounded-3xl border border-hairline bg-elevated transition-colors duration-200 hover:border-ink/30"
+        className="group flex h-full w-full flex-col overflow-hidden rounded-3xl border border-hairline bg-elevated transition-colors duration-200 hover:border-ink/30"
       >
-        <div className="relative aspect-[4/4.6] overflow-hidden bg-surface">
+        <div className="relative w-full shrink-0 aspect-[4/4.6] overflow-hidden bg-surface">
           <img
             src={product.gallery[0]}
             alt={product.title}
             loading="lazy"
             decoding="async"
             className={cn(
-              "h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]",
+              "absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]",
               (isArchive || isUnavailable) && "opacity-90 saturate-[0.9] group-hover:opacity-100 group-hover:saturate-100"
             )}
           />
