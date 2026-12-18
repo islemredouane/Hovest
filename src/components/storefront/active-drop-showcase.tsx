@@ -332,7 +332,7 @@ export function ActiveDropShowcase({
     <section id="active-drop" className="scroll-mt-24 sm:scroll-mt-28 mx-auto max-w-7xl px-5 pt-10 pb-16 sm:px-8 lg:px-10 lg:pt-12 lg:pb-24">
       <div className="mb-12 flex flex-col gap-4 border-b border-hairline pb-8 md:flex-row md:items-end md:justify-between">
         <div className="space-y-2.5 max-w-2xl">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-emerald-brand">
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-emerald-brand">
             {dict.drop.sectionEyebrow}
           </p>
           <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight">

@@ -9,7 +9,6 @@ import {
   RotateCcw,
   Ruler,
   ShoppingBag,
-  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -186,7 +185,7 @@ export function BagDrawer({
                               })}
                             >
                               <span className="inline-flex items-center gap-2">
-                                <Sparkles className="h-4 w-4 shrink-0" />
+                                <ShoppingBag className="h-4 w-4 shrink-0" />
                                 <span>{dict.hero.ctaPrimary}</span>
                               </span>
                               <ArrowUpRight

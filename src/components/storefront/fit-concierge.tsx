@@ -309,7 +309,7 @@ export function FitConciergeDrawer({
                       <p className="font-mono text-[10px] uppercase tracking-widest text-muted">
                         {dict.concierge.resultFit}
                       </p>
-                      <p className="font-display text-4xl font-extrabold text-emerald-brand">
+                      <p className="font-display text-4xl font-bold text-emerald-brand">
                         {result.recommendedSize}
                       </p>
                       {specRow && (

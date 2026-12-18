@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowUpRight, Archive, Layers, Ruler, Sparkles } from "lucide-react";
+import { ArrowUpRight, Archive, Layers, Ruler } from "lucide-react";
 import { t3, type Locale } from "@/lib/i18n/config";
 import { EASE_EDITORIAL, MOTION_TIMING } from "@/lib/motion";
 import { useHovestStore } from "@/lib/store/hovest-store";
@@ -101,7 +101,7 @@ export function CollectionEntryRail({ locale }: { locale: Locale }) {
         <div className="flex items-center gap-2">
           <Layers className="h-3.5 w-3.5 text-emerald-brand shrink-0" />
           <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-            {t3(locale, "Quick Studio Access", "Accès Rapide Atelier", "تصفح حسب المسار")}
+            {t3(locale, "Quick Access", "Accès rapide", "وصول سريع")}
           </span>
         </div>
 
@@ -109,13 +109,12 @@ export function CollectionEntryRail({ locale }: { locale: Locale }) {
           href={`/${locale}/drops`}
           className="group inline-flex min-h-10 items-center gap-2 rounded-full border border-emerald-brand/35 bg-emerald-brand/12 px-4 py-2 font-sans text-xs font-semibold text-emerald-brand hover:bg-emerald-brand hover:text-emerald-ink transition-colors shrink-0"
         >
-          <Sparkles className="h-3.5 w-3.5 shrink-0" />
           <span>
             {t3(
               locale,
-              `Browse In Stock (${activeCount})`,
-              `Voir la Boutique (${activeCount})`,
-              `عرض القطع المتوفرة (${activeCount})`
+              `In Stock (${activeCount})`,
+              `En stock (${activeCount})`,
+              `المتوفر (${activeCount})`
             )}
           </span>
           <ArrowUpRight
@@ -157,14 +156,14 @@ export function CollectionEntryRail({ locale }: { locale: Locale }) {
                 )}
               </p>
               <p className="truncate font-display text-sm font-bold text-ink group-hover:text-emerald-brand transition-colors">
-                {t3(locale, "In-Stock Collection FW26", "Boutique En Stock FW26", "التشكيلة المتوفرة FW26")}
+                {t3(locale, "In Stock FW26", "En stock FW26", "المتوفر FW26")}
               </p>
               <p className="truncate text-[11px] text-muted">
                 {t3(
                   locale,
-                  "15 colorways • 24–72h COD delivery",
-                  "15 coloris • Livraison 24–72h COD",
-                  "شحن فوري 24–72 ساعة"
+                  "15 colors • 24–72h COD",
+                  "15 coloris • 24–72h COD",
+                  "شحن 24–72 ساعة"
                 )}
               </p>
             </div>
@@ -209,14 +208,14 @@ export function CollectionEntryRail({ locale }: { locale: Locale }) {
                 </span>
               </p>
               <p className="truncate font-display text-sm font-bold text-ink group-hover:text-emerald-brand transition-colors">
-                {t3(locale, "Studio Archive 2025–26", "Archive Atelier 2025–26", "أرشيف 2025 - SS26")}
+                {t3(locale, "Archive 2025–26", "Archive 2025–26", "الأرشيف 2025–26")}
               </p>
               <p className="truncate text-[11px] text-muted">
                 {t3(
                   locale,
-                  "Past releases & restock alerts",
-                  "Anciennes éditions & réassort",
-                  "تنبيه التزويد والطلب الخاص"
+                  "Sold out • Restock alerts",
+                  "Épuisé • Alerte réassort",
+                  "منتهي • تنبيه التوفر"
                 )}
               </p>
             </div>
@@ -248,10 +247,10 @@ export function CollectionEntryRail({ locale }: { locale: Locale }) {
                 {t3(locale, "69 WILAYAS • FROM 300 DZD", "69 WILAYAS • DÈS 300 DA", "69 ولاية • 300+ دج")}
               </p>
               <p className="truncate font-display text-sm font-bold text-ink group-hover:text-emerald-brand transition-colors">
-                {t3(locale, "Size & Shipping Calculator", "Calculateur Taille & Tarifs", "حاسبة المقاس والتوصيل")}
+                {t3(locale, "Size & Shipping", "Taille & Livraison", "المقاس والتوصيل")}
               </p>
               <p className="truncate text-[11px] text-muted">
-                {t3(locale, "Find S–XL + exact wilaya rate", "Trouvez S–XL + tarif exact", "الطول / الوزن وتكلفة ولايتك")}
+                {t3(locale, "S–XL + wilaya rate", "S–XL + tarif wilaya", "S–XL وسعر ولايتك")}
               </p>
             </div>
             <ArrowUpRight

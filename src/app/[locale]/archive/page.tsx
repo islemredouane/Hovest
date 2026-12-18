@@ -59,14 +59,14 @@ export default function ArchivePage() {
             </span>
           </p>
           <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight">
-            {t3(locale, "Archive & Past Capsules", "Archive & Éditions Passées", "أرشيف الاستوديو")}
+            {t3(locale, "Archive", "Archive", "الأرشيف")}
           </h1>
           <p className="max-w-2xl text-sm text-muted leading-relaxed">
             {t3(
               locale,
-              "Previous capsules sold out from direct stock. Open any piece to join a restock alert or submit a made-to-order request.",
-              "Anciennes capsules épuisées en stock direct. Consultez leurs fiches pour activer une alerte réassort ou soumettre une demande atelier.",
-              "إصدارات سابقة انتهت كمياتها من المخزون المباشر. يمكنك فتح أي قطعة لتفعيل تنبيه إعادة التزويد أو طلب تصنيع خاص حسب الإمكانية."
+              "Sold-out drops. Open a piece to get a restock alert",
+              "Éditions épuisées. Ouvrez une pièce pour activer une alerte",
+              "إصدارات منتهية. افتح أي قطعة لتفعيل تنبيه التوفر"
             )}
           </p>
         </div>

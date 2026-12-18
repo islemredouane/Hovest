@@ -56,17 +56,17 @@ export function CommunityProofStrip({ locale }: { locale: Locale }) {
             <p className="font-mono text-xs uppercase tracking-[0.18em] text-emerald-brand">
               {t3(
                 locale,
-                "VERIFIED DELIVERIES • 69 WILAYAS",
-                "LIVRAISONS VÉRIFIÉES • 69 WILAYAS",
-                "ثقة وتوصيلات حقيقية • 69 ولاية"
+                "REVIEWS • 69 WILAYAS",
+                "AVIS • 69 WILAYAS",
+                "آراء العملاء • 69 ولاية"
               )}
             </p>
             <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight">
               {t3(
                 locale,
-                "Inspect before you pay, anywhere in Algeria",
-                "Vérifiez avant de payer, partout en Algérie",
-                "معاينة قبل الدفع في كل الولايات"
+                "Open before you pay",
+                "Vérifiez avant de payer",
+                "عاين قبل الدفع"
               )}
             </h2>
           </div>
@@ -97,9 +97,9 @@ export function CommunityProofStrip({ locale }: { locale: Locale }) {
               <span>
                 {t3(
                   locale,
-                  "Open & inspect parcel before COD payment",
-                  "Ouverture & vérification avant paiement à la livraison",
-                  "حق فتح ومعاينة الطرد قبل الدفع"
+                  "Open parcel before paying",
+                  "Ouvrir avant de payer",
+                  "فتح الطرد قبل الدفع"
                 )}
               </span>
             </div>
@@ -127,9 +127,9 @@ export function CommunityProofStrip({ locale }: { locale: Locale }) {
           <p className="font-mono text-[11px] text-muted">
             {t3(
               locale,
-              `Showing ${visibleReviews.length} of ${CUSTOMER_REVIEWS.length} featured client reports`,
-              `Affichage de ${visibleReviews.length} sur ${CUSTOMER_REVIEWS.length} retours vérifiés`,
-              `عرض ${visibleReviews.length} من أصل ${CUSTOMER_REVIEWS.length} تقييمات مختارة`
+              `${visibleReviews.length} of ${CUSTOMER_REVIEWS.length} reviews`,
+              `${visibleReviews.length} sur ${CUSTOMER_REVIEWS.length} avis`,
+              `${visibleReviews.length} من ${CUSTOMER_REVIEWS.length} آراء`
             )}
           </p>
 
@@ -147,9 +147,9 @@ export function CommunityProofStrip({ locale }: { locale: Locale }) {
                 <span>
                   {t3(
                     locale,
-                    "Load 3 more reviews",
-                    "Afficher 3 avis de plus",
-                    "عرض 3 آراء إضافية"
+                    "Load 3 more",
+                    "3 de plus",
+                    "3 إضافية"
                   )}
                 </span>
               </Button>
@@ -196,9 +196,9 @@ export function CommunityProofStrip({ locale }: { locale: Locale }) {
               <span>
                 {t3(
                   locale,
-                  `Browse all ${CUSTOMER_REVIEWS.length} reviews`,
-                  `Voir les ${CUSTOMER_REVIEWS.length} avis`,
-                  `تصفح كل الآراء (${CUSTOMER_REVIEWS.length})`
+                  `All ${CUSTOMER_REVIEWS.length} reviews`,
+                  `Les ${CUSTOMER_REVIEWS.length} avis`,
+                  `كل الآراء (${CUSTOMER_REVIEWS.length})`
                 )}
               </span>
             </Button>

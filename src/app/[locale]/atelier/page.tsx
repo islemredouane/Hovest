@@ -50,68 +50,68 @@ export default async function AtelierPage({
       ? [
           {
             icon: Droplets,
-            title: "العناية بقطن 340 GSM",
-            desc: "غسيل بارد أو 30 درجة مئوية بعد قلب القطعة للداخل. تجنب المجفف الحراري والكي المباشر على الطباعة للحفاظ على ثقل القماش والقصّة البوكسي.",
+            title: "الغسيل والعناية",
+            desc: "غسيل بارد 30° للداخل. بدون مجفف أو كي على الطباعة",
           },
           {
             icon: ShieldCheck,
-            title: "المعاينة قبل الدفع (COD)",
-            desc: "حق فحص القماش والمقاس واللون عند الاستلام مع موزع ZR Express أو في المكتب (Stopdesk) قبل دفع أي دينار.",
+            title: "المعاينة قبل الدفع",
+            desc: "افحص القماش والمقاس واللون قبل دفع أي مبلغ",
           },
           {
             icon: RefreshCw,
-            title: "تبديل المقاس خلال 48 ساعة",
-            desc: "في حال رغبت بمقاس مختلف (S–XL) والقطعة بحالتها الأصلية مع التغليف الليليكي، ينسق فريق وهران التبديل مباشرة عبر واتساب.",
+            title: "تبديل المقاس (48 ساعة)",
+            desc: "تبديل S–XL عبر واتساب بشرط بقاء القطعة جديدة مع الكيس",
           },
           {
             icon: Truck,
-            title: "تغطية 69 ولاية عبر ZR Express",
-            desc: "توصيل للمنزل أو استلام من أقرب مكتب Stopdesk بأسعار مخفضة تبدأ من 300 دج لوهران و400 دج للعاصمة.",
+            title: "توصيل 69 ولاية",
+            desc: "للمنزل أو مكتب ZR Express ابتداءً من 300 دج وهران و400 دج العاصمة",
           },
         ]
       : typedLocale === "fr"
         ? [
             {
               icon: Droplets,
-              title: "Entretien Molleton 340 GSM",
-              desc: "Lavage à froid ou 30 °C sur l'envers. Évitez le sèche-linge et le repassage direct sur la sérigraphie afin de préserver la tenue boxy et le toucher coton peigné.",
+              title: "Entretien 340 GSM",
+              desc: "Lavage à froid 30 °C sur l'envers. Sans sèche-linge ni fer sur l'impression",
             },
             {
               icon: ShieldCheck,
-              title: "Contrôle avant Paiement (COD)",
-              desc: "Zéro paiement en ligne. Vérifiez le colis, le coloris et la coupe au moment de la remise par ZR Express ou à l'agence Stopdesk avant de régler.",
+              title: "Vérification avant paiement",
+              desc: "Contrôlez tissu, taille et couleur avant de payer en espèces",
             },
             {
               icon: RefreshCw,
-              title: "Échange de Taille sous 48h",
-              desc: "Besoin d'ajuster entre S et XL ? Tant que la pièce est intacte dans son sachet lilas HOVEST™, notre atelier organise l'échange via WhatsApp.",
+              title: "Échange sous 48h",
+              desc: "Échange S–XL via WhatsApp si la pièce est neuve dans sa pochette",
             },
             {
               icon: Truck,
-              title: "Réseau ZR Express 69 Wilayas",
-              desc: "Expédition quotidienne depuis Oran (31000) vers domicile ou bureau Stopdesk dès 300 DA (Oran) et 400 DA (Alger).",
+              title: "Livraison 69 wilayas",
+              desc: "Domicile ou bureau ZR Express dès 300 DA (Oran) et 400 DA (Alger)",
             },
           ]
         : [
             {
               icon: Droplets,
-              title: "340 GSM Fleece Care",
-              desc: "Machine wash cold or at 30°C inside-out. Avoid tumble drying or ironing directly over screen prints to preserve the boxy structure and combed cotton handfeel.",
+              title: "340 GSM Care",
+              desc: "Wash cold at 30°C inside-out. No tumble dry or iron on prints",
             },
             {
               icon: ShieldCheck,
-              title: "Inspect Before You Pay (COD)",
-              desc: "Zero online card required. Inspect your garment, color, and size upon handover by ZR Express or at the Stopdesk branch before paying cash.",
+              title: "Open Before Paying",
+              desc: "Check fabric, size, and color before paying cash",
             },
             {
               icon: RefreshCw,
-              title: "48-Hour Size Exchange",
-              desc: "Need to swap between S and XL? As long as your piece remains unworn in its frosted lilac HOVEST™ pouch, our Oran studio arranges an exchange via WhatsApp.",
+              title: "48h Size Exchange",
+              desc: "Swap S–XL on WhatsApp if unworn inside the zip pouch",
             },
             {
               icon: Truck,
-              title: "ZR Express Across 69 Wilayas",
-              desc: "Daily dispatch from Oran (31000) to your door or nearest Stopdesk pickup branch starting at 300 DZD (Oran) and 400 DZD (Algiers).",
+              title: "69 Wilayas Delivery",
+              desc: "Home or ZR office from 300 DZD (Oran) and 400 DZD (Algiers)",
             },
           ];
 

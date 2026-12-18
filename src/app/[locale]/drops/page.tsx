@@ -61,21 +61,21 @@ export default function DropsPage() {
             <span>
               {t3(
                 locale,
-                `IN STOCK • ${activeProducts.length} PIECE${activeProducts.length > 1 ? "S" : ""} READY TO SHIP`,
-                `EN STOCK • ${activeProducts.length} PIÈCE${activeProducts.length > 1 ? "S" : ""} PRÊTE${activeProducts.length > 1 ? "S" : ""} À EXPÉDIER`,
-                `متوفر الآن • ${activeProducts.length} قطع جاهزة للشحن`
+                `IN STOCK • ${activeProducts.length} PIECES`,
+                `EN STOCK • ${activeProducts.length} PIÈCES`,
+                `متوفر • ${activeProducts.length} قطع`
               )}
             </span>
           </p>
           <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight">
-            {t3(locale, "In-Stock Collection • FW26/27", "Boutique En Stock • FW26/27", "التشكيلة المتوفرة (FW26/27)")}
+            {t3(locale, "In Stock FW26/27", "En Stock FW26/27", "المتوفر FW26/27")}
           </h1>
           <p className="max-w-2xl text-sm text-muted leading-relaxed">
             {t3(
               locale,
-              "Only pieces ready for immediate dispatch. Ships within 24–72h via ZR Express with Cash on Delivery - no card needed.",
-              "Uniquement les pièces disponibles immédiatement. Expédition sous 24–72h via ZR Express, paiement à la livraison sans carte bancaire.",
-              "جميع القطع هنا متوفرة فوراً للتوصيل السريع خلال 24–72 ساعة عبر ZR Express مع الدفع عند الاستلام."
+              "Ships in 24–72h via ZR Express. Pay cash on delivery",
+              "Expédié sous 24–72h via ZR Express. Paiement à la livraison",
+              "شحن خلال 24–72 ساعة عبر ZR Express. الدفع عند الاستلام"
             )}
           </p>
         </div>
@@ -164,17 +164,17 @@ export default function DropsPage() {
           <h2 className="font-display text-lg sm:text-xl font-bold text-ink">
             {t3(
               locale,
-              `Explore past capsules (${archiveCount} Archive pieces)`,
-              `Découvrir nos éditions passées (${archiveCount} pièces en Archive)`,
-              `تبحث عن تصاميمنا السابقة؟ (${archiveCount} قطع في الأرشيف)`
+              `Past drops (${archiveCount})`,
+              `Éditions passées (${archiveCount})`,
+              `إصدارات سابقة (${archiveCount})`
             )}
           </h2>
           <p className="text-xs sm:text-sm text-muted">
             {t3(
               locale,
-              "Browse earlier 2025 & SS26 studio releases or request a restock / custom batch.",
-              "Consultez nos anciennes capsules 2025 & SS26 ou demandez un réassort / fabrication sur demande.",
-              "استعرض تاريخ الاستوديو واطلب إعادة التزويد أو التصنيع الخاص عند الطلب."
+              "Sold-out pieces with restock alerts",
+              "Pièces épuisées avec alerte réassort",
+              "قطع منتهية مع تنبيه عند التوفر"
             )}
           </p>
         </div>

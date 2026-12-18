@@ -151,7 +151,7 @@ export function AtelierTicket({
       <div className="px-5 sm:px-7 pt-6 pb-5 space-y-3 border-b border-dashed border-hairline relative">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="space-y-0.5 text-start">
-            <p dir="ltr" className="font-display text-lg font-extrabold tracking-tight">
+            <p dir="ltr" className="font-display text-lg font-bold tracking-tight">
               HOVEST™ <span className="font-mono text-[10px] font-normal text-emerald-brand">ORAN 31000</span>
             </p>
             <p dir="ltr" className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
@@ -169,7 +169,7 @@ export function AtelierTicket({
               {dict.checkout.orderRef}
             </span>
             <div className="flex items-center gap-2">
-              <span dir="ltr" className="font-mono text-2xl sm:text-3xl font-extrabold text-emerald-brand tracking-tight">
+              <span dir="ltr" className="font-mono text-2xl sm:text-3xl font-bold text-emerald-brand tracking-tight tabular-nums">
                 {order.id}
               </span>
               {order.id && (
@@ -356,7 +356,7 @@ export function AtelierTicket({
               <span className="tabular-nums">{formatDZD(order.shippingDzd, locale)}</span>
             </div>
           )}
-          <div className="flex items-baseline justify-between border-t border-hairline pt-2.5 text-sm sm:text-base font-extrabold text-ink">
+          <div className="flex items-baseline justify-between border-t border-hairline pt-2.5 text-sm sm:text-base font-bold text-ink">
             <span>{dict.checkout.totalCod}</span>
             <span dir="ltr" className="font-mono text-xl sm:text-2xl text-emerald-brand tabular-nums">
               {formatDZD(order.totalDzd ?? 0, locale)}

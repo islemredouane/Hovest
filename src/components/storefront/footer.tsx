@@ -156,7 +156,7 @@ export function Footer({
 
           <div className="lg:col-span-6">
             <div className="rounded-3xl border border-hairline bg-elevated p-6 sm:p-7 space-y-3.5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-emerald-brand">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-emerald-brand">
                 {dict.footer.dropAlertEyebrow}
               </p>
               <h3 className="font-display text-lg sm:text-xl font-bold leading-snug">

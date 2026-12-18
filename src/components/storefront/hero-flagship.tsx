@@ -38,9 +38,9 @@ const CAMPAIGN_LOOKS: CampaignLook[] = [
     collectionEn: "FW26/27 - URBAN LEGACY",
     collectionFr: "FW26/27 - URBAN LEGACY",
     collectionAr: "FW26/27 - التشكيلة الشتوية",
-    captionEn: "Heavyweight 340 GSM fleece • 15 structured colorways",
-    captionFr: "Molleton lourd 340 GSM • 15 coloris structurés",
-    captionAr: "قطن ثقيل 340 GSM • 15 لوناً متماسكاً",
+    captionEn: "340 GSM • 15 colors",
+    captionFr: "340 GSM • 15 coloris",
+    captionAr: "\u2066340 GSM\u2069 • \u206715 لوناً\u2069",
     image: "/images/hovest/urban-legacy-forest.jpg",
     href: "drops",
   },
@@ -50,9 +50,9 @@ const CAMPAIGN_LOOKS: CampaignLook[] = [
     collectionEn: "LIMITED - NEW PERSON",
     collectionFr: "ÉDITION - NEW PERSON",
     collectionAr: "إصدار خاص - NEW PERSON",
-    captionEn: "Oran campaign • Unisex boxy oversized fit",
-    captionFr: "Tournage Oran • Coupe boxy ample unisexe",
-    captionAr: "تصوير وهران • قصة بوكسي أوفرسايزد للجنسين",
+    captionEn: "Unisex boxy fit",
+    captionFr: "Coupe boxy unisexe",
+    captionAr: "قصة بوكسي للجنسين",
     image: "/images/hovest/new-person-lifestyle.jpg",
     href: "product/new-person",
   },
@@ -62,9 +62,9 @@ const CAMPAIGN_LOOKS: CampaignLook[] = [
     collectionEn: "STUDIO - ORAN PALETTE",
     collectionFr: "ATELIER - PALETTE ORAN",
     collectionAr: "الاستوديو - لوحة الألوان",
-    captionEn: "Limited production crafted to last",
-    captionFr: "Série limitée confectionnée pour durer",
-    captionAr: "إصدارات محدودة مصممة لتدوم",
+    captionEn: "Small-batch studio drop",
+    captionFr: "Série limitée",
+    captionAr: "إصدار محدود",
     image: "/images/hovest/urban-legacy-multi.jpg",
     href: "lookbook",
   },
@@ -191,11 +191,14 @@ export function HeroFlagship({
 
             <h1
               dir="ltr"
-              className="font-latin-display text-[1.5rem] min-[400px]:text-3xl sm:text-5xl lg:text-[3.5rem] font-bold uppercase leading-[1.06] text-[#F4F2ED] max-w-3xl drop-shadow-[0_3px_18px_rgba(0,0,0,0.75)]"
+              className={cn(
+                "font-latin-display text-[1.5rem] min-[400px]:text-3xl sm:text-5xl lg:text-[3.5rem] font-bold uppercase leading-[1.06] text-[#F4F2ED] max-w-3xl drop-shadow-[0_3px_18px_rgba(0,0,0,0.75)]",
+                isRtl ? "ms-auto text-right" : "text-left"
+              )}
             >
               <KineticHeading text="WEAR YOUR" />
               <br />
-              <KineticHeading text="NARRATIVE." delay={0.14} />
+              <KineticHeading text="NARRATIVE" delay={0.14} />
             </h1>
 
             <p className="max-w-xl text-[13px] sm:text-base text-white/90 leading-relaxed drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
@@ -209,7 +212,7 @@ export function HeroFlagship({
                   className={buttonVariants({
                     size: "lg",
                     className:
-                      "group h-11 sm:h-12 px-5 sm:px-7 bg-[#F4F2ED] text-[#111211] hover:bg-lilac hover:text-[#111211] font-semibold shadow-lg whitespace-nowrap active:scale-[0.97] transition-transform",
+                      "group h-11 sm:h-12 px-5 sm:px-7 font-semibold shadow-lg whitespace-nowrap active:scale-[0.97] transition-transform",
                   })}
                 >
                   <span>{dict.hero.ctaPrimary}</span>
@@ -228,7 +231,9 @@ export function HeroFlagship({
                 href={`/${locale}/archive`}
                 className="group inline-flex h-11 sm:h-12 items-center gap-2 rounded-full border border-white/40 bg-black/35 backdrop-blur-sm px-4 sm:px-5 font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] text-white hover:bg-lilac hover:text-[#111211] hover:border-lilac transition-colors whitespace-nowrap"
               >
-                <span>{dict.nav.archive} 2025–SS26</span>
+                <span>
+                  {dict.nav.archive} <bdi dir="ltr">2025–SS26</bdi>
+                </span>
                 <ArrowUpRight
                   className={cn(
                     "h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5",

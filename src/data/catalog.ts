@@ -101,12 +101,9 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
     fitEn: "Structured Boxy Oversized Fit (Unisex)",
     fitFr: "Coupe Boxy Ample Structurée (Unisexe)",
     fitAr: "قصة بوكسي أوفرسايزد متماسكة (للجنسين)",
-    descriptionEn:
-      "Flagship piece of the FW26/27 collection. Crafted from heavyweight 340 GSM fleece with high-density back screen print, HOVEST™ woven interior label, and signature Oran boxy silhouette.",
-    descriptionFr:
-      "Pièce maîtresse de la collection FW26/27. Confectionnée en molleton structuré 340 GSM avec sérigraphie dorsale haute tenue, griffe tissée HOVEST™ et coupe tombante signature d'Oran.",
-    descriptionAr:
-      "القطعة الرئيسية لإصدار FW26/27. مصنوعة من قطن ثقيل 340 GSM بقصة بوكسي أوفرسايزد متماسكة وطباعة ظهرية عالية الدقة مع تغليف HOVEST™ الفاخر.",
+    descriptionEn: "340 GSM boxy fleece, woven neck label, back screen print.",
+    descriptionFr: "Molleton boxy 340 GSM, étiquette tissée, sérigraphie dorsale.",
+    descriptionAr: "قطن 340 GSM بقصة بوكسي وليبل منسوج وطباعة خلفية.",
     sizes: ["S", "M", "L", "XL"],
     defaultColorId: "forest-green",
     colorways: URBAN_LEGACY_COLORWAYS,
@@ -142,12 +139,9 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
     fitEn: "Unisex Boxy Oversized Fit",
     fitFr: "Coupe Boxy Ample Unisexe",
     fitAr: "قصة بوكسي أوفرسايزد للجنسين",
-    descriptionEn:
-      "\"Feel like a brand new person\". Limited-edition frosted lilac hoodie delivered in its matching HOVEST™ frosted zip pouch.",
-    descriptionFr:
-      "« Feel like a brand new person ». Sweat lilas en édition limitée livré dans sa pochette zippée givrée HOVEST™ assortie.",
-    descriptionAr:
-      "« Feel like a brand new person ». هودي ليليكي بإصدار محدود يصل في تغليف HOVEST™ البنفسجي الشفاف الفاخر.",
+    descriptionEn: "Limited lilac boxy hoodie in a matching zip pouch.",
+    descriptionFr: "Sweat boxy lilas limité dans sa pochette zippée.",
+    descriptionAr: "هودي ليليكي محدود يصل داخل كيس التغليف الخاص.",
     sizes: ["S", "M", "L", "XL"],
     defaultColorId: "lilac",
     colorways: [

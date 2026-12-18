@@ -11,52 +11,52 @@ const FAQ_ITEMS = {
   en: [
     {
       id: "gsm",
-      q: "Why 340 GSM fleece and a Boxy fit?",
-      a: "340 GSM combed cotton provides a structured drape without stiffness. The boxy cut slightly widens the shoulders while keeping a balanced length.",
+      q: "Why 340 GSM boxy fit?",
+      a: "Thick combed cotton that holds its shape. Wide shoulders, balanced length.",
     },
     {
       id: "delivery",
-      q: "ZR Express Stopdesk vs Home Delivery?",
-      a: "Stopdesk lets you pick up your parcel at your wilaya's ZR Express office at a reduced rate (e.g. 400 DZD Algiers, 300 DZD Oran). Home delivery sends the courier directly to your door.",
+      q: "ZR Office vs Home Delivery?",
+      a: "Pick up at your wilaya's ZR office for less (300 DZD Oran, 400 DZD Algiers), or get home delivery.",
     },
     {
       id: "confirm",
-      q: "How does confirmation before dispatch work?",
-      a: "Zero online payment required. After placing your order, the HOVEST™ team calls or WhatsApps you to verify your size, color, and delivery address.",
+      q: "How do I confirm my order?",
+      a: "No online payment. We call or WhatsApp you to confirm size, color, and address before shipping.",
     },
   ],
   fr: [
     {
       id: "gsm",
-      q: "Pourquoi du molleton 340 GSM et une coupe Boxy ?",
-      a: "Le coton peigné 340 GSM offre un tombé structuré sans rigidité. La coupe boxy élargit légèrement les épaules tout en gardant une longueur équilibrée.",
+      q: "Pourquoi du coton 340 GSM boxy ?",
+      a: "Coton peigné épais qui garde sa forme. Épaules larges et longueur équilibrée.",
     },
     {
       id: "delivery",
-      q: "Bureau Stopdesk ou livraison à domicile ZR Express ?",
-      a: "Le bureau Stopdesk permet de retirer votre colis dans l'agence ZR Express de votre wilaya à tarif réduit (ex : 400 DA Alger, 300 DA Oran). À domicile, le livreur vous appelle directement.",
+      q: "Bureau ZR ou domicile ?",
+      a: "Retrait en bureau ZR moins cher (300 DA Oran, 400 DA Alger), ou livraison à domicile.",
     },
     {
       id: "confirm",
-      q: "Comment fonctionne la confirmation avant envoi ?",
-      a: "Aucun paiement en ligne requis. Après votre commande, l'équipe HOVEST™ vous appelle ou vous écrit sur WhatsApp pour valider la taille, le coloris et l'adresse.",
+      q: "Comment confirmer ma commande ?",
+      a: "Aucun paiement en ligne. On vous appelle ou écrit sur WhatsApp avant d'expédier.",
     },
   ],
   ar: [
     {
       id: "gsm",
-      q: "لماذا قطن 340 GSM وقصة البوكسي؟",
-      a: "القطن الثقيل 340 GSM يمنح الهودي بنية ثابتة ومظهراً متوازناً مع قصة بوكسي واسعة الأكتاف ومتناسقة الطول.",
+      q: "لماذا قطن 340 GSM وقصة بوكسي؟",
+      a: "قطن ثقيل يحافظ على شكله مع أكتاف عريضة وطول متوازن.",
     },
     {
       id: "delivery",
-      q: "ما الفرق بين Stopdesk والتوصيل للمنزل؟",
-      a: "في خدمة Stopdesk تستلم طردك من مكتب ZR Express في ولايتك بسعر مخفض (مثلاً 400 دج للعاصمة و300 دج لوهران)، أو يصلك الموزع حتى باب المنزل.",
+      q: "مكتب ZR أم التوصيل للمنزل؟",
+      a: "استلام من مكتب ZR بسعر أقل (300 دج وهران، 400 دج العاصمة)، أو توصيل للمنزل.",
     },
     {
       id: "confirm",
-      q: "كيف يتم تأكيد الطلب قبل الشحن؟",
-      a: "بدون أي دفع مسبق. بعد تسجيل طلبك، يتصل بك فريق HOVEST™ عبر الهاتف أو واتساب لتأكيد المقاس واللون والعنوان قبل الإرسال.",
+      q: "كيف يتم تأكيد الطلب؟",
+      a: "بدون دفع مسبق. نتصل بك أو نراسلك على واتساب قبل الشحن.",
     },
   ],
 };

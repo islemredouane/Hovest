@@ -176,7 +176,7 @@ export function MobileMenu({
 
                 {/* Editorial Numbered Navigation */}
                 <nav aria-label="Mobile Primary Navigation" className="w-full px-4 sm:px-5 pt-4 flex-1">
-                  <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.22em] text-muted">
+                  <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                     {t3(locale, "Menu", "Navigation", "القائمة الرئيسية")}
                   </p>
 

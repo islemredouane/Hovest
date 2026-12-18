@@ -141,7 +141,7 @@ export function PwaRuntime({ locale }: { locale: Locale }) {
           >
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
-                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-emerald-brand">
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-emerald-brand">
                   {copy.iosEyebrow}
                 </p>
                 <h3 id="hovest-ios-pwa-title" className="font-display text-lg font-bold leading-snug">
