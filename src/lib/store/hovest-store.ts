@@ -3,8 +3,14 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import {
+  DEFAULT_CATEGORIES,
   INITIAL_PRODUCTS,
   INITIAL_PROMOS,
+  isValidCategoryId,
+  mergeCategories,
+  type CategoryItem,
+  type CategorySizingMode,
+  type ColorwayOption,
   type GarmentSize,
   type ProductItem,
   type PromoCode,
@@ -103,12 +109,28 @@ interface HovestState {
   dismissUndo: () => void;
   clearCart: () => void;
 
-  /** Admin-editable catalog & wilaya tables */
+  /** Admin-editable categories, catalog & wilaya tables */
+  categories: CategoryItem[];
+  addCategory: (cat: {
+    id: string;
+    nameEn: string;
+    nameFr: string;
+    nameAr: string;
+    sizingMode: CategorySizingMode;
+  }) => boolean;
+  updateCategory: (
+    id: string,
+    patch: Partial<Pick<CategoryItem, "nameEn" | "nameFr" | "nameAr" | "sizingMode" | "order">>
+  ) => void;
+  removeCategory: (id: string) => boolean;
+
   products: ProductItem[];
   addProduct: (product: ProductItem) => void;
   updateProductPrice: (productId: string, priceDzd: number) => void;
+  updateProductCategory: (productId: string, categoryId: string) => void;
   toggleProductStatus: (productId: string) => void;
   toggleColorStock: (productId: string, colorId: string) => void;
+  addProductColorway: (productId: string, colorway: ColorwayOption) => boolean;
 
   wilayas: WilayaRate[];
   updateWilayaRate: (code: string, domicile: number, stopdesk: number | null) => void;
@@ -140,6 +162,7 @@ interface HovestState {
   setSavedCustomer: (customer: SavedCustomerDefaults) => void;
 
   hydrateConfig: (config: {
+    categories?: CategoryItem[];
     products?: ProductItem[];
     wilayas?: WilayaRate[];
     promoCodes?: PromoCode[];
@@ -227,6 +250,76 @@ export const useHovestStore = create<HovestState>()(
       dismissUndo: () => set({ lastRemovedItem: null }),
       clearCart: () => set({ cart: [], lastRemovedItem: null }),
 
+      categories: DEFAULT_CATEGORIES.map((c) => ({ ...c })),
+      addCategory: (cat) => {
+        let added = false;
+        set((state) => {
+          const cleanId = cat.id.trim().toLowerCase();
+          if (
+            !isValidCategoryId(cleanId) ||
+            state.categories.some((c) => c.id === cleanId) ||
+            state.categories.length >= 40
+          ) {
+            return state;
+          }
+          const nameEn = cat.nameEn.trim().slice(0, 40);
+          const nameFr = cat.nameFr.trim().slice(0, 40);
+          const nameAr = cat.nameAr.trim().slice(0, 40);
+          const fallback = nameEn || nameFr || nameAr;
+          if (!fallback) return state;
+          added = true;
+          const nextOrder =
+            state.categories.reduce((max, c) => Math.max(max, c.order), -1) + 1;
+          return {
+            categories: [
+              ...state.categories,
+              {
+                id: cleanId,
+                nameEn: nameEn || fallback,
+                nameFr: nameFr || fallback,
+                nameAr: nameAr || fallback,
+                sizingMode: cat.sizingMode,
+                order: nextOrder,
+              },
+            ],
+          };
+        });
+        return added;
+      },
+      updateCategory: (id, patch) =>
+        set((state) => ({
+          categories: state.categories.map((c) => {
+            if (c.id !== id) return c;
+            const nextEn = patch.nameEn !== undefined ? patch.nameEn.trim().slice(0, 40) : c.nameEn;
+            const nextFr = patch.nameFr !== undefined ? patch.nameFr.trim().slice(0, 40) : c.nameFr;
+            const nextAr = patch.nameAr !== undefined ? patch.nameAr.trim().slice(0, 40) : c.nameAr;
+            const fallback = nextEn || nextFr || nextAr || c.nameEn;
+            return {
+              ...c,
+              nameEn: nextEn || fallback,
+              nameFr: nextFr || fallback,
+              nameAr: nextAr || fallback,
+              sizingMode: patch.sizingMode ?? c.sizingMode,
+              order: patch.order ?? c.order,
+            };
+          }),
+        })),
+      removeCategory: (id) => {
+        let removed = false;
+        set((state) => {
+          if (state.categories.length <= 1) return state;
+          if (state.products.some((p) => p.category === id)) return state;
+          if (!state.categories.some((c) => c.id === id)) return state;
+          removed = true;
+          return {
+            categories: state.categories
+              .filter((c) => c.id !== id)
+              .map((c, idx) => ({ ...c, order: idx })),
+          };
+        });
+        return removed;
+      },
+
       products: INITIAL_PRODUCTS,
       addProduct: (product) =>
         set((state) => ({
@@ -238,6 +331,24 @@ export const useHovestStore = create<HovestState>()(
             p.id === productId ? { ...p, priceDzd: Math.max(500, priceDzd) } : p
           ),
         })),
+      updateProductCategory: (productId, categoryId) =>
+        set((state) => {
+          if (!isValidCategoryId(categoryId)) return state;
+          const targetCat = state.categories.find((c) => c.id === categoryId);
+          if (!targetCat) return state;
+          const isOneSizeMode = targetCat.sizingMode !== "apparel";
+          return {
+            products: state.products.map((p) => {
+              if (p.id !== productId) return p;
+              const nextSizes: GarmentSize[] = isOneSizeMode
+                ? ["ONE_SIZE"]
+                : p.sizes.length === 1 && p.sizes[0] === "ONE_SIZE"
+                  ? ["S", "M", "L", "XL"]
+                  : p.sizes;
+              return { ...p, category: categoryId, sizes: nextSizes };
+            }),
+          };
+        }),
       toggleProductStatus: (productId) =>
         set((state) => ({
           products: state.products.map((p) =>
@@ -259,6 +370,30 @@ export const useHovestStore = create<HovestState>()(
               : p
           ),
         })),
+      addProductColorway: (productId, colorway) => {
+        let added = false;
+        set((state) => ({
+          products: state.products.map((p) => {
+            if (p.id !== productId) return p;
+            if (
+              p.colorways.length >= 30 ||
+              p.colorways.some((c) => c.id === colorway.id)
+            ) {
+              return p;
+            }
+            added = true;
+            const nextGallery = p.gallery.includes(colorway.image)
+              ? p.gallery
+              : [...p.gallery, colorway.image];
+            return {
+              ...p,
+              colorways: [...p.colorways, colorway],
+              gallery: nextGallery,
+            };
+          }),
+        }));
+        return added;
+      },
 
       wilayas: WILAYA_RATES,
       updateWilayaRate: (code, domicile, stopdesk) =>
@@ -350,6 +485,9 @@ export const useHovestStore = create<HovestState>()(
 
       hydrateConfig: (config) =>
         set((state) => ({
+          ...(Array.isArray(config.categories) && config.categories.length > 0
+            ? { categories: mergeCategories(config.categories) }
+            : {}),
           ...(Array.isArray(config.products) && config.products.length > 0
             ? { products: config.products }
             : {}),
@@ -362,7 +500,11 @@ export const useHovestStore = create<HovestState>()(
           ...(typeof config.ownerWhatsApp === "string" && config.ownerWhatsApp.trim()
             ? { ownerWhatsApp: config.ownerWhatsApp.trim() }
             : {}),
-          ...(!config.products && !config.wilayas && !config.promoCodes && !config.ownerWhatsApp
+          ...(!config.categories &&
+          !config.products &&
+          !config.wilayas &&
+          !config.promoCodes &&
+          !config.ownerWhatsApp
             ? state
             : {}),
         })),
@@ -372,15 +514,32 @@ export const useHovestStore = create<HovestState>()(
       skipHydration: true,
       merge: (persistedState, currentState) => {
         const persisted = (persistedState ?? {}) as Partial<HovestState>;
+        const migratedProducts = Array.isArray(persisted.products)
+          ? persisted.products.map((p) => {
+              // Smoothly migrate legacy archive tote/cap persisted as sizes: ["M"] to ["ONE_SIZE"]
+              if (
+                (p.id === "hov-arc-chasing-sunsets" || p.id === "hov-arc-keep-climbing") &&
+                Array.isArray(p.sizes) &&
+                p.sizes.length === 1 &&
+                p.sizes[0] === "M"
+              ) {
+                return { ...p, sizes: ["ONE_SIZE" as GarmentSize] };
+              }
+              return p;
+            })
+          : currentState.products;
         return {
           ...currentState,
           ...persisted,
+          categories: mergeCategories(persisted.categories),
+          products: migratedProducts,
           wilayas: mergeWilayaRates(persisted.wilayas),
         };
       },
       partialize: (state) => ({
         theme: state.theme,
         cart: state.cart,
+        categories: state.categories,
         products: state.products,
         wilayas: state.wilayas,
         ownerWhatsApp: state.ownerWhatsApp,

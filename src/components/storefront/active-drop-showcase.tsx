@@ -9,6 +9,8 @@ import { t3, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import {
   BOXY_HOODIE_MEASUREMENTS,
+  formatSizeLabel,
+  getCategorySizingMode,
   getColorwayLabel,
   getProductCopy,
   type GarmentSize,
@@ -35,13 +37,26 @@ function ActiveProductCard({
   dict: Dictionary;
 }) {
   const [selectedColorId, setSelectedColorId] = useState(product.defaultColorId);
-  const [selectedSize, setSelectedSize] = useState<GarmentSize>(product.sizes[1] ?? "M");
+  const [selectedSize, setSelectedSize] = useState<GarmentSize>(
+    product.sizes.includes("M") ? "M" : product.sizes[0] ?? "ONE_SIZE"
+  );
   const [quantity, setQuantity] = useState(1);
   const [addedFlash, setAddedFlash] = useState(false);
 
   const router = useRouter();
+  const categories = useHovestStore((s) => s.categories);
   const addToCart = useHovestStore((s) => s.addToCart);
   const setConciergeOpen = useHovestStore((s) => s.setConciergeOpen);
+
+  const sizingMode = getCategorySizingMode(product.category, categories);
+  const isOneSize =
+    sizingMode !== "apparel" ||
+    (product.sizes.length === 1 && product.sizes[0] === "ONE_SIZE");
+  const effectiveSize: GarmentSize = isOneSize
+    ? product.sizes[0] ?? "ONE_SIZE"
+    : product.sizes.includes(selectedSize)
+      ? selectedSize
+      : product.sizes[1] ?? product.sizes[0] ?? "M";
 
   const activeColor =
     product.colorways.find((c) => c.id === selectedColorId) ?? product.colorways[0];
@@ -50,7 +65,7 @@ function ActiveProductCard({
   const availability = getProductAvailability(product, activeColor);
   const canBuyNow = availability === "available";
   const activeMeasurement =
-    BOXY_HOODIE_MEASUREMENTS.find((m) => m.size === selectedSize) ?? BOXY_HOODIE_MEASUREMENTS[1];
+    BOXY_HOODIE_MEASUREMENTS.find((m) => m.size === effectiveSize) ?? BOXY_HOODIE_MEASUREMENTS[1];
 
   const qtySubtotal = product.priceDzd * quantity;
   const qtyBundleDiscount = quantity >= 2 ? 400 : 0;
@@ -67,7 +82,7 @@ function ActiveProductCard({
         colorNameFr: activeColor.nameFr,
         colorNameAr: activeColor.nameAr,
         colorHex: activeColor.hex,
-        size: selectedSize,
+        size: effectiveSize,
         image: activeColor.image,
       },
       quantity,
@@ -193,6 +208,16 @@ function ActiveProductCard({
 
         {/* Size Pills + Quantity + Actions pinned cleanly to card bottom */}
         <div className="mt-auto space-y-5 pt-1">
+          {isOneSize ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-hairline bg-surface/55 px-3.5 py-2.5 text-xs">
+              <span className="font-sans font-semibold text-muted">
+                {t3(locale, "Format", "Format", "المقاس")}
+              </span>
+              <span className="inline-flex items-center rounded-full border border-emerald-brand/35 bg-emerald-brand/10 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-brand">
+                {formatSizeLabel(effectiveSize, locale)}
+              </span>
+            </div>
+          ) : (
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
               <span className="font-sans font-semibold text-muted">
@@ -209,7 +234,7 @@ function ActiveProductCard({
             </div>
             <div className="grid grid-cols-4 gap-2">
               {product.sizes.map((size) => {
-                const active = size === selectedSize;
+                const active = size === effectiveSize;
                 return (
                   <button
                     key={size}
@@ -229,7 +254,7 @@ function ActiveProductCard({
                         className="absolute inset-0 -z-10 rounded-full bg-emerald-brand"
                       />
                     )}
-                    <span>{size}</span>
+                    <span>{formatSizeLabel(size, locale)}</span>
                   </button>
                 );
               })}
@@ -244,6 +269,7 @@ function ActiveProductCard({
               <span dir="ltr">{activeMeasurement.heightRange} • {activeMeasurement.weightRangeKg}</span>
             </p>
           </div>
+          )}
 
           {/* Quantity Selector + Live Subtotal */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-hairline bg-surface/55 px-3.5 py-2.5">

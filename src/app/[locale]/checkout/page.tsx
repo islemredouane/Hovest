@@ -7,7 +7,7 @@ import { Check, CheckCircle2, Loader2, PhoneCall, RotateCcw, ShieldCheck, Shoppi
 import { AnimatePresence, motion } from "motion/react";
 import { isValidLocale, t3, type Locale } from "@/lib/i18n/config";
 import { DICTIONARIES } from "@/lib/i18n/dictionaries";
-import { getColorwayLabel } from "@/data/catalog";
+import { formatSizeLabel, getColorwayLabel } from "@/data/catalog";
 import { getWilayaLabel } from "@/data/wilayas";
 import { EASE_OUT_EXPO, SPRING_FLOATING, SPRING_TACTILE } from "@/lib/motion";
 import { useHovestStore, type CustomerOrder } from "@/lib/store/hovest-store";
@@ -349,7 +349,7 @@ function CheckoutContent() {
                   <span className="text-emerald-brand font-mono">{formatDZD(totalCod, locale)}</span>
                 </p>
                 <p className="text-[11px] text-muted truncate">
-                  {cart.map((c) => `${c.quantity}× ${c.title} (${c.size})`).join(", ")}
+                  {cart.map((c) => `${c.quantity}× ${c.title} (${formatSizeLabel(c.size, locale)})`).join(", ")}
                 </p>
               </div>
             </div>
@@ -637,7 +637,7 @@ function CheckoutContent() {
                               },
                               locale
                             )}{" "}
-                            • {item.size}
+                            • {formatSizeLabel(item.size, locale)}
                           </p>
                           <div className="mt-1.5">
                             <QuantityStepper

@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   XCircle,
 } from "lucide-react";
-import { getColorwayLabel } from "@/data/catalog";
+import { formatSizeLabel, getColorwayLabel } from "@/data/catalog";
 import { t3, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { EASE_OUT_EXPO } from "@/lib/motion";
@@ -323,7 +323,7 @@ export function AtelierTicket({
                       },
                       locale
                     )}{" "}
-                    • {item.size}
+                    • {formatSizeLabel(item.size, locale)}
                   </p>
                 </div>
                 <span dir="ltr" className="font-mono font-bold text-emerald-brand shrink-0">

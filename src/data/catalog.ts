@@ -1,8 +1,139 @@
 import type { Locale } from "@/lib/i18n/config";
 
-export type GarmentCategory = "hoodie" | "tee" | "cap" | "tote";
+export type CategorySizingMode = "apparel" | "one-size" | "dimensions";
+export type GarmentCategory = string;
 export type CollectionDrop = "FW26/27" | "SS26" | "ARCHIVE-2025";
-export type GarmentSize = "S" | "M" | "L" | "XL";
+export type GarmentSize = "S" | "M" | "L" | "XL" | "ONE_SIZE";
+
+export interface CategoryItem {
+  id: string;
+  nameEn: string;
+  nameFr: string;
+  nameAr: string;
+  sizingMode: CategorySizingMode;
+  order: number;
+}
+
+export const CATEGORY_ID_REGEX = /^[a-z0-9][a-z0-9-]{0,31}$/;
+export const RESERVED_CATEGORY_IDS = new Set([
+  "__proto__",
+  "constructor",
+  "prototype",
+  "all",
+  "null",
+  "undefined",
+]);
+export const MAX_CATEGORIES = 40;
+
+export const DEFAULT_CATEGORIES: CategoryItem[] = [
+  { id: "hoodie", nameEn: "Hoodies", nameFr: "Sweats", nameAr: "هوديز", sizingMode: "apparel", order: 0 },
+  { id: "tee", nameEn: "T-Shirts", nameFr: "T-Shirts", nameAr: "تيشيرتات", sizingMode: "apparel", order: 1 },
+  { id: "cap", nameEn: "Caps", nameFr: "Casquettes", nameAr: "قبعات", sizingMode: "one-size", order: 2 },
+  { id: "tote", nameEn: "Tote Bags", nameFr: "Sacs Cabas", nameAr: "حقائب", sizingMode: "dimensions", order: 3 },
+];
+
+export function slugifyCategoryId(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "")
+    .slice(0, 32);
+}
+
+function cleanCategoryText(val: unknown): string {
+  if (typeof val !== "string") return "";
+  return val.replace(/[\u0000-\u001F\u007F]/g, " ").trim().slice(0, 40);
+}
+
+export function isValidCategoryId(id: unknown): id is string {
+  return (
+    typeof id === "string" &&
+    CATEGORY_ID_REGEX.test(id) &&
+    !RESERVED_CATEGORY_IDS.has(id)
+  );
+}
+
+export function isValidSizingMode(mode: unknown): mode is CategorySizingMode {
+  return mode === "apparel" || mode === "one-size" || mode === "dimensions";
+}
+
+/** Merges persisted categories cleanly while respecting deliberate admin deletions/renames. */
+export function mergeCategories(saved?: unknown): CategoryItem[] {
+  if (!Array.isArray(saved) || saved.length === 0) {
+    return DEFAULT_CATEGORIES.map((c) => ({ ...c }));
+  }
+  const seen = new Set<string>();
+  const result: CategoryItem[] = [];
+  for (let i = 0; i < saved.length && result.length < MAX_CATEGORIES; i++) {
+    const raw = saved[i];
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
+    const c = raw as Record<string, unknown>;
+    const id = typeof c.id === "string" ? c.id.trim().toLowerCase() : "";
+    if (!isValidCategoryId(id) || seen.has(id)) continue;
+    const rawEn = cleanCategoryText(c.nameEn);
+    const rawFr = cleanCategoryText(c.nameFr);
+    const rawAr = cleanCategoryText(c.nameAr);
+    const fallback = rawEn || rawFr || rawAr;
+    if (!fallback) continue;
+    const sizingMode: CategorySizingMode = isValidSizingMode(c.sizingMode)
+      ? c.sizingMode
+      : "apparel";
+    const order =
+      typeof c.order === "number" && Number.isFinite(c.order) && c.order >= 0
+        ? Math.floor(c.order)
+        : i;
+    seen.add(id);
+    result.push({
+      id,
+      nameEn: rawEn || fallback,
+      nameFr: rawFr || fallback,
+      nameAr: rawAr || fallback,
+      sizingMode,
+      order,
+    });
+  }
+  if (result.length === 0) {
+    return DEFAULT_CATEGORIES.map((c) => ({ ...c }));
+  }
+  return result.sort((a, b) => a.order - b.order);
+}
+
+export function getCategoryLabel(
+  categoryId: string,
+  categories: CategoryItem[],
+  locale: Locale
+): string {
+  const found = categories.find((c) => c.id === categoryId);
+  if (found) {
+    if (locale === "ar") return found.nameAr || found.nameEn || found.nameFr;
+    if (locale === "fr") return found.nameFr || found.nameEn || found.nameAr;
+    return found.nameEn || found.nameFr || found.nameAr;
+  }
+  return categoryId
+    .split("-")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
+export function getCategorySizingMode(
+  categoryId: string,
+  categories: CategoryItem[]
+): CategorySizingMode {
+  return categories.find((c) => c.id === categoryId)?.sizingMode ?? "apparel";
+}
+
+export function formatSizeLabel(size: GarmentSize | string, locale: Locale): string {
+  if (size === "ONE_SIZE") {
+    if (locale === "ar") return "مقاس موحد";
+    if (locale === "fr") return "Taille unique";
+    return "One Size";
+  }
+  return size;
+}
 
 export interface ColorwayOption {
   id: string;
@@ -227,7 +358,7 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
     descriptionEn: "Durable raw-ecru cotton canvas tote with Mediterranean blue screen print.",
     descriptionFr: "Sac cabas durable en toile écrue avec sérigraphie bleu Méditerranée.",
     descriptionAr: "حقيبة قماشية متينة بلون كريمي وطباعة زرقاء متوسطية.",
-    sizes: ["M"],
+    sizes: ["ONE_SIZE"],
     defaultColorId: "cream",
     colorways: [
       {
@@ -307,7 +438,7 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
     descriptionEn: "Embroidered distressed cap from the HOVEST™ summer capsule.",
     descriptionFr: "Casquette brodée à effet vieilli issue de la capsule été HOVEST™.",
     descriptionAr: "قبعة مطرزة بتصميم عتيق من مجموعة الصيف المحدودة.",
-    sizes: ["M"],
+    sizes: ["ONE_SIZE"],
     defaultColorId: "dusty-pink",
     colorways: [
       {

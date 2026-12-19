@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Lock,
   MessageCircle,
+  Pencil,
   Phone,
   Plus,
   RefreshCw,
@@ -19,12 +20,24 @@ import {
   Search,
   ShieldCheck,
   Tag,
+  Trash2,
   Users,
+  X,
 } from "lucide-react";
 import { t3, type Locale } from "@/lib/i18n/config";
 import {
   COMMUNITY_POLL_OPTIONS,
+  MAX_CATEGORIES,
+  URBAN_LEGACY_COLORWAYS,
+  formatSizeLabel,
+  getCategoryLabel,
+  getCategorySizingMode,
   getColorwayLabel,
+  slugifyCategoryId,
+  type CategoryItem,
+  type CategorySizingMode,
+  type CollectionDrop,
+  type ColorwayOption,
   type GarmentSize,
   type ProductItem,
 } from "@/data/catalog";
@@ -88,11 +101,18 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
   const updateOrderDetails = useHovestStore((s) => s.updateOrderDetails);
   const hydrateConfig = useHovestStore((s) => s.hydrateConfig);
 
+  const categories = useHovestStore((s) => s.categories);
+  const addCategory = useHovestStore((s) => s.addCategory);
+  const updateCategory = useHovestStore((s) => s.updateCategory);
+  const removeCategory = useHovestStore((s) => s.removeCategory);
+
   const products = useHovestStore((s) => s.products);
   const addProduct = useHovestStore((s) => s.addProduct);
   const updateProductPrice = useHovestStore((s) => s.updateProductPrice);
+  const updateProductCategory = useHovestStore((s) => s.updateProductCategory);
   const toggleProductStatus = useHovestStore((s) => s.toggleProductStatus);
   const toggleColorStock = useHovestStore((s) => s.toggleColorStock);
+  const addProductColorway = useHovestStore((s) => s.addProductColorway);
 
   const wilayas = useHovestStore((s) => s.wilayas);
   const updateWilayaRate = useHovestStore((s) => s.updateWilayaRate);
@@ -139,11 +159,42 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
   const [priceDrafts, setPriceDrafts] = useState<Record<string, number>>({});
   const [showNewProduct, setShowNewProduct] = useState(false);
   const [newTitle, setNewTitle] = useState("");
+  const [newCategoryId, setNewCategoryId] = useState<string>(categories[0]?.id ?? "hoodie");
+  const [newCollection, setNewCollection] = useState<CollectionDrop>("FW26/27");
   const [newSubEn, setNewSubEn] = useState("");
   const [newSubFr, setNewSubFr] = useState("");
   const [newSubAr, setNewSubAr] = useState("");
   const [newPrice, setNewPrice] = useState(3800);
-  const newGsm = 340;
+  const [newGsm, setNewGsm] = useState(340);
+  const [draftColors, setDraftColors] = useState<ColorwayOption[]>([
+    { ...URBAN_LEGACY_COLORWAYS[0] },
+  ]);
+  const [defaultDraftColorId, setDefaultDraftColorId] = useState<string>(
+    URBAN_LEGACY_COLORWAYS[0].id
+  );
+  const [customColorEn, setCustomColorEn] = useState("");
+  const [customColorFr, setCustomColorFr] = useState("");
+  const [customColorAr, setCustomColorAr] = useState("");
+  const [customColorHex, setCustomColorHex] = useState("#0E4A3D");
+  const [customColorImage, setCustomColorImage] = useState("");
+
+  // Quick "+ Color" editor for existing catalog rows
+  const [addingColorForId, setAddingColorForId] = useState<string | null>(null);
+  const [rowColorName, setRowColorName] = useState("");
+  const [rowColorAr, setRowColorAr] = useState("");
+  const [rowColorHex, setRowColorHex] = useState("#111211");
+  const [rowColorImage, setRowColorImage] = useState("");
+
+  // Category manager state
+  const [catNameEn, setCatNameEn] = useState("");
+  const [catNameFr, setCatNameFr] = useState("");
+  const [catNameAr, setCatNameAr] = useState("");
+  const [catSizingMode, setCatSizingMode] = useState<CategorySizingMode>("apparel");
+  const [editingCatId, setEditingCatId] = useState<string | null>(null);
+  const [editCatEn, setEditCatEn] = useState("");
+  const [editCatFr, setEditCatFr] = useState("");
+  const [editCatAr, setEditCatAr] = useState("");
+  const [editCatSizing, setEditCatSizing] = useState<CategorySizingMode>("apparel");
 
   // Promos & Wilaya search
   const [newPromoCode, setNewPromoCode] = useState("");
@@ -163,6 +214,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        categories: st.categories,
         products: st.products,
         wilayas: st.wilayas,
         promoCodes: st.promoCodes,
@@ -183,14 +235,29 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
           return;
         }
         if (!res.ok) {
-          flashBanner(
-            t3(
-              locale,
-              "Server error saving store settings.",
-              "Erreur serveur lors de l'enregistrement.",
-              "تعذر حفظ الإعدادات على الخادم."
-            )
-          );
+          void res
+            .json()
+            .then((d: { error?: string } | null) => {
+              flashBanner(
+                d?.error ??
+                  t3(
+                    locale,
+                    "Server error saving store settings.",
+                    "Erreur serveur lors de l'enregistrement.",
+                    "تعذر حفظ الإعدادات على الخادم."
+                  )
+              );
+            })
+            .catch(() => {
+              flashBanner(
+                t3(
+                  locale,
+                  "Server error saving store settings.",
+                  "Erreur serveur lors de l'enregistrement.",
+                  "تعذر حفظ الإعدادات على الخادم."
+                )
+              );
+            });
         }
       })
       .catch(() => {
@@ -413,7 +480,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
         const itemsStr = o.items
           .map(
             (i) =>
-              `${i.quantity}x ${i.title} (${getColorwayLabel({ id: i.colorId, nameEn: i.colorNameEn, nameFr: i.colorNameFr, nameAr: i.colorNameAr }, locale)}/${i.size})`
+              `${i.quantity}x ${i.title} (${getColorwayLabel({ id: i.colorId, nameEn: i.colorNameEn, nameFr: i.colorNameFr, nameAr: i.colorNameAr }, locale)}/${formatSizeLabel(i.size, locale)})`
           )
           .join(" | ");
         return [
@@ -509,32 +576,276 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
               <span>{t3(locale, "Unlock Console", "Déverrouiller l'Atelier", "فتح لوحة التحكم")}</span>
             </Button>
           </form>
-
-          <p className="font-mono text-[10px] text-center text-muted">
-            {t3(
-              locale,
-              "Default dev PIN: 31000 • Configurable via",
-              "PIN défaut (dev) : 31000 • Configurable via",
-              "الرمز الافتراضي: 31000 • عبر"
-            )}{" "}
-            <code>HOVEST_ADMIN_PIN</code>
-          </p>
         </motion.div>
       </div>
     );
   }
 
+  const sizingModeLabel = (mode: CategorySizingMode) => {
+    if (mode === "one-size") return t3(locale, "One Size", "Taille unique", "مقاس موحد");
+    if (mode === "dimensions") return t3(locale, "Dimensions", "Dimensions", "أبعاد");
+    return t3(locale, "Apparel (S-XL)", "Vêtement (S-XL)", "ملابس (S-XL)");
+  };
+
+  const handleCreateCategory = (e: React.FormEvent) => {
+    e.preventDefault();
+    const rawEn = catNameEn.trim();
+    const rawFr = catNameFr.trim();
+    const rawAr = catNameAr.trim();
+    const baseName = rawEn || rawFr || rawAr;
+    if (!baseName) return;
+
+    const generatedId = slugifyCategoryId(rawEn || rawFr || `cat-${Date.now().toString(36)}`);
+    if (!generatedId || categories.some((c) => c.id === generatedId)) {
+      flashBanner(
+        t3(
+          locale,
+          "Category already exists or invalid name.",
+          "Catégorie déjà existante ou nom invalide.",
+          "هذا التصنيف موجود مسبقاً أو الاسم غير صالح."
+        )
+      );
+      return;
+    }
+    if (categories.length >= MAX_CATEGORIES) {
+      flashBanner(
+        t3(locale, "Maximum category limit reached.", "Limite maximale atteinte.", "تم الوصول للحد الأقصى.")
+      );
+      return;
+    }
+    const ok = addCategory({
+      id: generatedId,
+      nameEn: rawEn || baseName,
+      nameFr: rawFr || baseName,
+      nameAr: rawAr || baseName,
+      sizingMode: catSizingMode,
+    });
+    if (!ok) {
+      flashBanner(
+        t3(locale, "Could not add category.", "Impossible d'ajouter.", "تعذر إضافة التصنيف.")
+      );
+      return;
+    }
+    syncConfigToServer();
+    setCatNameEn("");
+    setCatNameFr("");
+    setCatNameAr("");
+    setCatSizingMode("apparel");
+    setNewCategoryId(generatedId);
+    flashBanner(
+      t3(
+        locale,
+        `Category "${rawEn || baseName}" created`,
+        `Catégorie "${rawFr || baseName}" créée`,
+        `تم إنشاء تصنيف "${rawAr || baseName}"`
+      )
+    );
+  };
+
+  const startEditCategory = (cat: CategoryItem) => {
+    setEditingCatId(cat.id);
+    setEditCatEn(cat.nameEn);
+    setEditCatFr(cat.nameFr);
+    setEditCatAr(cat.nameAr);
+    setEditCatSizing(cat.sizingMode);
+  };
+
+  const handleSaveCategoryEdit = (catId: string) => {
+    const base = editCatEn.trim() || editCatFr.trim() || editCatAr.trim();
+    if (!base) return;
+    updateCategory(catId, {
+      nameEn: editCatEn.trim() || base,
+      nameFr: editCatFr.trim() || base,
+      nameAr: editCatAr.trim() || base,
+      sizingMode: editCatSizing,
+    });
+    syncConfigToServer();
+    setEditingCatId(null);
+    flashBanner(
+      t3(locale, "Category updated", "Catégorie mise à jour", "تم تحديث التصنيف")
+    );
+  };
+
+  const handleDeleteCategory = (cat: CategoryItem) => {
+    const usedCount = products.filter((p) => p.category === cat.id).length;
+    if (usedCount > 0) {
+      flashBanner(
+        t3(
+          locale,
+          `Reassign ${usedCount} piece(s) first before deleting.`,
+          `Déplacez d'abord les ${usedCount} pièce(s) avant suppression.`,
+          `انقل ${usedCount} قطعة إلى تصنيف آخر قبل الحذف.`
+        )
+      );
+      return;
+    }
+    if (categories.length <= 1) {
+      flashBanner(
+        t3(locale, "At least 1 category is required.", "Au moins 1 catégorie requise.", "يجب بقاء تصنيف واحد على الأقل.")
+      );
+      return;
+    }
+    const ok = removeCategory(cat.id);
+    if (ok) {
+      syncConfigToServer();
+      if (newCategoryId === cat.id) {
+        const nextFirst = categories.find((c) => c.id !== cat.id);
+        if (nextFirst) setNewCategoryId(nextFirst.id);
+      }
+      flashBanner(
+        t3(locale, "Category removed", "Catégorie supprimée", "تم حذف التصنيف")
+      );
+    }
+  };
+
+  const isSafeClientImage = (raw: string): boolean => {
+    const trimmed = raw.trim();
+    return (
+      !trimmed ||
+      (trimmed.startsWith("/") && !trimmed.startsWith("//")) ||
+      trimmed.startsWith("https://")
+    );
+  };
+
+  const togglePresetDraftColor = (preset: ColorwayOption) => {
+    setDraftColors((prev) => {
+      const exists = prev.some((c) => c.id === preset.id);
+      if (exists) {
+        if (prev.length <= 1) return prev;
+        const next = prev.filter((c) => c.id !== preset.id);
+        if (defaultDraftColorId === preset.id) {
+          setDefaultDraftColorId(next[0].id);
+        }
+        return next;
+      }
+      if (prev.length >= 30) return prev;
+      return [...prev, { ...preset, inStock: true }];
+    });
+  };
+
+  const handleAddCustomDraftColor = () => {
+    const rawEn = customColorEn.trim();
+    const rawFr = customColorFr.trim();
+    const rawAr = customColorAr.trim();
+    const base = rawEn || rawFr || rawAr;
+    if (!base) {
+      flashBanner(
+        t3(locale, "Enter a color name first.", "Saisissez un nom de coloris.", "أدخل اسم اللون أولاً.")
+      );
+      return;
+    }
+    if (!isSafeClientImage(customColorImage)) {
+      flashBanner(
+        t3(locale, "Image URL must start with / or https://", "URL image invalide (/ ou https://).", "رابط الصورة يجب أن يبدأ بـ / أو https://")
+      );
+      return;
+    }
+    const hex = /^#[0-9a-fA-F]{3,8}$/.test(customColorHex.trim())
+      ? customColorHex.trim().toUpperCase()
+      : "#111211";
+    const idBase = slugifyCategoryId(rawEn || rawFr || `color-${hex.slice(1)}`) || `color-${Date.now().toString(36)}`;
+    if (draftColors.some((c) => c.id === idBase)) {
+      flashBanner(
+        t3(locale, "Color already added.", "Coloris déjà ajouté.", "هذا اللون مضاف بالفعل.")
+      );
+      return;
+    }
+    const nextColor: ColorwayOption = {
+      id: idBase,
+      nameEn: rawEn || base,
+      nameFr: rawFr || base,
+      nameAr: rawAr || base,
+      hex,
+      printHex: "#F4F2ED",
+      image: customColorImage.trim() || "/images/hovest/urban-legacy-forest.jpg",
+      inStock: true,
+    };
+    setDraftColors((prev) => (prev.length >= 30 ? prev : [...prev, nextColor]));
+    setCustomColorEn("");
+    setCustomColorFr("");
+    setCustomColorAr("");
+    setCustomColorImage("");
+  };
+
+  const handleAddRowColor = (product: ProductItem) => {
+    const name = rowColorName.trim();
+    if (!name) return;
+    if (!isSafeClientImage(rowColorImage)) {
+      flashBanner(
+        t3(locale, "Image URL must start with / or https://", "URL image invalide (/ ou https://).", "رابط الصورة يجب أن يبدأ بـ / أو https://")
+      );
+      return;
+    }
+    const id = slugifyCategoryId(name) || `color-${Date.now().toString(36)}`;
+    const hex = /^#[0-9a-fA-F]{3,8}$/.test(rowColorHex.trim()) ? rowColorHex.trim().toUpperCase() : "#111211";
+    const ok = addProductColorway(product.id, {
+      id,
+      nameEn: name,
+      nameFr: name,
+      nameAr: rowColorAr.trim() || name,
+      hex,
+      printHex: "#F4F2ED",
+      image: rowColorImage.trim() || product.gallery[0] || "/images/hovest/urban-legacy-forest.jpg",
+      inStock: true,
+    });
+    if (!ok) {
+      flashBanner(
+        t3(locale, "Color already exists or max reached.", "Coloris déjà présent ou limite atteinte.", "اللون موجود مسبقاً أو وصلت للحد الأقصى.")
+      );
+      return;
+    }
+    syncConfigToServer();
+    setAddingColorForId(null);
+    setRowColorName("");
+    setRowColorAr("");
+    setRowColorImage("");
+    flashBanner(t3(locale, `Added ${name} to ${product.title}`, `${name} ajouté à ${product.title}`, `تمت إضافة ${name}`));
+  };
+
   const handleCreateProduct = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
+    if (draftColors.length === 0) {
+      flashBanner(
+        t3(locale, "Add at least one colorway.", "Ajoutez au moins un coloris.", "أضف لوناً واحداً على الأقل.")
+      );
+      return;
+    }
     const slug = newTitle
       .trim()
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "");
-    const resolvedSubEn = newSubEn.trim() || newSubFr.trim() || "340 GSM Boxy Hoodie";
-    const resolvedSubFr = newSubFr.trim() || newSubEn.trim() || "Sweat Boxy 340 GSM";
-    const resolvedSubAr = newSubAr.trim() || "هودي بوكسي 340 GSM";
+    const selectedCategory =
+      categories.find((c) => c.id === newCategoryId) ?? categories[0];
+    const resolvedCategoryId = selectedCategory?.id ?? "hoodie";
+    const resolvedSizingMode = selectedCategory?.sizingMode ?? "apparel";
+    const isOneSizeCategory = resolvedSizingMode !== "apparel";
+
+    const resolvedSubEn =
+      newSubEn.trim() ||
+      newSubFr.trim() ||
+      (isOneSizeCategory
+        ? `${getCategoryLabel(resolvedCategoryId, categories, "en")} • HOVEST™`
+        : `${newGsm || 340} GSM Boxy Hoodie`);
+    const resolvedSubFr =
+      newSubFr.trim() ||
+      newSubEn.trim() ||
+      (isOneSizeCategory
+        ? `${getCategoryLabel(resolvedCategoryId, categories, "fr")} • HOVEST™`
+        : `Sweat Boxy ${newGsm || 340} GSM`);
+    const resolvedSubAr =
+      newSubAr.trim() ||
+      (isOneSizeCategory
+        ? `${getCategoryLabel(resolvedCategoryId, categories, "ar")} • HOVEST™`
+        : `هودي بوكسي ${newGsm || 340} GSM`);
+
+    const resolvedDefaultColor = draftColors.some((c) => c.id === defaultDraftColorId)
+      ? defaultDraftColorId
+      : draftColors[0].id;
+    const resolvedGallery = Array.from(new Set(draftColors.map((c) => c.image)));
+    const safeGsm = Math.min(800, Math.max(80, Math.round(Number(newGsm) || 340)));
+
     const created: ProductItem = {
       id: `hovest-${slug}-${Date.now().toString(36)}`,
       slug: slug || `drop-${Date.now().toString(36)}`,
@@ -542,48 +853,45 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
       subtitleEn: resolvedSubEn,
       subtitleFr: resolvedSubFr,
       subtitleAr: resolvedSubAr,
-      collection: "FW26/27",
-      category: "hoodie",
+      collection: newCollection,
+      category: resolvedCategoryId,
       status: "active",
-      priceDzd: Math.max(500, newPrice || 3800),
-      gsm: newGsm || 340,
-      fabricEn: "100% Combed Cotton - 340 GSM Heavyweight Fleece.",
-      fabricFr: "Molleton 340 GSM 100 % coton peigné.",
-      fabricAr: "قطن طبيعي 100% بوزن 340 GSM.",
-      fitEn: "Unisex Boxy Oversized Fit.",
-      fitFr: "Coupe Boxy Ample Unisexe.",
-      fitAr: "قصة بوكسي أوفرسايزد مريحة.",
+      priceDzd: Math.max(500, Math.min(500_000, newPrice || 3800)),
+      gsm: safeGsm,
+      fabricEn: isOneSizeCategory
+        ? `Premium Heavyweight Cotton - ${safeGsm} GSM.`
+        : `100% Combed Cotton - ${safeGsm} GSM Heavyweight Fleece.`,
+      fabricFr: isOneSizeCategory
+        ? `Coton épais premium - ${safeGsm} GSM.`
+        : `Molleton ${safeGsm} GSM 100 % coton peigné.`,
+      fabricAr: isOneSizeCategory
+        ? `قطن فاخر متين - ${safeGsm} GSM.`
+        : `قطن طبيعي 100% بوزن ${safeGsm} GSM.`,
+      fitEn:
+        resolvedSizingMode === "dimensions"
+          ? "Everyday Carry Format."
+          : resolvedSizingMode === "one-size"
+            ? "One Size Adjustable."
+            : "Unisex Boxy Oversized Fit.",
+      fitFr:
+        resolvedSizingMode === "dimensions"
+          ? "Format Quotidien."
+          : resolvedSizingMode === "one-size"
+            ? "Taille Unique Réglable."
+            : "Coupe Boxy Ample Unisexe.",
+      fitAr:
+        resolvedSizingMode === "dimensions"
+          ? "حجم يومي عملي."
+          : resolvedSizingMode === "one-size"
+            ? "مقاس موحد قابل للتعديل."
+            : "قصة بوكسي أوفرسايزد مريحة.",
       descriptionEn: newSubEn.trim() || "New piece from HOVEST™ Oran Studio.",
       descriptionFr: newSubFr.trim() || "Nouvelle pièce atelier HOVEST™ Oran.",
       descriptionAr: newSubAr.trim() || "إصدار جديد من أتيليه HOVEST™ وهران.",
-      sizes: ["S", "M", "L", "XL"],
-      defaultColorId: "forest-green",
-      colorways: [
-        {
-          id: "forest-green",
-          nameEn: "Forest Green",
-          nameFr: "Vert Forêt",
-          nameAr: "أخضر غابوي",
-          hex: "#0A5649",
-          printHex: "#F4F2ED",
-          image: "/images/hovest/urban-legacy-forest.jpg",
-          inStock: true,
-        },
-        {
-          id: "lilac",
-          nameEn: "Signature Lilac",
-          nameFr: "Lilas Signature",
-          nameAr: "ليلكي مميز",
-          hex: "#C7B8EA",
-          printHex: "#0A5649",
-          image: "/images/hovest/new-person-lifestyle.jpg",
-          inStock: true,
-        },
-      ],
-      gallery: [
-        "/images/hovest/urban-legacy-forest.jpg",
-        "/images/hovest/new-person-lifestyle.jpg",
-      ],
+      sizes: isOneSizeCategory ? ["ONE_SIZE"] : ["S", "M", "L", "XL"],
+      defaultColorId: resolvedDefaultColor,
+      colorways: draftColors.map((c) => ({ ...c })),
+      gallery: resolvedGallery,
       badgeEn: "NEW RELEASE",
       badgeFr: "NOUVEAUTÉ",
       badgeAr: "إصدار جديد",
@@ -594,6 +902,9 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
     setNewSubEn("");
     setNewSubFr("");
     setNewSubAr("");
+    setNewGsm(340);
+    setDraftColors([{ ...URBAN_LEGACY_COLORWAYS[0] }]);
+    setDefaultDraftColorId(URBAN_LEGACY_COLORWAYS[0].id);
     setShowNewProduct(false);
     flashBanner(t3(locale, `${created.title} added to catalog`, `${created.title} ajouté au catalogue`, `تمت إضافة ${created.title}`));
   };
@@ -613,6 +924,8 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
     }
     const chosenProd = products.find((p) => p.id === mProductId) ?? products[0];
     const chosenColor = chosenProd.colorways[0];
+    const effectiveManualSize: GarmentSize =
+      chosenProd.sizes.includes(mSize) ? mSize : chosenProd.sizes[0] ?? "M";
     const chosenWilaya = wilayas.find((w) => w.code === mWilaya) ?? wilayas[30];
     const effMode = mMode === "stopdesk" && chosenWilaya.stopdesk === null ? "domicile" : mMode;
     const ship = effMode === "stopdesk" && chosenWilaya.stopdesk !== null ? chosenWilaya.stopdesk : chosenWilaya.domicile;
@@ -645,7 +958,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
           ),
           items: [
             {
-              key: `${chosenProd.id}::${chosenColor.id}::${mSize}`,
+              key: `${chosenProd.id}::${chosenColor.id}::${effectiveManualSize}`,
               productId: chosenProd.id,
               slug: chosenProd.slug,
               title: chosenProd.title,
@@ -654,7 +967,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
               colorNameFr: chosenColor.nameFr,
               colorNameAr: chosenColor.nameAr,
               colorHex: chosenColor.hex,
-              size: mSize,
+              size: effectiveManualSize,
               quantity: mQty,
               image: chosenColor.image,
             },
@@ -757,7 +1070,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
       </AnimatePresence>
 
       <Tabs.Root value={activeAdminTab} onValueChange={setActiveAdminTab} className="space-y-6">
-        <Tabs.List className="flex w-full overflow-x-auto flex-nowrap sm:inline-flex sm:w-auto sm:flex-wrap gap-1 rounded-2xl border border-hairline bg-surface p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <Tabs.List className="flex w-full max-w-full overflow-x-auto flex-nowrap sm:inline-flex sm:w-auto items-center gap-0.5 rounded-full border border-hairline bg-surface/75 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {[
             { id: "orders", label: t3(locale, `Orders (${orders.length})`, `Commandes (${orders.length})`, `الطلبات (${orders.length})`) },
             { id: "catalog", label: t3(locale, "Catalog & Stock", "Catalogue & Stock", "المنتجات والمخزون") },
@@ -771,15 +1084,15 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
                 key={t.id}
                 value={t.id}
                 className={cn(
-                  "relative z-10 shrink-0 rounded-xl px-4 py-2 font-mono text-xs uppercase cursor-pointer transition-colors",
-                  active ? "text-emerald-ink font-semibold" : "text-muted hover:text-ink"
+                  "relative z-10 inline-flex min-h-9 shrink-0 items-center justify-center rounded-full px-3.5 sm:px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider cursor-pointer transition-colors whitespace-nowrap",
+                  active ? "text-emerald-ink" : "text-muted hover:text-ink"
                 )}
               >
                 {active && (
                   <motion.span
                     layoutId="admin-main-tab"
                     transition={SPRING_TACTILE}
-                    className="absolute inset-0 -z-10 rounded-xl bg-emerald-brand shadow-xs"
+                    className="absolute inset-0 -z-10 rounded-full bg-emerald-brand"
                   />
                 )}
                 <span>{t.label}</span>
@@ -926,7 +1239,13 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
                     size="sm"
                     searchable={false}
                     value={mProductId}
-                    onChange={setMProductId}
+                    onChange={(nextId) => {
+                      setMProductId(nextId);
+                      const targetProd = products.find((p) => p.id === nextId);
+                      if (targetProd && !targetProd.sizes.includes(mSize)) {
+                        setMSize(targetProd.sizes[0] ?? "M");
+                      }
+                    }}
                     options={products.map((p) => ({ value: p.id, label: p.title }))}
                   />
                 </div>
@@ -948,9 +1267,16 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
                     <HovestSelect
                       size="sm"
                       searchable={false}
-                      value={mSize}
+                      value={
+                        (products.find((p) => p.id === mProductId)?.sizes ?? ["S", "M", "L", "XL"]).includes(mSize)
+                          ? mSize
+                          : (products.find((p) => p.id === mProductId)?.sizes[0] ?? "M")
+                      }
                       onChange={(v) => setMSize(v as GarmentSize)}
-                      options={["S", "M", "L", "XL"].map((s) => ({ value: s, label: s }))}
+                      options={(products.find((p) => p.id === mProductId)?.sizes ?? ["S", "M", "L", "XL"]).map((s) => ({
+                        value: s,
+                        label: formatSizeLabel(s, locale),
+                      }))}
                     />
                   </div>
                 </div>
@@ -998,7 +1324,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
                     const trackPath = `/${locale}/track?code=${encodeURIComponent(order.id)}&phone=${encodeURIComponent(order.phone)}`;
                     const fullTrackUrl =
                       typeof window !== "undefined" ? `${window.location.origin}${trackPath}` : trackPath;
-                    const slipText = `${order.customerName} | ${order.phone} | ${order.wilayaCode} ${order.wilayaName} - ${order.commune} | ${order.deliveryMode.toUpperCase()} | ${formatDZD(order.totalDzd, locale)} | ${order.items.map((i) => `${i.quantity}x ${i.title} (${getColorwayLabel({ id: i.colorId, nameEn: i.colorNameEn, nameFr: i.colorNameFr, nameAr: i.colorNameAr }, locale)} ${i.size})`).join(", ")}`;
+                    const slipText = `${order.customerName} | ${order.phone} | ${order.wilayaCode} ${order.wilayaName} - ${order.commune} | ${order.deliveryMode.toUpperCase()} | ${formatDZD(order.totalDzd, locale)} | ${order.items.map((i) => `${i.quantity}x ${i.title} (${getColorwayLabel({ id: i.colorId, nameEn: i.colorNameEn, nameFr: i.colorNameFr, nameAr: i.colorNameAr }, locale)} ${formatSizeLabel(i.size, locale)})`).join(", ")}`;
 
                     return (
                       <motion.div
@@ -1066,7 +1392,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
                               },
                               locale
                             )}{" "}
-                            • {it.size})
+                            • {formatSizeLabel(it.size, locale)})
                           </span>
                           {canAdjustQty && (
                             <QuantityStepper
@@ -1273,15 +1599,234 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
           )}
         </Tabs.Content>
 
-        {/* Tab 2: Drops, Prices & Per-Color Stock */}
+        {/* Tab 2: Categories, Drops, Prices & Per-Color Stock */}
         <Tabs.Content value="catalog" className="hovest-tab-content space-y-5">
+          {/* Dynamic Product Categories Manager */}
+          <div className="rounded-2xl border border-hairline bg-elevated p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <h3 className="font-display text-sm sm:text-base font-bold text-ink">
+                  {t3(locale, "Product Categories", "Catégories Produits", "تصنيفات المنتجات")}
+                </h3>
+                <p className="text-xs text-muted">
+                  {t3(
+                    locale,
+                    "Add caps, bags, crewnecks, or any line. Filters and sizing update live across the store.",
+                    "Ajoutez casquettes, sacs ou nouvelles lignes. Filtres et tailles se mettent à jour en direct.",
+                    "أضف القبعات أو الحقائب أو أي تصنيف جديد. تتحدث الفلاتر والمقاسات تلقائياً في المتجر."
+                  )}
+                </p>
+              </div>
+              <Badge variant="emerald">
+                {categories.length}/{MAX_CATEGORIES}
+              </Badge>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {categories.map((cat) => {
+                const usedCount = products.filter((p) => p.category === cat.id).length;
+                const canDelete = usedCount === 0 && categories.length > 1;
+                const isEditing = editingCatId === cat.id;
+
+                if (isEditing) {
+                  return (
+                    <div
+                      key={cat.id}
+                      className="flex flex-wrap items-center gap-2 rounded-2xl border border-emerald-brand/50 bg-surface p-2.5 w-full"
+                    >
+                      <span className="font-mono text-[10px] uppercase text-muted px-1">
+                        {cat.id}
+                      </span>
+                      <input
+                        type="text"
+                        value={editCatEn}
+                        onChange={(e) => setEditCatEn(e.target.value)}
+                        placeholder="EN"
+                        aria-label={`${cat.id} EN`}
+                        className="w-28 rounded-lg border border-hairline bg-elevated px-2.5 py-1.5 text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={editCatFr}
+                        onChange={(e) => setEditCatFr(e.target.value)}
+                        placeholder="FR"
+                        aria-label={`${cat.id} FR`}
+                        className="w-28 rounded-lg border border-hairline bg-elevated px-2.5 py-1.5 text-xs"
+                      />
+                      <input
+                        type="text"
+                        dir="rtl"
+                        value={editCatAr}
+                        onChange={(e) => setEditCatAr(e.target.value)}
+                        placeholder="AR"
+                        aria-label={`${cat.id} AR`}
+                        className="w-28 rounded-lg border border-hairline bg-elevated px-2.5 py-1.5 text-xs"
+                      />
+                      <div className="w-36">
+                        <HovestSelect
+                          size="sm"
+                          searchable={false}
+                          value={editCatSizing}
+                          onChange={(v) => setEditCatSizing(v as CategorySizingMode)}
+                          options={[
+                            { value: "apparel", label: sizingModeLabel("apparel") },
+                            { value: "one-size", label: sizingModeLabel("one-size") },
+                            { value: "dimensions", label: sizingModeLabel("dimensions") },
+                          ]}
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="emerald"
+                        size="sm"
+                        onClick={() => handleSaveCategoryEdit(cat.id)}
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                        <span>{t3(locale, "Save", "Enreg.", "حفظ")}</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setEditingCatId(null)}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div
+                    key={cat.id}
+                    className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs"
+                  >
+                    <span className="font-semibold text-ink">
+                      {getCategoryLabel(cat.id, categories, locale)}
+                    </span>
+                    <span className="rounded-full bg-elevated px-2 py-0.5 font-mono text-[10px] text-muted border border-hairline/70">
+                      {sizingModeLabel(cat.sizingMode)}
+                    </span>
+                    <span className="font-mono text-[10px] font-semibold text-emerald-brand tabular-nums">
+                      {usedCount}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => startEditCategory(cat)}
+                      aria-label={`${t3(locale, "Edit", "Modifier", "تعديل")} ${cat.id}`}
+                      className="rounded-full p-1 text-muted hover:text-ink hover:bg-elevated transition-colors cursor-pointer"
+                    >
+                      <Pencil className="h-3 w-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteCategory(cat)}
+                      disabled={!canDelete}
+                      title={
+                        canDelete
+                          ? t3(locale, "Delete category", "Supprimer la catégorie", "حذف التصنيف")
+                          : t3(
+                              locale,
+                              usedCount > 0
+                                ? `Used by ${usedCount} piece(s)`
+                                : "Last category",
+                              usedCount > 0
+                                ? `Utilisée par ${usedCount} pièce(s)`
+                                : "Dernière catégorie",
+                              usedCount > 0
+                                ? `مرتبط بـ ${usedCount} قطعة`
+                                : "آخر تصنيف"
+                            )
+                      }
+                      aria-label={`${t3(locale, "Delete", "Supprimer", "حذف")} ${cat.id}`}
+                      className={cn(
+                        "rounded-full p-1 transition-colors",
+                        canDelete
+                          ? "text-muted hover:text-signal hover:bg-signal/10 cursor-pointer"
+                          : "text-muted/35 cursor-not-allowed"
+                      )}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            <form
+              onSubmit={handleCreateCategory}
+              className="grid gap-2.5 sm:grid-cols-5 items-end border-t border-hairline/70 pt-3.5"
+            >
+              <label className="space-y-1">
+                <span className="font-mono text-[10px] uppercase text-muted">
+                  {t3(locale, "Name (EN)", "Nom (EN)", "الاسم (EN)")}
+                </span>
+                <input
+                  type="text"
+                  maxLength={40}
+                  value={catNameEn}
+                  onChange={(e) => setCatNameEn(e.target.value)}
+                  placeholder="Crewnecks"
+                  className="w-full rounded-xl border border-hairline bg-surface px-3 py-2 text-xs"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="font-mono text-[10px] uppercase text-muted">
+                  {t3(locale, "Name (FR)", "Nom (FR)", "الاسم (FR)")}
+                </span>
+                <input
+                  type="text"
+                  maxLength={40}
+                  value={catNameFr}
+                  onChange={(e) => setCatNameFr(e.target.value)}
+                  placeholder="Sweats col rond"
+                  className="w-full rounded-xl border border-hairline bg-surface px-3 py-2 text-xs"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="font-mono text-[10px] uppercase text-muted">
+                  {t3(locale, "Name (AR)", "Nom (AR)", "الاسم (AR)")}
+                </span>
+                <input
+                  type="text"
+                  dir="rtl"
+                  maxLength={40}
+                  value={catNameAr}
+                  onChange={(e) => setCatNameAr(e.target.value)}
+                  placeholder="سويت شيرت"
+                  className="w-full rounded-xl border border-hairline bg-surface px-3 py-2 text-xs"
+                />
+              </label>
+              <div className="space-y-1">
+                <span className="font-mono text-[10px] uppercase text-muted">
+                  {t3(locale, "Sizing Mode", "Type de Taille", "نوع المقاس")}
+                </span>
+                <HovestSelect
+                  size="sm"
+                  searchable={false}
+                  value={catSizingMode}
+                  onChange={(v) => setCatSizingMode(v as CategorySizingMode)}
+                  options={[
+                    { value: "apparel", label: sizingModeLabel("apparel") },
+                    { value: "one-size", label: sizingModeLabel("one-size") },
+                    { value: "dimensions", label: sizingModeLabel("dimensions") },
+                  ]}
+                />
+              </div>
+              <Button type="submit" variant="outline" size="sm" className="h-9">
+                <Plus className="h-3.5 w-3.5" />
+                <span>{t3(locale, "Add Category", "Ajouter Catégorie", "إضافة تصنيف")}</span>
+              </Button>
+            </form>
+          </div>
+
           <div className="flex items-center justify-between gap-3">
             <p className="text-xs text-muted">
               {t3(
                 locale,
-                "Adjust prices, toggle pieces between in-stock and archive, or mark individual colors sold out.",
-                "Modifiez les prix, activez/archivez une pièce ou coupez un coloris en rupture.",
-                "تحكم في الأسعار، تفعيل القطع، وتوفر كل لون بضغطة واحدة."
+                "Adjust prices, categories, stock status, or mark individual colors sold out.",
+                "Modifiez les prix, catégories, statuts ou coupez un coloris en rupture.",
+                "تحكم في الأسعار، التصنيفات، تفعيل القطع وتوفر كل لون."
               )}
             </p>
             <Button variant="emerald" size="sm" onClick={() => setShowNewProduct((v) => !v)}>
@@ -1297,60 +1842,328 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 onSubmit={handleCreateProduct}
-                className="rounded-2xl border border-emerald-brand/35 bg-elevated p-5 grid gap-3 sm:grid-cols-6 items-end"
+                className="rounded-2xl border border-emerald-brand/35 bg-elevated p-5 space-y-4"
               >
-                <label className="space-y-1 sm:col-span-2">
-                  <span className="font-mono text-[10px] uppercase text-muted">
-                    {t3(locale, "Piece Name", "Nom de la pièce", "اسم القطعة")}
-                  </span>
-                  <input
-                    required
-                    type="text"
-                    value={newTitle}
-                    onChange={(e) => setNewTitle(e.target.value)}
-                    placeholder="ORAN MIDNIGHT ZIP"
-                    className="w-full rounded-xl border border-hairline bg-surface px-3 py-2 text-xs"
-                  />
-                </label>
-                <label className="space-y-1">
-                  <span className="font-mono text-[10px] uppercase text-muted">
-                    {t3(locale, "Subtitle (EN)", "Sous-titre (EN)", "الوصف (EN)")}
-                  </span>
-                  <input
-                    type="text"
-                    value={newSubEn}
-                    onChange={(e) => setNewSubEn(e.target.value)}
-                    placeholder="340 GSM Boxy Hoodie"
-                    className="w-full rounded-xl border border-hairline bg-surface px-3 py-2 text-xs"
-                  />
-                </label>
-                <label className="space-y-1">
-                  <span className="font-mono text-[10px] uppercase text-muted">
-                    {t3(locale, "Subtitle (FR)", "Sous-titre (FR)", "الوصف (FR)")}
-                  </span>
-                  <input
-                    type="text"
-                    value={newSubFr}
-                    onChange={(e) => setNewSubFr(e.target.value)}
-                    placeholder="Sweat Boxy 340 GSM"
-                    className="w-full rounded-xl border border-hairline bg-surface px-3 py-2 text-xs"
-                  />
-                </label>
-                <label className="space-y-1">
-                  <span className="font-mono text-[10px] uppercase text-muted">
-                    {t3(locale, "Price (DZD)", "Prix (DA)", "السعر (دج)")}
-                  </span>
-                  <input
-                    type="number"
-                    step={100}
-                    value={newPrice}
-                    onChange={(e) => setNewPrice(Number(e.target.value))}
-                    className="w-full rounded-xl border border-hairline bg-surface px-3 py-2 font-mono text-xs"
-                  />
-                </label>
-                <Button type="submit" variant="emerald" size="sm" className="h-9">
-                  {t3(locale, "Create Piece", "Créer Pièce", "إنشاء")}
-                </Button>
+                <div className="grid gap-3 sm:grid-cols-6 items-end">
+                  <label className="space-y-1 sm:col-span-2">
+                    <span className="font-mono text-[10px] uppercase text-muted">
+                      {t3(locale, "Piece Name", "Nom de la pièce", "اسم القطعة")}
+                    </span>
+                    <input
+                      required
+                      type="text"
+                      maxLength={120}
+                      value={newTitle}
+                      onChange={(e) => setNewTitle(e.target.value)}
+                      placeholder="ORAN MIDNIGHT ZIP"
+                      className="w-full rounded-xl border border-hairline bg-surface px-3 py-2 text-xs"
+                    />
+                  </label>
+                  <div className="space-y-1">
+                    <span className="font-mono text-[10px] uppercase text-muted">
+                      {t3(locale, "Category", "Catégorie", "التصنيف")}
+                    </span>
+                    <HovestSelect
+                      size="sm"
+                      searchable={false}
+                      value={
+                        categories.some((c) => c.id === newCategoryId)
+                          ? newCategoryId
+                          : categories[0]?.id ?? "hoodie"
+                      }
+                      onChange={setNewCategoryId}
+                      options={categories.map((c) => ({
+                        value: c.id,
+                        label: getCategoryLabel(c.id, categories, locale),
+                      }))}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <span className="font-mono text-[10px] uppercase text-muted">
+                      {t3(locale, "Collection", "Collection", "المجموعة")}
+                    </span>
+                    <HovestSelect
+                      size="sm"
+                      searchable={false}
+                      value={newCollection}
+                      onChange={(v) => setNewCollection(v as CollectionDrop)}
+                      options={[
+                        { value: "FW26/27", label: "FW26/27" },
+                        { value: "SS26", label: "SS26" },
+                        { value: "ARCHIVE-2025", label: "ARCHIVE-2025" },
+                      ]}
+                    />
+                  </div>
+                  <label className="space-y-1">
+                    <span className="font-mono text-[10px] uppercase text-muted">
+                      {t3(locale, "GSM", "GSM", "الوزن GSM")}
+                    </span>
+                    <input
+                      type="number"
+                      min={80}
+                      max={800}
+                      step={10}
+                      value={newGsm}
+                      onChange={(e) => setNewGsm(Number(e.target.value))}
+                      className="w-full rounded-xl border border-hairline bg-surface px-3 py-2 font-mono text-xs"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="font-mono text-[10px] uppercase text-muted">
+                      {t3(locale, "Price (DZD)", "Prix (DA)", "السعر (دج)")}
+                    </span>
+                    <input
+                      type="number"
+                      min={500}
+                      max={500000}
+                      step={100}
+                      value={newPrice}
+                      onChange={(e) => setNewPrice(Number(e.target.value))}
+                      className="w-full rounded-xl border border-hairline bg-surface px-3 py-2 font-mono text-xs"
+                    />
+                  </label>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <label className="space-y-1">
+                    <span className="font-mono text-[10px] uppercase text-muted">
+                      {t3(locale, "Subtitle (EN)", "Sous-titre (EN)", "الوصف (EN)")}
+                    </span>
+                    <input
+                      type="text"
+                      value={newSubEn}
+                      onChange={(e) => setNewSubEn(e.target.value)}
+                      placeholder="340 GSM Boxy Hoodie"
+                      className="w-full rounded-xl border border-hairline bg-surface px-3 py-2 text-xs"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="font-mono text-[10px] uppercase text-muted">
+                      {t3(locale, "Subtitle (FR)", "Sous-titre (FR)", "الوصف (FR)")}
+                    </span>
+                    <input
+                      type="text"
+                      value={newSubFr}
+                      onChange={(e) => setNewSubFr(e.target.value)}
+                      placeholder="Sweat Boxy 340 GSM"
+                      className="w-full rounded-xl border border-hairline bg-surface px-3 py-2 text-xs"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="font-mono text-[10px] uppercase text-muted">
+                      {t3(locale, "Subtitle (AR)", "Sous-titre (AR)", "الوصف (AR)")}
+                    </span>
+                    <input
+                      type="text"
+                      dir="rtl"
+                      value={newSubAr}
+                      onChange={(e) => setNewSubAr(e.target.value)}
+                      placeholder="هودي بوكسي 340 GSM"
+                      className="w-full rounded-xl border border-hairline bg-surface px-3 py-2 text-xs"
+                    />
+                  </label>
+                </div>
+
+                {/* Colorways Builder */}
+                <div className="space-y-3 rounded-2xl border border-hairline bg-surface/55 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] uppercase text-muted">
+                      {t3(
+                        locale,
+                        `Colorways (${draftColors.length}) - click swatch to set default`,
+                        `Coloris (${draftColors.length}) - clic pour définir par défaut`,
+                        `الألوان (${draftColors.length}) - اضغط لاختيار الافتراضي`
+                      )}
+                    </span>
+                    <span className="font-mono text-[10px] text-emerald-brand">
+                      {getCategorySizingMode(newCategoryId, categories) !== "apparel"
+                        ? t3(locale, "One Size", "Taille unique", "مقاس موحد")
+                        : "S / M / L / XL"}
+                    </span>
+                  </div>
+
+                  {/* Selected draft colorways */}
+                  <div className="flex flex-wrap gap-2">
+                    {draftColors.map((c) => {
+                      const isDefault = c.id === defaultDraftColorId;
+                      return (
+                        <div
+                          key={c.id}
+                          className={cn(
+                            "inline-flex items-center gap-2 rounded-full border bg-elevated px-2.5 py-1 text-xs",
+                            isDefault ? "border-emerald-brand" : "border-hairline"
+                          )}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setDefaultDraftColorId(c.id)}
+                            className="inline-flex items-center gap-1.5 cursor-pointer"
+                            title={t3(locale, "Set default color", "Définir par défaut", "تعيين كافتراضي")}
+                          >
+                            <span
+                              className="h-4 w-4 rounded-full border border-black/20 shrink-0"
+                              style={{ backgroundColor: c.hex }}
+                            />
+                            <span className="font-medium text-ink">
+                              {getColorwayLabel(c, locale)}
+                            </span>
+                            {isDefault && (
+                              <span className="rounded-full bg-emerald-brand/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-emerald-brand">
+                                {t3(locale, "DEFAULT", "DÉFAUT", "افتراضي")}
+                              </span>
+                            )}
+                          </button>
+                          {draftColors.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => togglePresetDraftColor(c)}
+                              aria-label={`Remove ${c.id}`}
+                              className="rounded-full p-0.5 text-muted hover:text-signal cursor-pointer"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Quick Studio Presets */}
+                  <div className="space-y-1.5">
+                    <span className="font-mono text-[10px] uppercase text-muted">
+                      {t3(locale, "Studio Presets", "Palette Studio", "ألوان جاهزة")}
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {URBAN_LEGACY_COLORWAYS.map((preset) => {
+                        const selected = draftColors.some((c) => c.id === preset.id);
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() => togglePresetDraftColor(preset)}
+                            title={getColorwayLabel(preset, locale)}
+                            className={cn(
+                              "inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[11px] transition-colors cursor-pointer",
+                              selected
+                                ? "border-emerald-brand bg-emerald-brand/12 text-ink font-semibold"
+                                : "border-hairline bg-elevated text-muted hover:border-ink/40"
+                            )}
+                          >
+                            <span
+                              className="h-3.5 w-3.5 rounded-full border border-black/15 shrink-0"
+                              style={{ backgroundColor: preset.hex }}
+                            />
+                            <span>{getColorwayLabel(preset, locale)}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Add Custom Colorway */}
+                  <div className="grid gap-2 sm:grid-cols-6 items-end border-t border-hairline/70 pt-3">
+                    <label className="space-y-1">
+                      <span className="font-mono text-[10px] uppercase text-muted">
+                        {t3(locale, "Color (EN)", "Couleur (EN)", "اللون (EN)")}
+                      </span>
+                      <input
+                        type="text"
+                        maxLength={40}
+                        value={customColorEn}
+                        onChange={(e) => setCustomColorEn(e.target.value)}
+                        placeholder="Olive Drab"
+                        className="w-full rounded-xl border border-hairline bg-elevated px-2.5 py-1.5 text-xs"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="font-mono text-[10px] uppercase text-muted">
+                        {t3(locale, "Color (FR)", "Couleur (FR)", "اللون (FR)")}
+                      </span>
+                      <input
+                        type="text"
+                        maxLength={40}
+                        value={customColorFr}
+                        onChange={(e) => setCustomColorFr(e.target.value)}
+                        placeholder="Olive"
+                        className="w-full rounded-xl border border-hairline bg-elevated px-2.5 py-1.5 text-xs"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="font-mono text-[10px] uppercase text-muted">
+                        {t3(locale, "Color (AR)", "Couleur (AR)", "اللون (AR)")}
+                      </span>
+                      <input
+                        type="text"
+                        dir="rtl"
+                        maxLength={40}
+                        value={customColorAr}
+                        onChange={(e) => setCustomColorAr(e.target.value)}
+                        placeholder="زيتوني"
+                        className="w-full rounded-xl border border-hairline bg-elevated px-2.5 py-1.5 text-xs"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="font-mono text-[10px] uppercase text-muted">
+                        {t3(locale, "Hex Swatch", "Nuance Hex", "درجة اللون")}
+                      </span>
+                      <div className="flex items-center gap-1.5 rounded-xl border border-hairline bg-elevated px-2 py-1">
+                        <input
+                          type="color"
+                          value={customColorHex}
+                          onChange={(e) => setCustomColorHex(e.target.value)}
+                          className="h-6 w-7 cursor-pointer border-0 bg-transparent p-0"
+                        />
+                        <span dir="ltr" className="font-mono text-[10px] text-ink uppercase">
+                          {customColorHex}
+                        </span>
+                      </div>
+                    </label>
+                    <label className="space-y-1">
+                      <span className="font-mono text-[10px] uppercase text-muted">
+                        {t3(locale, "Image URL (opt.)", "Image (opt.)", "رابط صورة (اختياري)")}
+                      </span>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        value={customColorImage}
+                        onChange={(e) => setCustomColorImage(e.target.value)}
+                        placeholder="/images/hovest/..."
+                        className="w-full rounded-xl border border-hairline bg-elevated px-2.5 py-1.5 font-mono text-[11px]"
+                      />
+                    </label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8"
+                      onClick={handleAddCustomDraftColor}
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>{t3(locale, "Add Color", "Ajouter", "إضافة لون")}</span>
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-[11px] text-muted">
+                    {getCategorySizingMode(newCategoryId, categories) !== "apparel"
+                      ? t3(
+                          locale,
+                          "Auto-assigned as One Size / non-apparel (boxy hoodie chart hidden on storefront).",
+                          "Configuré en Taille unique (guide hoodie masqué sur la boutique).",
+                          "سيتم ضبطها كمقاس موحد وإخفاء جدول مقاسات الهودي تلقائياً."
+                        )
+                      : t3(
+                          locale,
+                          "Auto-assigned with S / M / L / XL sizing and Fit Finder.",
+                          "Configuré avec les tailles S / M / L / XL et le guide.",
+                          "سيتم ضبطها بمقاسات S / M / L / XL وحاسبة المقاس."
+                        )}
+                  </p>
+                  <Button type="submit" variant="emerald" size="sm" className="h-9 px-5">
+                    {t3(locale, "Create Piece", "Créer Pièce", "إنشاء القطعة")}
+                  </Button>
+                </div>
               </motion.form>
             )}
           </AnimatePresence>
@@ -1360,6 +2173,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
               <thead>
                 <tr className="border-b border-hairline font-mono text-xs uppercase text-muted">
                   <th className="p-4 text-start">{t3(locale, "Piece", "Pièce", "القطعة")}</th>
+                  <th className="p-4 text-start">{t3(locale, "Category", "Catégorie", "التصنيف")}</th>
                   <th className="p-4 text-start">{t3(locale, "Status", "Statut", "الحالة")}</th>
                   <th className="p-4 text-start">
                     {t3(
@@ -1381,6 +2195,25 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
                       <td className="p-4">
                         <div className="font-semibold">{p.title}</div>
                         <div className="font-mono text-[10px] text-muted">{p.collection} • {p.gsm} GSM</div>
+                      </td>
+                      <td className="p-4 min-w-36">
+                        <HovestSelect
+                          size="sm"
+                          searchable={false}
+                          value={p.category}
+                          onChange={(nextCatId) => {
+                            if (nextCatId === p.category) return;
+                            updateProductCategory(p.id, nextCatId);
+                            syncConfigToServer();
+                            flashBanner(
+                              `${p.title} → ${getCategoryLabel(nextCatId, categories, locale)}`
+                            );
+                          }}
+                          options={categories.map((c) => ({
+                            value: c.id,
+                            label: getCategoryLabel(c.id, categories, locale),
+                          }))}
+                        />
                       </td>
                       <td className="p-4">
                         <button
@@ -1410,7 +2243,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
                         </button>
                       </td>
                       <td className="p-4">
-                        <div className="flex flex-wrap gap-1.5 max-w-xs">
+                        <div className="flex flex-wrap items-center gap-1.5 max-w-xs">
                           {p.colorways.map((c) => {
                             const cLabel = getColorwayLabel(c, locale);
                             return (
@@ -1447,7 +2280,58 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
                               </button>
                             );
                           })}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setAddingColorForId((prev) => (prev === p.id ? null : p.id))
+                            }
+                            title={t3(locale, "Add colorway", "Ajouter un coloris", "إضافة لون")}
+                            aria-label={`${t3(locale, "Add color", "Ajouter coloris", "إضافة لون")} ${p.title}`}
+                            className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-dashed border-emerald-brand/60 text-emerald-brand hover:bg-emerald-brand/10 cursor-pointer"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </button>
                         </div>
+                        {addingColorForId === p.id && (
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-xl border border-emerald-brand/35 bg-surface p-2">
+                            <input
+                              type="color"
+                              value={rowColorHex}
+                              onChange={(e) => setRowColorHex(e.target.value)}
+                              className="h-6 w-6 cursor-pointer border-0 bg-transparent p-0"
+                            />
+                            <input
+                              type="text"
+                              value={rowColorName}
+                              onChange={(e) => setRowColorName(e.target.value)}
+                              placeholder={t3(locale, "Color name", "Nom", "اسم اللون")}
+                              className="w-24 rounded-lg border border-hairline bg-elevated px-2 py-1 text-[11px]"
+                            />
+                            <input
+                              type="text"
+                              dir="rtl"
+                              value={rowColorAr}
+                              onChange={(e) => setRowColorAr(e.target.value)}
+                              placeholder="عربي"
+                              className="w-20 rounded-lg border border-hairline bg-elevated px-2 py-1 text-[11px]"
+                            />
+                            <input
+                              type="text"
+                              dir="ltr"
+                              value={rowColorImage}
+                              onChange={(e) => setRowColorImage(e.target.value)}
+                              placeholder="/images/..."
+                              className="w-24 rounded-lg border border-hairline bg-elevated px-2 py-1 font-mono text-[10px]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleAddRowColor(p)}
+                              className="rounded-full bg-emerald-brand px-2.5 py-1 text-[10px] font-semibold text-emerald-ink cursor-pointer"
+                            >
+                              {t3(locale, "Add", "OK", "إضافة")}
+                            </button>
+                          </div>
+                        )}
                       </td>
                       <td className="p-4">
                         <input
@@ -1694,7 +2578,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
                         <p className="font-mono font-semibold">{lead.contact}</p>
                         <p className="text-[11px] text-muted">
                           {lead.type === "restock"
-                            ? `${t3(locale, "Restock", "Réassort", "تنبيه")}: ${lead.productTitle ?? ""} (${lead.colorName ?? ""} ${lead.size ?? ""})`
+                            ? `${t3(locale, "Restock", "Réassort", "تنبيه")}: ${lead.productTitle ?? ""} (${lead.colorName ?? ""} ${formatSizeLabel(lead.size ?? "", locale)})`
                             : t3(locale, "Priority Access Footer", "Accès Prioritaire Pied de Page", "قائمة الأولوية")}
                         </p>
                       </div>

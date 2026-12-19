@@ -4,17 +4,21 @@ import { cookies } from "next/headers";
 export const ADMIN_COOKIE_NAME = "hovest_admin_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7;
 
-/** Returns configured admin PIN (customizable via HOVEST_ADMIN_PIN). */
+/** Returns configured admin PIN (fails closed in production when HOVEST_ADMIN_PIN is unset). */
 export function getAdminPin(): string {
-  return process.env.HOVEST_ADMIN_PIN?.trim() || "31000";
+  const configured = process.env.HOVEST_ADMIN_PIN?.trim();
+  if (configured) return configured;
+  return process.env.NODE_ENV === "production" ? "" : "31000";
 }
 
-function getSessionSecret(): string {
+function getSessionSecret(): string | null {
   const explicit = process.env.HOVEST_SESSION_SECRET?.trim();
   if (explicit) return explicit;
+  const pin = getAdminPin();
+  if (!pin) return null;
   // Derive a server-only signing key so the raw PIN is never stored in browser cookies.
   return createHash("sha256")
-    .update(`hovest-oran-31000::${getAdminPin()}`)
+    .update(`hovest-session::${pin}`)
     .digest("hex");
 }
 
@@ -26,12 +30,14 @@ export function timingSafeMatch(a: string, b: string): boolean {
 }
 
 /** Signs an HMAC-SHA256 admin session token with expiration timestamp. */
-export function createAdminSessionToken(): string {
+export function createAdminSessionToken(): string | null {
+  const secret = getSessionSecret();
+  if (!secret) return null;
   const payload = Buffer.from(
     JSON.stringify({ role: "admin", exp: Date.now() + SESSION_TTL_MS }),
     "utf8"
   ).toString("base64url");
-  const sig = createHmac("sha256", getSessionSecret())
+  const sig = createHmac("sha256", secret)
     .update(payload)
     .digest("base64url");
   return `${payload}.${sig}`;
@@ -40,13 +46,15 @@ export function createAdminSessionToken(): string {
 /** Verifies HMAC signature and session expiration in constant time. */
 export function verifyAdminSessionToken(token: string | undefined): boolean {
   if (!token) return false;
+  const secret = getSessionSecret();
+  if (!secret) return false;
   const parts = token.split(".");
   if (parts.length !== 2) return false;
 
   const [payload, sig] = parts;
   if (!payload || !sig) return false;
 
-  const expectedSig = createHmac("sha256", getSessionSecret())
+  const expectedSig = createHmac("sha256", secret)
     .update(payload)
     .digest("base64url");
   if (!timingSafeMatch(sig, expectedSig)) return false;
@@ -68,6 +76,7 @@ export function verifyAdminSessionToken(token: string | undefined): boolean {
 /** Verifies admin privileges via signed HttpOnly session cookie or x-admin-pin header. */
 export async function isAuthorizedAdmin(req: Request): Promise<boolean> {
   const pin = getAdminPin();
+  if (!pin) return false;
   const headerPin = req.headers.get("x-admin-pin")?.trim();
   if (headerPin && timingSafeMatch(headerPin, pin)) return true;
 

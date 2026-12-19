@@ -5,7 +5,7 @@ import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, MapPin, Palette, Ruler, Search, X } from "lucide-react";
-import { getColorwayLabel, getProductCopy } from "@/data/catalog";
+import { getCategoryLabel, getColorwayLabel, getProductCopy } from "@/data/catalog";
 import { getWilayaLabel } from "@/data/wilayas";
 import { t3, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -37,6 +37,7 @@ export function CommandSearch({
   const setOpen = useHovestStore((s) => s.setSearchOpen);
   const setConciergeOpen = useHovestStore((s) => s.setConciergeOpen);
   const products = useHovestStore((s) => s.products);
+  const categories = useHovestStore((s) => s.categories);
   const wilayas = useHovestStore((s) => s.wilayas);
 
   const [query, setQuery] = useState("");
@@ -63,14 +64,22 @@ export function CommandSearch({
 
     const matchedProducts = !q
       ? products
-      : products.filter(
-          (p) =>
+      : products.filter((p) => {
+          const catEn = getCategoryLabel(p.category, categories, "en").toLowerCase();
+          const catFr = getCategoryLabel(p.category, categories, "fr").toLowerCase();
+          const catAr = getCategoryLabel(p.category, categories, "ar");
+          return (
             p.title.toLowerCase().includes(q) ||
             (p.subtitleEn?.toLowerCase().includes(q) ?? false) ||
             p.subtitleFr.toLowerCase().includes(q) ||
             p.subtitleAr.includes(q) ||
+            p.category.toLowerCase().includes(q) ||
+            catEn.includes(q) ||
+            catFr.includes(q) ||
+            catAr.includes(q) ||
             String(p.gsm).includes(q)
-        );
+          );
+        });
 
     const matchedColors = !q
       ? scope === "colors"
@@ -102,7 +111,7 @@ export function CommandSearch({
       colors: matchedColors,
       wilayas: matchedWilayas,
     };
-  }, [query, scope, products, allColorways, wilayas]);
+  }, [query, scope, products, categories, allColorways, wilayas]);
 
   const showPieces = (scope === "all" || scope === "pieces") && results.products.length > 0;
   const showColors = (scope === "all" || scope === "colors") && results.colors.length > 0;
@@ -296,6 +305,9 @@ export function CommandSearch({
                                     locale={locale}
                                     compact
                                   />
+                                  <span className="rounded-full bg-surface px-2 py-0.5 font-mono text-[9px] uppercase text-muted border border-hairline shrink-0">
+                                    {getCategoryLabel(p.category, categories, locale)}
+                                  </span>
                                   <span className="rounded-full bg-surface px-2 py-0.5 font-mono text-[9px] uppercase text-muted border border-hairline shrink-0">
                                     {p.gsm} GSM
                                   </span>

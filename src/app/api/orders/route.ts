@@ -35,7 +35,7 @@ const VALID_ORDER_STATUSES = new Set<StoredOrder["status"]>([
   "cancelled",
 ]);
 
-const VALID_SIZES = new Set(["S", "M", "L", "XL"]);
+const VALID_SIZES = new Set(["S", "M", "L", "XL", "ONE_SIZE"]);
 const LOOKUP_MAX_REQUESTS = 25;
 const CREATE_MAX_REQUESTS = 8;
 const WINDOW_MS = 10 * 60 * 1000;
@@ -238,7 +238,7 @@ function sanitizeOrderItems(rawItems: StoredOrder["items"] | undefined): StoredO
     .slice(0, 15)
     .filter((it) => it && typeof it.title === "string" && cleanText(it.title, 120).length > 0)
     .map((it) => {
-      const rawSize = cleanText(it.size, 8).toUpperCase();
+      const rawSize = cleanText(it.size, 12).toUpperCase();
       return {
         productId: cleanText(it.productId, 64) || undefined,
         slug: cleanText(it.slug, 80) || undefined,
@@ -331,11 +331,20 @@ export async function POST(req: Request) {
       );
     }
     subtotalDzd += Math.round(matched.priceDzd) * item.quantity;
+    const resolvedSize =
+      Array.isArray(matched.sizes) && matched.sizes.includes(item.size as ProductItem["sizes"][number])
+        ? item.size
+        : Array.isArray(matched.sizes) && matched.sizes.length > 0
+          ? matched.sizes[0]
+          : item.size === "ONE_SIZE"
+            ? "M"
+            : item.size;
     canonicalItems.push({
       ...item,
       productId: matched.id,
       slug: matched.slug,
       title: matched.title,
+      size: resolvedSize,
     });
   }
 

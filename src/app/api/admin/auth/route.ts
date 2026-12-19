@@ -45,8 +45,22 @@ export async function POST(req: Request) {
 
   const pin = typeof body.pin === "string" ? body.pin.trim() : "";
   const expected = getAdminPin();
+  if (!expected) {
+    return NextResponse.json(
+      { ok: false, error: "Console non configurée." },
+      { status: 503 }
+    );
+  }
   if (!pin || !timingSafeMatch(pin, expected)) {
     return NextResponse.json({ ok: false, error: "Code PIN incorrect." }, { status: 401 });
+  }
+
+  const token = createAdminSessionToken();
+  if (!token) {
+    return NextResponse.json(
+      { ok: false, error: "Console non configurée." },
+      { status: 503 }
+    );
   }
 
   resetRateLimit(rateKey);
@@ -56,7 +70,7 @@ export async function POST(req: Request) {
     req.headers.get("x-forwarded-proto") === "https";
 
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(ADMIN_COOKIE_NAME, createAdminSessionToken(), {
+  res.cookies.set(ADMIN_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: isHttps,

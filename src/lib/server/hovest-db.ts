@@ -55,6 +55,7 @@ export interface StoredVipLead {
 }
 
 export interface StoredStoreConfig {
+  categories?: unknown[];
   products?: unknown[];
   wilayas?: unknown[];
   promoCodes?: unknown[];
@@ -285,6 +286,7 @@ export async function saveStoreConfigToDb(
     const db = await readDb();
     const nextConfig: StoredStoreConfig = {
       ...(db.config ?? {}),
+      ...(Array.isArray(patch.categories) ? { categories: patch.categories } : {}),
       ...(Array.isArray(patch.products) ? { products: patch.products } : {}),
       ...(Array.isArray(patch.wilayas) ? { wilayas: patch.wilayas } : {}),
       ...(Array.isArray(patch.promoCodes) ? { promoCodes: patch.promoCodes } : {}),

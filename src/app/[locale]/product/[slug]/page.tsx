@@ -11,6 +11,9 @@ import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import { EASE_OUT_EXPO, SPRING_TACTILE } from "@/lib/motion";
 import {
   BOXY_HOODIE_MEASUREMENTS,
+  formatSizeLabel,
+  getCategoryLabel,
+  getCategorySizingMode,
   getColorwayLabel,
   getProductCopy,
   type GarmentSize,
@@ -38,6 +41,7 @@ function ProductDetailContent() {
   const dict = DICTIONARIES[locale];
 
   const products = useHovestStore((s) => s.products);
+  const categories = useHovestStore((s) => s.categories);
   const wilayas = useHovestStore((s) => s.wilayas);
   const addToCart = useHovestStore((s) => s.addToCart);
   const addVipLead = useHovestStore((s) => s.addVipLead);
@@ -87,8 +91,18 @@ function ProductDetailContent() {
     : activeColor.image ?? product.gallery[0];
   const copy = getProductCopy(product, locale);
   const activeColorLabel = getColorwayLabel(activeColor, locale);
+  const sizingMode = getCategorySizingMode(product.category, categories);
+  const isOneSize =
+    sizingMode !== "apparel" ||
+    (product.sizes.length === 1 && product.sizes[0] === "ONE_SIZE");
+  const effectiveSize: GarmentSize = isOneSize
+    ? product.sizes[0] ?? "ONE_SIZE"
+    : product.sizes.includes(size)
+      ? size
+      : product.sizes[1] ?? product.sizes[0] ?? "M";
+  const categoryLabel = getCategoryLabel(product.category, categories, locale);
   const activeMeasurement =
-    BOXY_HOODIE_MEASUREMENTS.find((m) => m.size === size) ?? BOXY_HOODIE_MEASUREMENTS[1];
+    BOXY_HOODIE_MEASUREMENTS.find((m) => m.size === effectiveSize) ?? BOXY_HOODIE_MEASUREMENTS[1];
   const availability = getProductAvailability(product, activeColor);
   const isAvailable = availability === "available";
   const isArchive = product.status === "archive";
@@ -131,7 +145,7 @@ function ProductDetailContent() {
         colorNameFr: activeColor.nameFr,
         colorNameAr: activeColor.nameAr,
         colorHex: activeColor.hex,
-        size,
+        size: effectiveSize,
         image: activeColor.image,
       },
       quantity,
@@ -176,7 +190,7 @@ function ProductDetailContent() {
           type: "restock",
           productTitle: product.title,
           colorName: activeColorLabel,
-          size,
+          size: effectiveSize,
         }),
       });
       const data = await res.json().catch(() => null);
@@ -352,6 +366,21 @@ function ProductDetailContent() {
           </div>
 
           {/* Size Selector + Prominent Guide Trigger & Live Fit Readout */}
+          {isOneSize ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-hairline bg-elevated px-4 py-3 text-xs sm:text-sm">
+              <div className="space-y-0.5">
+                <span className="font-sans text-xs font-semibold text-muted block">
+                  {t3(locale, "Size & Format", "Taille & Format", "المقاس والحجم")}
+                </span>
+                <span className="text-xs text-ink">
+                  {categoryLabel} • {copy.fit}
+                </span>
+              </div>
+              <span className="inline-flex items-center rounded-full border border-emerald-brand/35 bg-emerald-brand/10 px-3.5 py-1.5 font-mono text-xs font-semibold text-emerald-brand">
+                {formatSizeLabel(effectiveSize, locale)}
+              </span>
+            </div>
+          ) : (
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-sans text-xs sm:text-sm font-semibold text-muted">
@@ -382,12 +411,12 @@ function ProductDetailContent() {
                   onClick={() => setSize(s)}
                   className={cn(
                     "min-h-11 rounded-full border py-2.5 font-mono text-sm font-semibold transition-all cursor-pointer",
-                    size === s
+                    effectiveSize === s
                       ? "border-emerald-brand bg-emerald-brand text-emerald-ink shadow-xs"
                       : "border-hairline bg-elevated hover:border-emerald-brand"
                   )}
                 >
-                  {s}
+                  {formatSizeLabel(s, locale)}
                 </button>
               ))}
             </div>
@@ -418,6 +447,7 @@ function ProductDetailContent() {
               </button>
             </div>
           </div>
+          )}
 
           {/* Quantity Selector + Live Bundle Pricing */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-hairline bg-elevated px-4 py-3">
@@ -625,27 +655,32 @@ function ProductDetailContent() {
 
           {/* Animated Tabs: Specs / Interactive Sizing Matrix / ZR Express Estimator */}
           <Tabs.Root
-            value={activeTab}
+            value={isOneSize && activeTab === "sizing" ? "specs" : activeTab}
             onValueChange={(v) => setActiveTab(v as typeof activeTab)}
             id="sizing"
             className="min-w-0 rounded-3xl border border-hairline bg-elevated p-4 sm:p-5"
           >
-            <Tabs.List className="grid grid-cols-3 gap-1 rounded-full bg-surface p-1.5 mb-5">
+            <Tabs.List className={cn("grid gap-1 rounded-full bg-surface p-1.5 mb-5", isOneSize ? "grid-cols-2" : "grid-cols-3")}>
               {[
                 {
                   id: "specs" as const,
                   label: t3(locale, "Specs", "Matière", "المواصفات"),
                 },
-                {
-                  id: "sizing" as const,
-                  label: t3(locale, "Sizing", "Tailles", "المقاسات"),
-                },
+                ...(!isOneSize
+                  ? [
+                      {
+                        id: "sizing" as const,
+                        label: t3(locale, "Sizing", "Tailles", "المقاسات"),
+                      },
+                    ]
+                  : []),
                 {
                   id: "delivery" as const,
                   label: t3(locale, "ZR Delivery", "Tarifs ZR", "التوصيل ZR"),
                 },
               ].map((t) => {
-                const isActive = activeTab === t.id;
+                const currentTab = isOneSize && activeTab === "sizing" ? "specs" : activeTab;
+                const isActive = currentTab === t.id;
                 return (
                   <Tabs.Trigger
                     key={t.id}
@@ -690,10 +725,11 @@ function ProductDetailContent() {
               </div>
             </Tabs.Content>
 
+            {!isOneSize && (
             <Tabs.Content value="sizing" className="hovest-tab-content min-w-0 space-y-2.5">
               <div className="grid grid-cols-1 gap-2">
                 {BOXY_HOODIE_MEASUREMENTS.map((row) => {
-                  const selected = row.size === size;
+                  const selected = row.size === effectiveSize;
                   return (
                     <button
                       key={row.size}
@@ -765,6 +801,7 @@ function ProductDetailContent() {
                 <span>{dict.hero.fitHelperLink}</span>
               </button>
             </Tabs.Content>
+            )}
 
             <Tabs.Content value="delivery" className="hovest-tab-content space-y-4">
               <div className="flex items-center justify-between text-xs text-muted">
@@ -831,7 +868,7 @@ function ProductDetailContent() {
               />
               <div className="min-w-0">
                 <p className="truncate text-xs font-bold">
-                  {product.title} • {size} {quantity > 1 ? `×${quantity}` : ""}
+                  {product.title} • {formatSizeLabel(effectiveSize, locale)} {quantity > 1 ? `×${quantity}` : ""}
                 </p>
                 <p className="font-mono text-[11px] font-semibold text-emerald-brand">
                   {formatDZD(qtyNetPrice, locale)}

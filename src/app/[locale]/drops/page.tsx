@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import * as Tabs from "@radix-ui/react-tabs";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { Archive, ArrowUpRight, Ruler } from "lucide-react";
-import type { GarmentCategory } from "@/data/catalog";
+import { getCategoryLabel, type GarmentCategory } from "@/data/catalog";
 import { isValidLocale, t3, type Locale } from "@/lib/i18n/config";
 import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import { SPRING_TACTILE } from "@/lib/motion";
@@ -24,6 +24,7 @@ export default function DropsPage() {
   const dict = DICTIONARIES[locale];
 
   const products = useHovestStore((s) => s.products);
+  const storeCategories = useHovestStore((s) => s.categories);
   const setConciergeOpen = useHovestStore((s) => s.setConciergeOpen);
 
   useEffect(() => {
@@ -36,7 +37,11 @@ export default function DropsPage() {
   const activeProducts = products.filter((p) => p.status === "active");
   const archiveCount = products.filter((p) => p.status === "archive").length;
 
-  const categories = Array.from(new Set(activeProducts.map((p) => p.category)));
+  const usedCategorySet = new Set(activeProducts.map((p) => p.category));
+  const orderedIds = storeCategories.map((c) => c.id).filter((id) => usedCategorySet.has(id));
+  const orphanIds = Array.from(usedCategorySet).filter((id) => !orderedIds.includes(id));
+  const categories = [...orderedIds, ...orphanIds];
+
   const [catFilter, setCatFilter] = useState<CategoryFilter>("all");
   const activeFilter: CategoryFilter =
     catFilter === "all" || categories.includes(catFilter) ? catFilter : "all";
@@ -44,13 +49,6 @@ export default function DropsPage() {
   const filtered = activeProducts.filter((p) =>
     activeFilter === "all" ? true : p.category === activeFilter
   );
-
-  const catLabels: Record<GarmentCategory, { en: string; fr: string; ar: string }> = {
-    hoodie: { en: "Hoodies", fr: "Sweats", ar: "هوديز" },
-    tee: { en: "T-Shirts", fr: "T-Shirts", ar: "تيشيرتات" },
-    cap: { en: "Caps", fr: "Casquettes", ar: "قبعات" },
-    tote: { en: "Tote Bags", fr: "Sacs Cabas", ar: "حقائب" },
-  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-12 lg:px-10 lg:py-16 space-y-9 sm:space-y-12 overflow-x-clip">
@@ -127,7 +125,7 @@ export default function DropsPage() {
                           className="absolute inset-0 -z-10 rounded-full bg-emerald-brand"
                         />
                       )}
-                      <span>{t3(locale, catLabels[cat].en, catLabels[cat].fr, catLabels[cat].ar)}</span>
+                      <span>{getCategoryLabel(cat, storeCategories, locale)}</span>
                     </Tabs.Trigger>
                   );
                 })}

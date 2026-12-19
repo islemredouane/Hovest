@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
-import { getColorwayLabel, getProductCopy } from "@/data/catalog";
+import { formatSizeLabel, getColorwayLabel, getProductCopy } from "@/data/catalog";
 import { t3, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { EASE_OUT_EXPO, EASE_SHEET, SPRING_FLOATING } from "@/lib/motion";
@@ -127,7 +127,7 @@ export function BagDrawer({
                         className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-emerald-brand/35 bg-elevated px-3.5 py-2.5 text-xs shadow-sm"
                       >
                         <span className="truncate text-muted">
-                          {lastRemovedItem.title} ({lastRemovedItem.size}){" "}
+                          {lastRemovedItem.title} ({formatSizeLabel(lastRemovedItem.size, locale)}){" "}
                           {t3(locale, "removed", "retiré", "حُذفت")}
                         </span>
                         <div className="flex items-center gap-2 shrink-0">
@@ -339,7 +339,7 @@ export function BagDrawer({
                                               locale
                                             )}
                                           </span>
-                                          <span className="font-mono shrink-0">• {item.size}</span>
+                                          <span className="font-mono shrink-0">• {formatSizeLabel(item.size, locale)}</span>
                                         </div>
                                       </div>
                                       <motion.button
