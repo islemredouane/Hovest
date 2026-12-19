@@ -42,6 +42,7 @@ import {
   type ProductItem,
 } from "@/data/catalog";
 import { getWilayaLabel } from "@/data/wilayas";
+import { getDesksByWilaya, ZR_DESKS, ZR_SERVICE_RULES } from "@/data/zr-desks";
 import { EASE_OUT_EXPO, SPRING_TACTILE } from "@/lib/motion";
 import { useHovestStore, type CustomerOrder, type OrderStatus } from "@/lib/store/hovest-store";
 import { buildWhatsAppLink, cn, formatDZD, isValidAlgerianPhone, sanitizeAlgerianPhone } from "@/lib/utils";
@@ -201,6 +202,9 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
   const [newPromoType, setNewPromoType] = useState<"fixed" | "percent">("fixed");
   const [newPromoVal, setNewPromoVal] = useState(300);
   const [wilayaSearch, setWilayaSearch] = useState("");
+  const [deskSearch, setDeskSearch] = useState("");
+  const [showDesksDirectory, setShowDesksDirectory] = useState(false);
+  const [tariffsDirty, setTariffsDirty] = useState(false);
   const [savedBanner, setSavedBanner] = useState<string | null>(null);
 
   const flashBanner = (msg: string) => {
@@ -468,6 +472,19 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
         w.nameAr.includes(q)
     );
   }, [wilayas, wilayaSearch]);
+
+  const filteredDesks = useMemo(() => {
+    const q = deskSearch.trim().toLowerCase();
+    if (!q) return ZR_DESKS;
+    return ZR_DESKS.filter(
+      (d) =>
+        d.wilayaCode.includes(q) ||
+        d.name.toLowerCase().includes(q) ||
+        d.nameAr.includes(q) ||
+        d.commune.toLowerCase().includes(q) ||
+        (d.phone?.includes(q) ?? false)
+    );
+  }, [deskSearch]);
 
   const exportCsv = () => {
     const csvCell = (val: string | number) =>
@@ -2593,7 +2610,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
           </div>
         </Tabs.Content>
 
-        {/* Tab 5: Owner WhatsApp + ZR Express 69-Wilaya Table */}
+        {/* Tab 5: Owner WhatsApp + ZR Express 69-Wilaya Table & 80 Official Desks */}
         <Tabs.Content value="zrexpress" className="hovest-tab-content space-y-6">
           <div className="rounded-2xl border border-hairline bg-elevated p-5 flex flex-col sm:flex-row sm:items-end gap-4">
             <label className="w-full sm:flex-1 space-y-1.5">
@@ -2631,80 +2648,323 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
             </Button>
           </div>
 
-          <div className="space-y-3">
-            <input
-              type="text"
-              value={wilayaSearch}
-              onChange={(e) => setWilayaSearch(e.target.value)}
-              placeholder={t3(
+          {/* Official ZR Express Network Stats */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="rounded-2xl border border-hairline bg-elevated p-4 space-y-0.5">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                {t3(locale, "Official Desks", "Bureaux Officiels", "المكاتب الرسمية")}
+              </p>
+              <p className="font-display text-xl font-bold text-emerald-brand tabular-nums">
+                {ZR_SERVICE_RULES.totalOffices}
+              </p>
+              <p className="text-[11px] text-muted">
+                {t3(
+                  locale,
+                  `${ZR_SERVICE_RULES.pickupOffices} pickup • ${ZR_SERVICE_RULES.coveredWilayas} wilayas`,
+                  `${ZR_SERVICE_RULES.pickupOffices} retrait • ${ZR_SERVICE_RULES.coveredWilayas} wilayas`,
+                  `${ZR_SERVICE_RULES.pickupOffices} استلام • ${ZR_SERVICE_RULES.coveredWilayas} ولاية`
+                )}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-hairline bg-elevated p-4 space-y-0.5">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                {t3(locale, "Included Weight", "Poids Inclus", "الوزن المشمول")}
+              </p>
+              <p className="font-display text-xl font-bold tabular-nums">
+                {ZR_SERVICE_RULES.baseWeightKg} kg
+              </p>
+              <p className="text-[11px] text-muted">
+                {t3(
+                  locale,
+                  `Max ${ZR_SERVICE_RULES.maxWeightKg} kg`,
+                  `Max ${ZR_SERVICE_RULES.maxWeightKg} kg`,
+                  `الحد ${ZR_SERVICE_RULES.maxWeightKg} كغ`
+                )}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-hairline bg-elevated p-4 space-y-0.5">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                {t3(locale, "COD Limit", "Plafond COD", "سقف الدفع")}
+              </p>
+              <p className="font-display text-xl font-bold tabular-nums">
+                {formatDZD(ZR_SERVICE_RULES.codMaxDzd, locale)}
+              </p>
+              <p className="text-[11px] text-muted">
+                {t3(locale, "0% COD fee", "0% commission COD", "0% عمولة")}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-hairline bg-elevated p-4 space-y-0.5">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                {t3(locale, "Stop Desk Hours", "Horaires Bureaux", "أوقات المكاتب")}
+              </p>
+              <p className="font-display text-base font-bold tabular-nums">
+                {ZR_SERVICE_RULES.stopDeskHours}
+              </p>
+              <p className="text-[11px] text-muted">
+                {t3(
+                  locale,
+                  `${ZR_SERVICE_RULES.stopDeskRetentionDays}-day free hold`,
+                  `Garde gratuite ${ZR_SERVICE_RULES.stopDeskRetentionDays}j`,
+                  `حفظ مجاني ${ZR_SERVICE_RULES.stopDeskRetentionDays} أيام`
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-hairline bg-surface/65 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-muted">
+            <span>
+              {t3(
                 locale,
-                "Filter 69 wilayas (e.g. 31, Oran, Algiers, وهران)...",
-                "Filtrer les 69 wilayas (ex : 31, Oran, Alger, وهران)...",
-                "بحث في 69 ولاية (مثال: 31، وهران، الجزائر)..."
+                "Stop Desk coverage synced with zrexpress.net (80 desks). Public tariff API is offline, so adjust your contracted Oran prices here and click Save Tariffs.",
+                "Couverture Stop Desk synchronisée avec zrexpress.net (80 bureaux). API tarifs publique indisponible - ajustez vos tarifs Oran ici puis cliquez sur Enregistrer.",
+                "تمت مزامنة المكاتب مع zrexpress.net (80 مكتباً). عدّل أسعار عقد وهران هنا ثم اضغط حفظ الأسعار."
               )}
-              className="w-full max-w-sm rounded-xl border border-hairline bg-elevated px-4 py-2.5 text-xs focus:border-emerald-brand focus:outline-none"
-            />
+            </span>
+            <a
+              href="https://app.zrexpress.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold text-emerald-brand hover:underline"
+            >
+              <span>app.zrexpress.app</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <input
+                type="text"
+                value={wilayaSearch}
+                onChange={(e) => setWilayaSearch(e.target.value)}
+                placeholder={t3(
+                  locale,
+                  "Filter 69 wilayas (e.g. 31, Oran, Algiers, وهران)...",
+                  "Filtrer les 69 wilayas (ex : 31, Oran, Alger, وهران)...",
+                  "بحث في 69 ولاية (مثال: 31، وهران، الجزائر)..."
+                )}
+                className="w-full max-w-sm rounded-xl border border-hairline bg-elevated px-4 py-2.5 text-xs focus:border-emerald-brand focus:outline-none"
+              />
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowDesksDirectory((v) => !v)}
+                >
+                  <span>
+                    {showDesksDirectory
+                      ? t3(locale, "Hide 80 Desks", "Masquer 80 Bureaux", "إخفاء المكاتب")
+                      : t3(locale, "Browse 80 Desks", "Voir les 80 Bureaux", "عرض 80 مكتباً")}
+                  </span>
+                </Button>
+                <Button
+                  type="button"
+                  variant={tariffsDirty ? "emerald" : "outline"}
+                  size="sm"
+                  disabled={!tariffsDirty}
+                  onClick={() => {
+                    syncConfigToServer();
+                    setTariffsDirty(false);
+                    flashBanner(
+                      t3(locale, "ZR Express tariffs saved", "Tarifs ZR Express enregistrés", "تم حفظ أسعار ZR Express")
+                    );
+                  }}
+                >
+                  <Save className="h-3.5 w-3.5" />
+                  <span>{t3(locale, "Save Tariffs", "Enregistrer Tarifs", "حفظ الأسعار")}</span>
+                </Button>
+              </div>
+            </div>
 
             <div className="overflow-x-auto rounded-2xl border border-hairline bg-elevated max-h-[540px]">
               <table className="w-full text-start text-xs">
-                <thead className="sticky top-0 bg-surface border-b border-hairline font-mono uppercase text-muted">
+                <thead className="sticky top-0 bg-surface border-b border-hairline font-mono uppercase text-muted z-10">
                   <tr>
                     <th className="p-3 text-start">Wilaya</th>
                     <th className="p-3 text-start">{t3(locale, "Home (DZD)", "Domicile (DA)", "للمنزل")}</th>
                     <th className="p-3 text-start">{t3(locale, "Stopdesk (DZD)", "Bureau ZR (DA)", "المكتب")}</th>
+                    <th className="p-3 text-start">{t3(locale, "Desks", "Bureaux", "المكاتب")}</th>
+                    <th className="p-3 text-start">{t3(locale, "ETA", "Délai", "المدة")}</th>
                     <th className="p-3 text-start">{t3(locale, "Tier", "Tarif", "المصدر")}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredWilayas.map((w) => (
-                    <tr key={w.code} className="border-b border-hairline/50">
-                      <td className="p-3 font-medium">
-                        {w.code} - {getWilayaLabel(w, locale)}
-                      </td>
-                      <td className="p-3">
-                        <input
-                          id={`dom-${w.code}`}
-                          aria-label={`Domicile ${w.nameFr}`}
-                          type="number"
-                          step={50}
-                          value={w.domicile}
-                          onChange={(e) => {
-                            updateWilayaRate(w.code, Number(e.target.value), w.stopdesk);
-                            syncConfigToServer();
-                          }}
-                          className="w-24 rounded-lg border border-hairline bg-surface px-2 py-1 font-mono"
-                        />
-                      </td>
-                      <td className="p-3">
-                        <input
-                          id={`desk-${w.code}`}
-                          aria-label={`Stopdesk ${w.nameFr}`}
-                          type="number"
-                          step={50}
-                          value={w.stopdesk ?? ""}
-                          placeholder="—"
-                          onChange={(e) => {
-                            updateWilayaRate(
-                              w.code,
-                              w.domicile,
-                              e.target.value === "" ? null : Number(e.target.value)
-                            );
-                            syncConfigToServer();
-                          }}
-                          className="w-24 rounded-lg border border-hairline bg-surface px-2 py-1 font-mono"
-                        />
-                      </td>
-                      <td className="p-3 font-mono text-[10px] text-muted">
-                        {w.fromHighlight
-                          ? t3(locale, "Official", "Officiel", "رسمي")
-                          : t3(locale, "Regional", "Régional", "جهوي")}
-                      </td>
-                    </tr>
-                  ))}
+                  {filteredWilayas.map((w) => {
+                    const desks = getDesksByWilaya(w.code);
+                    const pickupCount = desks.filter((d) => d.pickup).length;
+                    return (
+                      <tr key={w.code} className="border-b border-hairline/50">
+                        <td className="p-3 font-medium whitespace-nowrap">
+                          {w.code} - {getWilayaLabel(w, locale)}
+                        </td>
+                        <td className="p-3">
+                          <input
+                            id={`dom-${w.code}`}
+                            aria-label={`Domicile ${w.nameFr}`}
+                            type="number"
+                            min={0}
+                            max={20000}
+                            step={50}
+                            value={w.domicile}
+                            onChange={(e) => {
+                              updateWilayaRate(w.code, Math.max(0, Number(e.target.value) || 0), w.stopdesk);
+                              setTariffsDirty(true);
+                            }}
+                            className="w-24 rounded-lg border border-hairline bg-surface px-2 py-1 font-mono"
+                          />
+                        </td>
+                        <td className="p-3">
+                          <input
+                            id={`desk-${w.code}`}
+                            aria-label={`Stopdesk ${w.nameFr}`}
+                            type="number"
+                            min={0}
+                            max={20000}
+                            step={50}
+                            value={w.stopdesk ?? ""}
+                            placeholder="-"
+                            onChange={(e) => {
+                              updateWilayaRate(
+                                w.code,
+                                w.domicile,
+                                e.target.value === "" ? null : Math.max(0, Number(e.target.value) || 0)
+                              );
+                              setTariffsDirty(true);
+                            }}
+                            className="w-24 rounded-lg border border-hairline bg-surface px-2 py-1 font-mono"
+                          />
+                        </td>
+                        <td className="p-3 whitespace-nowrap">
+                          {desks.length > 0 ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDeskSearch(w.code);
+                                setShowDesksDirectory(true);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-full border border-emerald-brand/35 bg-emerald-brand/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-brand hover:bg-emerald-brand/20 cursor-pointer"
+                            >
+                              {pickupCount > 0
+                                ? `${pickupCount} ${t3(locale, "desk" + (pickupCount > 1 ? "s" : ""), "bureau" + (pickupCount > 1 ? "x" : ""), "مكتب")}`
+                                : t3(locale, "Hub only", "Hub seul", "مركز فقط")}
+                            </button>
+                          ) : (
+                            <span className="font-mono text-[10px] text-muted">
+                              {t3(locale, "Home only", "Domicile", "منزل فقط")}
+                            </span>
+                          )}
+                        </td>
+                        <td className="p-3 font-mono text-[11px] text-muted whitespace-nowrap">
+                          {w.etaDays.endsWith("h") ? w.etaDays : `${w.etaDays}d`}
+                        </td>
+                        <td className="p-3 font-mono text-[10px] text-muted whitespace-nowrap">
+                          {w.fromHighlight
+                            ? t3(locale, "Official", "Officiel", "رسمي")
+                            : t3(locale, "Regional", "Régional", "جهوي")}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           </div>
+
+          {/* Searchable Directory of All 80 Official ZR Express Offices */}
+          <AnimatePresence>
+            {showDesksDirectory && (
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                className="rounded-2xl border border-emerald-brand/35 bg-elevated p-4 sm:p-5 space-y-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display text-sm sm:text-base font-bold text-ink">
+                      {t3(
+                        locale,
+                        `Official ZR Express Desks (${filteredDesks.length}/${ZR_DESKS.length})`,
+                        `Bureaux Officiels ZR Express (${filteredDesks.length}/${ZR_DESKS.length})`,
+                        `مكاتب ZR Express الرسمية (${filteredDesks.length}/${ZR_DESKS.length})`
+                      )}
+                    </h3>
+                    <p className="text-[11px] text-muted">
+                      {t3(
+                        locale,
+                        `Support: ${ZR_SERVICE_RULES.supportPhone} • 40 sorting centers & 40 pickup offices`,
+                        `Support : ${ZR_SERVICE_RULES.supportPhone} • 40 centres de tri & 40 bureaux`,
+                        `الدعم: ${ZR_SERVICE_RULES.supportPhone} • 40 مركز فرز و40 مكتب`
+                      )}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 w-full sm:w-auto">
+                    <input
+                      type="text"
+                      value={deskSearch}
+                      onChange={(e) => setDeskSearch(e.target.value)}
+                      placeholder={t3(locale, "Search hub, wilaya, phone...", "Chercher bureau, wilaya, tél...", "بحث باسم المكتب أو الولاية...")}
+                      className="flex-1 sm:w-64 rounded-xl border border-hairline bg-surface px-3 py-2 text-xs focus:border-emerald-brand focus:outline-none"
+                    />
+                    {deskSearch && (
+                      <Button type="button" variant="outline" size="sm" onClick={() => setDeskSearch("")}>
+                        <X className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 max-h-[420px] overflow-y-auto pe-1">
+                  {filteredDesks.map((d) => (
+                    <div
+                      key={d.id}
+                      className="rounded-xl border border-hairline bg-surface/60 p-3 space-y-1.5 text-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-ink truncate">
+                            {locale === "ar" ? d.nameAr : d.name}
+                          </p>
+                          <p className="font-mono text-[10px] text-muted">
+                            {d.wilayaCode} • {d.commune}
+                          </p>
+                        </div>
+                        <Badge variant={d.pickup ? "emerald" : "outline"}>
+                          {d.type === "centre_de_tri"
+                            ? t3(locale, "HUB", "TRI", "فرز")
+                            : d.pickup
+                              ? t3(locale, "DESK", "BUREAU", "مكتب")
+                              : t3(locale, "NO PICKUP", "SANS RETRAIT", "بدون استلام")}
+                        </Badge>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+                        {d.phone ? (
+                          <span dir="ltr" className="inline-flex items-center gap-1 font-mono text-muted">
+                            <Phone className="h-3 w-3 text-emerald-brand shrink-0" />
+                            {d.phone}
+                          </span>
+                        ) : (
+                          <span className="font-mono text-[10px] text-muted">-</span>
+                        )}
+                        {d.mapsUrl && (
+                          <a
+                            href={d.mapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-emerald-brand hover:underline"
+                          >
+                            <span>{t3(locale, "Map", "Carte", "خريطة")}</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </Tabs.Content>
       </Tabs.Root>
     </div>

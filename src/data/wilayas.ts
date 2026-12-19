@@ -12,9 +12,11 @@ export interface WilayaRate {
 }
 
 /**
- * Algerian Wilayas with ZR Express (البريد السريع) delivery rates.
- * Wilayas 01-20 are seeded verbatim from @hovesst's DELIVERY highlight;
- * remaining wilayas use regional ZR Express tiers and are editable in /admin.
+ * Algerian Wilayas with ZR Express delivery rates.
+ * Wilayas 01-20 are seeded from HOVEST's @hovesst DELIVERY highlight;
+ * Stop Desk availability is synced with zrexpress.net/en/offices (80 hubs,
+ * 54 wilayas; no offices in 33 Illizi, 37 Tindouf, 50 BBM, 56 Djanet).
+ * All rates are editable live in /admin (zrexpress.net/api/tarifs returns 404 publicly).
  */
 export const WILAYA_RATES: WilayaRate[] = [
   { code: "01", nameFr: "Adrar", nameAr: "أدرار", domicile: 1400, stopdesk: 900, etaDays: "3-5", fromHighlight: true },
@@ -36,7 +38,7 @@ export const WILAYA_RATES: WilayaRate[] = [
   { code: "17", nameFr: "Djelfa", nameAr: "الجلفة", domicile: 950, stopdesk: 600, etaDays: "2-3", fromHighlight: true },
   { code: "18", nameFr: "Jijel", nameAr: "جيجل", domicile: 800, stopdesk: 450, etaDays: "2-3", fromHighlight: true },
   { code: "19", nameFr: "Sétif", nameAr: "سطيف", domicile: 800, stopdesk: 450, etaDays: "2-3", fromHighlight: true },
-  { code: "20", nameFr: "Saïda", nameAr: "سعيدة", domicile: 750, stopdesk: null, etaDays: "1-2", fromHighlight: true },
+  { code: "20", nameFr: "Saïda", nameAr: "سعيدة", domicile: 750, stopdesk: 450, etaDays: "1-2", fromHighlight: true },
   { code: "21", nameFr: "Skikda", nameAr: "سكيكدة", domicile: 800, stopdesk: 450, etaDays: "2-3" },
   { code: "22", nameFr: "Sidi Bel Abbès", nameAr: "سيدي بلعباس", domicile: 650, stopdesk: 400, etaDays: "1-2" },
   { code: "23", nameFr: "Annaba", nameAr: "عنابة", domicile: 800, stopdesk: 450, etaDays: "2-3" },
@@ -49,11 +51,11 @@ export const WILAYA_RATES: WilayaRate[] = [
   { code: "30", nameFr: "Ouargla", nameAr: "ورقلة", domicile: 950, stopdesk: 600, etaDays: "2-4" },
   { code: "31", nameFr: "Oran (Atelier)", nameAr: "وهران (المقر)", domicile: 500, stopdesk: 300, etaDays: "24h" },
   { code: "32", nameFr: "El Bayadh", nameAr: "البيض", domicile: 1000, stopdesk: 600, etaDays: "2-4" },
-  { code: "33", nameFr: "Illizi", nameAr: "إليزي", domicile: 1600, stopdesk: 1050, etaDays: "4-6" },
+  { code: "33", nameFr: "Illizi", nameAr: "إليزي", domicile: 1600, stopdesk: null, etaDays: "4-6" },
   { code: "34", nameFr: "Bordj Bou Arréridj", nameAr: "برج بوعريريج", domicile: 800, stopdesk: 450, etaDays: "2-3" },
   { code: "35", nameFr: "Boumerdès", nameAr: "بومرداس", domicile: 750, stopdesk: 450, etaDays: "1-2" },
   { code: "36", nameFr: "El Tarf", nameAr: "الطارف", domicile: 850, stopdesk: 500, etaDays: "2-3" },
-  { code: "37", nameFr: "Tindouf", nameAr: "تندوف", domicile: 1600, stopdesk: 1050, etaDays: "4-6" },
+  { code: "37", nameFr: "Tindouf", nameAr: "تندوف", domicile: 1600, stopdesk: null, etaDays: "4-6" },
   { code: "38", nameFr: "Tissemsilt", nameAr: "تيسمسيلت", domicile: 800, stopdesk: 450, etaDays: "2-3" },
   { code: "39", nameFr: "El Oued", nameAr: "الوادي", domicile: 950, stopdesk: 600, etaDays: "2-4" },
   { code: "40", nameFr: "Khenchela", nameAr: "خنشلة", domicile: 850, stopdesk: 500, etaDays: "2-3" },
@@ -72,7 +74,7 @@ export const WILAYA_RATES: WilayaRate[] = [
   { code: "53", nameFr: "In Salah", nameAr: "عين صالح", domicile: 1500, stopdesk: 950, etaDays: "4-6" },
   { code: "54", nameFr: "In Guezzam", nameAr: "عين قزام", domicile: 1600, stopdesk: null, etaDays: "4-6" },
   { code: "55", nameFr: "Touggourt", nameAr: "تقرت", domicile: 950, stopdesk: 600, etaDays: "2-4" },
-  { code: "56", nameFr: "Djanet", nameAr: "جانت", domicile: 1600, stopdesk: 1050, etaDays: "4-6" },
+  { code: "56", nameFr: "Djanet", nameAr: "جانت", domicile: 1600, stopdesk: null, etaDays: "4-6" },
   { code: "57", nameFr: "El M'Ghair", nameAr: "المغير", domicile: 950, stopdesk: 600, etaDays: "2-3" },
   { code: "58", nameFr: "El Meniaa", nameAr: "المنيعة", domicile: 1100, stopdesk: 700, etaDays: "3-5" },
   { code: "59", nameFr: "Aflou", nameAr: "أفلو", domicile: 950, stopdesk: 600, etaDays: "2-3" },

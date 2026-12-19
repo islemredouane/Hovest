@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown, Search } from "lucide-react";
 import { EASE_OUT_EXPO } from "@/lib/motion";
@@ -56,13 +57,38 @@ export function HovestSelect({
   const [query, setQuery] = useState("");
   const [openUpward, setOpenUpward] = useState(false);
   const [highlightedIdx, setHighlightedIdx] = useState(0);
+  const [menuStyle, setMenuStyle] = useState<{
+    top?: number;
+    bottom?: number;
+    left: number;
+    width: number;
+  } | null>(null);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
 
   const enableSearch = searchable ?? options.length > 8;
   const selectedOption = options.find((o) => o.value === value);
+
+  const computePosition = useCallback(() => {
+    if (!rootRef.current) return;
+    const rect = rootRef.current.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const upward = spaceBelow < 290 && rect.top > spaceBelow;
+    setOpenUpward(upward);
+    const width = Math.max(rect.width, 160);
+    const clampedLeft = Math.max(
+      8,
+      Math.min(rect.left, window.innerWidth - width - 8)
+    );
+    setMenuStyle(
+      upward
+        ? { bottom: window.innerHeight - rect.top + 8, left: clampedLeft, width }
+        : { top: rect.bottom + 8, left: clampedLeft, width }
+    );
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -78,9 +104,7 @@ export function HovestSelect({
 
   const toggleOpen = () => {
     if (!open && rootRef.current) {
-      const rect = rootRef.current.getBoundingClientRect();
-      const spaceBelow = window.innerHeight - rect.bottom;
-      setOpenUpward(spaceBelow < 290 && rect.top > spaceBelow);
+      computePosition();
       const selectedIdx = options.findIndex((o) => o.value === value);
       setHighlightedIdx(selectedIdx >= 0 ? selectedIdx : 0);
       setQuery("");
@@ -92,18 +116,36 @@ export function HovestSelect({
     if (!open) return;
 
     const onPointerDown = (e: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        rootRef.current &&
+        !rootRef.current.contains(target) &&
+        (!menuRef.current || !menuRef.current.contains(target))
+      ) {
         setOpen(false);
       }
     };
     const onEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
+    const onReposition = (e: Event) => {
+      if (
+        menuRef.current &&
+        e.target instanceof Node &&
+        menuRef.current.contains(e.target)
+      ) {
+        return;
+      }
+      computePosition();
+    };
 
     document.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("keydown", onEscape);
+    window.addEventListener("resize", onReposition);
+    window.addEventListener("scroll", onReposition, true);
 
     const raf = requestAnimationFrame(() => {
+      computePosition();
       if (enableSearch) {
         searchInputRef.current?.focus({ preventScroll: true });
       }
@@ -114,9 +156,11 @@ export function HovestSelect({
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("keydown", onEscape);
+      window.removeEventListener("resize", onReposition);
+      window.removeEventListener("scroll", onReposition, true);
       cancelAnimationFrame(raf);
     };
-  }, [open, enableSearch]);
+  }, [open, enableSearch, computePosition]);
 
   const selectValue = (next: string) => {
     onChange(next);
@@ -186,105 +230,118 @@ export function HovestSelect({
         />
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id={listboxId}
-            role="listbox"
-            initial={{ opacity: 0, scale: 0.97, y: openUpward ? 6 : -6 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: openUpward ? 4 : -4 }}
-            transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-            className={cn(
-              "absolute inset-x-0 z-50 overflow-hidden rounded-2xl border border-hairline bg-canvas/98 backdrop-blur-xl shadow-2xl",
-              openUpward ? "bottom-full mb-2" : "top-full mt-2"
-            )}
-          >
-            {enableSearch && (
-              <div className="flex items-center gap-2 border-b border-hairline bg-surface/50 px-3 py-2">
-                <Search className="h-3.5 w-3.5 shrink-0 text-emerald-brand" />
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setHighlightedIdx(0);
-                  }}
-                  placeholder={searchPlaceholder}
-                  className="w-full min-w-0 bg-transparent text-xs text-ink placeholder:text-muted focus:outline-none"
-                />
-              </div>
-            )}
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {open && menuStyle && (
+              <motion.div
+                ref={menuRef}
+                id={listboxId}
+                role="listbox"
+                dir={isRtl ? "rtl" : "ltr"}
+                style={{
+                  position: "fixed",
+                  top: menuStyle.top,
+                  bottom: menuStyle.bottom,
+                  left: menuStyle.left,
+                  width: menuStyle.width,
+                }}
+                initial={{ opacity: 0, scale: 0.97, y: openUpward ? 6 : -6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.97, y: openUpward ? 4 : -4 }}
+                transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                className={cn(
+                  "z-50 overflow-hidden rounded-2xl border border-hairline bg-canvas/98 backdrop-blur-xl shadow-2xl",
+                  isRtl && "locale-ar"
+                )}
+              >
+                {enableSearch && (
+                  <div className="flex items-center gap-2 border-b border-hairline bg-surface/50 px-3 py-2">
+                    <Search className="h-3.5 w-3.5 shrink-0 text-emerald-brand" />
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      value={query}
+                      onChange={(e) => {
+                        setQuery(e.target.value);
+                        setHighlightedIdx(0);
+                      }}
+                      placeholder={searchPlaceholder}
+                      className="w-full min-w-0 bg-transparent text-xs text-ink placeholder:text-muted focus:outline-none"
+                    />
+                  </div>
+                )}
 
-            <div
-              ref={listRef}
-              data-lenis-prevent="true"
-              className="max-h-60 overflow-y-auto overscroll-contain p-1.5 space-y-0.5"
-            >
-              {filtered.length === 0 ? (
-                <p className="px-3 py-4 text-center text-xs text-muted">
-                  {isRtl ? "لا توجد نتائج" : "Aucun résultat"}
-                </p>
-              ) : (
-                filtered.map((opt, idx) => {
-                  const selected = opt.value === value;
-                  const active = idx === highlightedIdx;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      role="option"
-                      aria-selected={selected}
-                      data-selected={selected}
-                      onMouseEnter={() => setHighlightedIdx(idx)}
-                      onClick={() => selectValue(opt.value)}
-                      className={cn(
-                        "flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-start text-xs sm:text-sm transition-colors cursor-pointer",
-                        selected
-                          ? "bg-emerald-brand text-emerald-ink font-semibold"
-                          : active
-                          ? "bg-surface text-ink"
-                          : "text-ink hover:bg-surface"
-                      )}
-                    >
-                      <span className="flex min-w-0 items-center gap-2">
-                        {opt.badge && (
-                          <span
-                            className={cn(
-                              "inline-flex w-7 shrink-0 items-center justify-center rounded-md px-1 py-0.5 font-mono text-[10px] font-bold",
-                              selected
-                                ? "bg-black/20 text-emerald-ink"
-                                : "bg-surface text-emerald-brand border border-hairline"
+                <div
+                  ref={listRef}
+                  data-lenis-prevent="true"
+                  className="max-h-60 overflow-y-auto overscroll-contain p-1.5 space-y-0.5"
+                >
+                  {filtered.length === 0 ? (
+                    <p className="px-3 py-4 text-center text-xs text-muted">
+                      {isRtl ? "لا توجد نتائج" : "Aucun résultat"}
+                    </p>
+                  ) : (
+                    filtered.map((opt, idx) => {
+                      const selected = opt.value === value;
+                      const active = idx === highlightedIdx;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="option"
+                          aria-selected={selected}
+                          data-selected={selected}
+                          onMouseEnter={() => setHighlightedIdx(idx)}
+                          onClick={() => selectValue(opt.value)}
+                          className={cn(
+                            "flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-start text-xs sm:text-sm transition-colors cursor-pointer",
+                            selected
+                              ? "bg-emerald-brand text-emerald-ink font-semibold"
+                              : active
+                              ? "bg-surface text-ink"
+                              : "text-ink hover:bg-surface"
+                          )}
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            {opt.badge && (
+                              <span
+                                className={cn(
+                                  "inline-flex w-7 shrink-0 items-center justify-center rounded-md px-1 py-0.5 font-mono text-[10px] font-bold",
+                                  selected
+                                    ? "bg-black/20 text-emerald-ink"
+                                    : "bg-surface text-emerald-brand border border-hairline"
+                                )}
+                              >
+                                {opt.badge}
+                              </span>
                             )}
-                          >
-                            {opt.badge}
+                            <span className="truncate">{opt.label}</span>
                           </span>
-                        )}
-                        <span className="truncate">{opt.label}</span>
-                      </span>
 
-                      <span className="flex shrink-0 items-center gap-2">
-                        {opt.meta && (
-                          <span
-                            className={cn(
-                              "font-mono text-[10px]",
-                              selected ? "text-emerald-ink/85" : "text-muted"
+                          <span className="flex shrink-0 items-center gap-2">
+                            {opt.meta && (
+                              <span
+                                className={cn(
+                                  "font-mono text-[10px]",
+                                  selected ? "text-emerald-ink/85" : "text-muted"
+                                )}
+                              >
+                                {opt.meta}
+                              </span>
                             )}
-                          >
-                            {opt.meta}
+                            {selected && <Check className="h-3.5 w-3.5 shrink-0" />}
                           </span>
-                        )}
-                        {selected && <Check className="h-3.5 w-3.5 shrink-0" />}
-                      </span>
-                    </button>
-                  );
-                })
-              )}
-            </div>
-          </motion.div>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </div>
   );
 }
