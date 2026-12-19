@@ -1087,7 +1087,10 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
       </AnimatePresence>
 
       <Tabs.Root value={activeAdminTab} onValueChange={setActiveAdminTab} className="space-y-6">
-        <Tabs.List className="flex w-full max-w-full overflow-x-auto flex-nowrap sm:inline-flex sm:w-auto items-center gap-0.5 rounded-full border border-hairline bg-surface/75 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <Tabs.List
+          aria-label={t3(locale, "Admin Sections", "Sections Admin", "أقسام لوحة التحكم")}
+          className="inline-flex max-w-full overflow-x-auto flex-nowrap items-center rounded-full border border-hairline bg-surface/75 p-1 gap-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {[
             { id: "orders", label: t3(locale, `Orders (${orders.length})`, `Commandes (${orders.length})`, `الطلبات (${orders.length})`) },
             { id: "catalog", label: t3(locale, "Catalog & Stock", "Catalogue & Stock", "المنتجات والمخزون") },
@@ -1101,8 +1104,10 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
                 key={t.id}
                 value={t.id}
                 className={cn(
-                  "relative z-10 inline-flex min-h-9 shrink-0 items-center justify-center rounded-full px-3.5 sm:px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider cursor-pointer transition-colors whitespace-nowrap",
-                  active ? "text-emerald-ink" : "text-muted hover:text-ink"
+                  "relative z-10 inline-flex min-h-9 shrink-0 items-center justify-center rounded-full px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap transition-colors cursor-pointer focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-brand/35",
+                  active
+                    ? "text-emerald-ink"
+                    : "text-muted hover:text-ink"
                 )}
               >
                 {active && (
