@@ -50,7 +50,9 @@
 - **Zero-Friction Algerian COD Flow:** Action-first Bag drawer with ready-to-dispatch quick picks, interactive size & quantity selection, visual Stop-Desk vs Home delivery switcher across all 69 wilayas, automatic multi-piece bundle savings (`-400 DZD`), and thermal-inspired **Atelier Ticket** receipts with PNG export & WhatsApp sharing.
 - **Trilingual First-Class Experience:** Default **English (`/en`)**, **French (`/fr`)**, and native **RTL Arabic (`/ar`)** routes with paired geometric & Arabic display typography (`Alexandria`, `IBM Plex Sans Arabic`) and dedicated RTL marquee keyframes.
 - **Verified COD Social Proof:** Curated 3-card initial delivery grid (`CommunityProofStrip`) with controlled `+3 Load More` expansion, customer fit telemetry (`height · weight · size`), clickable photo lightbox verification, and a filterable slide-over `ReviewsDrawer`.
-- **Private Operations Studio & Hardened APIs:** Cookie-authenticated HMAC-SHA256 admin workspace (`/[locale]/admin`), timing-safe PIN verification, rate-limited endpoints, atomic persistence, and Telegram + Supabase integrations.
+- **Dynamic Product Categories & Adaptive Sizing:** Admin-managed EN/FR/AR categories (`apparel`, `one-size`, `dimensions`) sync live across `/drops`, `/archive`, `CommandSearch`, and product pages - automatically hiding boxy hoodie charts for caps, bags, and accessories.
+- **Official ZR Express Network Data:** All **69 Algerian wilayas** synced against **80 official ZR Express hubs & pickup offices** (`src/data/zr-desks.ts`), with live Stop-Desk vs Home availability, office phones, and Google Maps links.
+- **Isolated Private Operations Studio & Hardened APIs:** Dedicated Shopify-style admin shell (`/[locale]/admin`, `noindex`, zero storefront footer/bag/VIP box) with collapsible sidebar, cookie-authenticated HMAC-SHA256 sessions (fail-closed in production), timing-safe PIN verification, rate-limited endpoints, atomic persistence, and Telegram + Supabase integrations.
 
 <div align="center">
   <img src=".github/assets/preview.webp" alt="HOVEST Storefront on Desktop Browser and Mobile Device" width="100%" />
@@ -104,10 +106,10 @@
       </p>
     </td>
     <td width="50%" valign="top">
-      <h3>Fit & ZR Concierge + Admin PIN Gate</h3>
-      <img src=".github/assets/screen-tools-admin.webp" alt="HOVEST Fit Concierge Drawer and PIN-Gated Admin Console" width="100%" />
+      <h3>Fit & ZR Concierge + Isolated Auth Gate</h3>
+      <img src=".github/assets/screen-tools-admin.webp" alt="HOVEST Fit Concierge Drawer and Isolated Admin Auth Gate" width="100%" />
       <p>
-        Step-by-step sizing & wilaya tariff calculator (<code>FitConciergeDrawer</code>) alongside the private PIN-gated <strong>HOVEST Studio Admin</strong> console protected by HMAC-SHA256 sessions and sliding-window rate limits.
+        Step-by-step sizing & wilaya tariff calculator (<code>FitConciergeDrawer</code>) paired with the isolated PIN-gated <strong>HOVEST Studio Admin</strong> lock screen - zero storefront chrome, zero exposed hints, and fail-closed HMAC-SHA256 sessions.
       </p>
     </td>
   </tr>
@@ -137,7 +139,7 @@
         <li><strong>Verified COD Social Proof:</strong> Curated 3-card initial grid with <code>+3 Load More</code>, clickable photo lightbox, and category/photo filters inside <code>ReviewsDrawer</code>.</li>
         <li><strong>Progressive Web App (PWA):</strong> Installable app shell (<code>manifest.webmanifest</code>, <code>sw.js</code>, offline fallback, safe-area iOS header coverage, and iOS Add-to-Home-Screen guide).</li>
         <li><strong>Circular Theme Reveal & Motion Physics:</strong> Smooth View Transitions API circular spread, scroll progress rail, magnetic pills, kinetic display typography, and Lenis smooth scrolling.</li>
-        <li><strong>Command Search (⌘K / Ctrl+K):</strong> Instant overlay filtering drops, colorways, archives, and pages with tactile badges.</li>
+        <li><strong>Dynamic Category Filters & Search:</strong> Live category chips across <code>/drops</code> and <code>/archive</code> synced from admin config, paired with category-aware Command Search (<code>⌘K</code> / <code>Ctrl+K</code>) filtering pieces, colorways, categories, and wilayas.</li>
         <li><strong>Hydration-Safe Trilingual RTL:</strong> Deterministic SSR across <code>en</code>, <code>fr</code>, and <code>ar</code>, RTL-specific marquee keyframes, and reduced-motion support.</li>
       </ul>
     </td>
@@ -146,7 +148,8 @@
     <td width="50%" valign="top">
       <h3>Backend, Security & Persistence</h3>
       <ul>
-        <li><strong>Signed Admin Sessions:</strong> HMAC-SHA256 <code>HttpOnly</code> session cookies (<code>admin-auth.ts</code>) with timing-safe SHA-256 PIN comparison and same-origin CSRF checks.</li>
+        <li><strong>Signed Admin Sessions (Fail-Closed):</strong> HMAC-SHA256 <code>HttpOnly</code> session cookies (<code>admin-auth.ts</code>) with timing-safe SHA-256 PIN comparison, same-origin CSRF checks, and production fail-closed protection when <code>HOVEST_ADMIN_PIN</code> is unset.</li>
+        <li><strong>Strict Config & Input Validation:</strong> Category slug sanitization (blocking reserved/prototype-pollution IDs), in-use deletion guards, safe image URL checks (<code>/</code> or <code>https://</code> only), hex swatch validation, and server-side order size snapping.</li>
         <li><strong>API Rate Limiting:</strong> Sliding-window protection (<code>rate-limit.ts</code>) across checkout orders, concierge queries, polls, VIP signups, and auth attempts.</li>
         <li><strong>Server-Derived Pricing:</strong> Order totals, wilaya shipping fees, and promo discounts verified server-side on <code>POST /api/orders</code>.</li>
         <li><strong>Atomic Storage + Cloud Ready:</strong> Local atomic persistence with optional Supabase sync and Telegram bot order alerts.</li>
@@ -158,7 +161,7 @@
         <li><strong>Dynamic Edge OG & Twitter Cards:</strong> Bespoke <code>1200×630</code> PNG cards generated per route, locale, and product slug via <code>next/og</code>.</li>
         <li><strong>Trilingual Hreflang Alternates:</strong> Canonical URLs & <code>en-DZ</code>, <code>fr-DZ</code>, <code>ar-DZ</code> alternate tags across every indexable route.</li>
         <li><strong>AI Engine Optimization (AEO):</strong> Structured <code>public/llms.txt</code> manifesto + JSON-LD <code>Organization</code>, <code>Product</code>, and <code>BreadcrumbList</code> schemas.</li>
-        <li><strong>Zero-Leak Public UI:</strong> Admin routes are excluded from public storefront navigation and disallowed in <code>robots.ts</code>.</li>
+        <li><strong>Zero-Leak Public UI:</strong> Admin routes are excluded from public storefront navigation, isolated from storefront chrome via <code>StorefrontChrome</code>, marked <code>noindex, nofollow</code>, and disallowed in <code>robots.ts</code>.</li>
       </ul>
     </td>
   </tr>
@@ -170,28 +173,48 @@
 
 ## Admin Operations Studio & API Surface
 
-The private operations dashboard (`/[locale]/admin` → `OpsDashboard`) provides end-to-end fulfillment, catalog control, and Algerian COD logistics in one place without exposing any links in the public storefront:
+The private operations dashboard (`/[locale]/admin` → `OpsDashboard`) runs inside an **isolated app shell** (`StorefrontChrome` strips the public navbar, marketing footer, VIP signup form, Bag drawer, Fit Finder, Command Search, and scroll rail) with `noindex, nofollow` metadata. On desktop it uses a collapsible left sidebar (`240px` ↔ `72px` icon rail) and on mobile an RTL-aware slide-over navigation drawer, paired with a contextual sticky top bar and a Shopify-style **Sticky Unsaved Changes Bar** (`Discard` / `Save Changes`).
 
 ### Authentication & Security Model
-1. **PIN Gate (`POST /api/admin/auth`):** Validates the owner PIN using SHA-256 `timingSafeEqual` (`admin-auth.ts`), enforces same-origin checks, and rate-limits failed attempts (`5` tries per `15` minutes per IP).
+1. **Isolated PIN Gate (`POST /api/admin/auth`):** Centered lock screen (no exposed PIN hints) validating the owner PIN via SHA-256 `timingSafeEqual` (`admin-auth.ts`), same-origin CSRF checks, rate limiting (`5` attempts per `15` minutes per IP), and failing closed with `503` in production if `HOVEST_ADMIN_PIN` is unset.
 2. **Signed `HttpOnly` Cookie (`hovest_admin_session`):** Issues a 7-day HMAC-SHA256 signed session token so the raw PIN is never stored in browser storage or cookies.
 
-### 5-Tab Studio Workflow
-| Tab | Operational Capabilities |
+<div align="center">
+  <img src=".github/assets/screen-admin-studio.webp" alt="HOVEST Isolated Shopify-Style Admin Console Overview with Sample Orders" width="100%" />
+</div>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src=".github/assets/screen-admin-catalog.webp" alt="HOVEST Admin Catalog, Dynamic Categories and 15 Colorways" width="100%" />
+      <p align="center"><sub><strong>Catalog & Dynamic Categories</strong> - Inline pricing, category reassignment, 15+ color swatches, quick <code>+</code> color add & 2-step delete safety.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src=".github/assets/screen-admin-zr.webp" alt="HOVEST Admin ZR Express 80 Official Desks Directory" width="100%" />
+      <p align="center"><sub><strong>ZR Express Network</strong> - 69-wilaya tariff editor & searchable directory of all 80 official hubs/pickup desks with phone & Google Maps links.</sub></p>
+    </td>
+  </tr>
+</table>
+
+### 8-Section Studio Workflow
+| Section | Operational Capabilities |
 | :--- | :--- |
-| **1. Orders Pipeline** | Live KPI cards (*Needs Confirmation*, *Confirmation Rate*, *Active COD Revenue*, *VIP/Restock Leads*), search by name/phone/wilaya/`HV-` code, 5-stage status transitions (`To Confirm` → `Confirmed` → `Packed` → `ZR Express` → `Delivered` / `Cancelled`), inline tracking code & note editing, manual Instagram/WhatsApp order entry, 1-click WhatsApp confirmation message, and **ZR Express CSV export**. |
-| **2. Catalog & Stock** | Add new pieces, edit DZD pricing inline, toggle `active` vs `archive` drop status, and flip per-colorway `inStock` availability with live server sync (`PATCH /api/store-config`). |
-| **3. Promos** | Create fixed-amount (`DZD`) or percentage (`%`) promo codes and toggle active campaigns in real time. |
-| **4. VIP & Poll** | Live community next-colorway poll vote breakdown + searchable VIP waitlist and sold-out restock alert contacts with 1-click clipboard export. |
-| **5. ZR Express (69)** | Update the studio WhatsApp confirmation line and adjust Stop-Desk or Home delivery tariffs across all 69 Algerian wilayas. |
+| **1. Overview** | Actionable KPI cards (*Needs Confirmation*, *Confirmation Rate*, *Active COD Revenue*, *Sold-Out Colors*), quick-action shortcuts, **Urgent Call Queue** (1-tap phone call & WhatsApp confirmation), and **Top Wilayas** ranking. |
+| **2. Orders** | Search by name/phone/wilaya/`HV-` code, 5-stage status transitions (`To Confirm` → `Confirmed` → `Packed` → `ZR Express` → `Delivered` / `Cancelled`), inline tracking code & note editing, manual Instagram/WhatsApp order entry, 1-click WhatsApp confirmation message, and **ZR Express CSV export**. |
+| **3. Catalog** | Search & category filter, **New Piece** builder with 15 studio preset swatches + custom EN/FR/AR colorways (color picker, hex validation, image URL, default swatch, GSM & collection), inline price edits, `active` vs `archive` toggle, per-colorway stock toggle + quick `+` colorway add, and 2-step **Delete Piece** confirmation. |
+| **4. Categories** | Full EN/FR/AR category CRUD (up to `40` categories) with per-category sizing mode (`apparel` `S-XL`, `one-size`, `dimensions`), live storefront sync, and in-use deletion guards. |
+| **5. Promos** | Create fixed-amount (`DZD`) or percentage (`%`) promo codes and toggle active campaigns in real time. |
+| **6. VIP & Poll** | Live community next-colorway poll vote breakdown + searchable VIP waitlist and sold-out restock alert contacts with 1-click clipboard export. |
+| **7. ZR Express** | 4 official network KPIs (`80` desks, `5 kg` included / `30 kg` max, `150,000 DZD` COD cap, `08:00-20:00 7/7`), pill switcher (`Tariffs (69)` \| `Desks (80)`), batch-saved 69-wilaya tariff table with floating **Discard / Save Changes** bar, and searchable directory of all **80 official hubs & pickup offices** with phones and Google Maps links. |
+| **8. Settings** | Studio WhatsApp confirmation contact, EN/FR/AR language pill switcher, light/dark appearance toggle, **Lock Console**, and server-enforced rules & security status summary. |
 
 ### API Endpoints
 
 | Endpoint | Methods | Purpose |
 | :--- | :--- | :--- |
-| `/api/admin/auth` | `GET`, `POST`, `DELETE` | Check session status, unlock via PIN (`HttpOnly` HMAC cookie), and lock/logout. |
-| `/api/orders` | `GET`, `POST`, `PATCH` | Phone/code order lookup (public), server-priced COD order creation + Telegram alert, and admin pipeline updates. |
-| `/api/store-config` | `GET`, `PATCH` | Public hydration of live catalog/wilayas/promos and admin persistence for prices, stock, and tariffs. |
+| `/api/admin/auth` | `GET`, `POST`, `DELETE` | Check session status, unlock via PIN (`HttpOnly` HMAC cookie, fail-closed in prod), and lock/logout. |
+| `/api/orders` | `GET`, `POST`, `PATCH` | Phone/code order lookup (public), server-priced COD order creation with `ONE_SIZE` & valid-size snapping + Telegram alert, and admin pipeline updates. |
+| `/api/store-config` | `GET`, `PATCH` | Public hydration of live categories/catalog/wilayas/promos and hardened admin persistence (slug, hex, image URL & orphan-category checks). |
 | `/api/concierge` | `POST` | Server-side boxy hoodie sizing recommendation (`S`–`XL`) + wilaya ZR Express fee & ETA trace. |
 | `/api/poll` | `GET`, `POST` | Community next-colorway vote tally and rate-limited vote switching. |
 | `/api/vip` | `GET`, `POST` | VIP & restock contact capture (public) and admin lead retrieval. |
@@ -301,7 +324,7 @@ Every shareable route generates its own `1200×630` PNG social card via `src/lib
 ├── src/
 │   ├── app/
 │   │   ├── [locale]/               # Trilingual routes: en (default), fr, ar
-│   │   │   ├── admin/              # PIN-gated Ops Dashboard
+│   │   │   ├── admin/              # Isolated, noindex PIN-gated Ops Studio (8 sections)
 │   │   │   ├── archive/            # Sold-out & past editions showcase (+ OG/Twitter cards)
 │   │   │   ├── atelier/            # Craftsmanship, sizing & COD details (+ OG/Twitter cards)
 │   │   │   ├── checkout/           # Slide-to-confirm COD checkout & Atelier Ticket receipt
@@ -320,12 +343,13 @@ Every shareable route generates its own `1200×630` PNG social card via `src/lib
 │   │   ├── motion/                 # KineticText, MagneticPill, MarqueeTicker, SlideToConfirm, Lenis
 │   │   ├── pwa/                    # PwaRuntime connectivity/update pills, iOS guide & install button
 │   │   ├── seo/                    # JsonLd structured schema components
-│   │   ├── storefront/             # HeroFlagship, BagDrawer, CommunityProofStrip, ReviewsDrawer, CommandSearch
-│   │   └── ui/                     # Accessible primitives (Button, Badge, HovestSelect, QuantityStepper)
+│   │   ├── storefront/             # StorefrontChrome, HeroFlagship, BagDrawer, CommunityProofStrip, ReviewsDrawer, CommandSearch
+│   │   └── ui/                     # Accessible primitives (Button, Badge, portaled HovestSelect, QuantityStepper)
 │   ├── data/
-│   │   ├── catalog.ts              # Product definitions, 15 colorways, specs & sizing tables
+│   │   ├── catalog.ts              # Dynamic categories, sizing modes, products, 15 colorways & sizing tables
 │   │   ├── reviews.ts              # Verified COD customer delivery reports & fit telemetry
-│   │   └── wilayas.ts              # All 69 Algerian wilayas (01–69) with Stop-Desk & Home COD tariffs
+│   │   ├── wilayas.ts              # All 69 Algerian wilayas (01-69) with Stop-Desk & Home COD tariffs
+│   │   └── zr-desks.ts             # 80 official ZR Express hubs & pickup offices across 54 wilayas
 │   └── lib/
 │       ├── i18n/                   # Locale config (en, fr, ar) & complete trilingual dictionaries
 │       ├── server/                 # admin-auth.ts, hovest-db.ts, rate-limit.ts

@@ -2783,7 +2783,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
                             );
                           }}
                           className={cn(
-                            "rounded-full px-3 py-1 font-mono text-[11px] uppercase cursor-pointer",
+                            "rounded-full px-3 py-1 font-mono text-[11px] uppercase whitespace-nowrap cursor-pointer",
                             p.status === "active"
                               ? "bg-emerald-brand text-emerald-ink"
                               : "bg-surface text-muted"
