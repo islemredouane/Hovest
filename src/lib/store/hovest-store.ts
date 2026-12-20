@@ -126,6 +126,7 @@ interface HovestState {
 
   products: ProductItem[];
   addProduct: (product: ProductItem) => void;
+  removeProduct: (productId: string) => boolean;
   updateProductPrice: (productId: string, priceDzd: number) => void;
   updateProductCategory: (productId: string, categoryId: string) => void;
   toggleProductStatus: (productId: string) => void;
@@ -325,6 +326,18 @@ export const useHovestStore = create<HovestState>()(
         set((state) => ({
           products: [product, ...state.products],
         })),
+      removeProduct: (productId) => {
+        let removed = false;
+        set((state) => {
+          if (state.products.length <= 1) return state;
+          if (!state.products.some((p) => p.id === productId)) return state;
+          removed = true;
+          return {
+            products: state.products.filter((p) => p.id !== productId),
+          };
+        });
+        return removed;
+      },
       updateProductPrice: (productId, priceDzd) =>
         set((state) => ({
           products: state.products.map((p) =>

@@ -5,10 +5,7 @@ import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import { buildPageMetadata } from "@/lib/seo";
 import { StoreOrganizationJsonLd } from "@/components/seo/json-ld";
 import { RuntimeProviders } from "@/components/motion/smooth-scroll";
-import { ScrollProgressRail } from "@/components/motion/scroll-progress";
-import { HeaderDock } from "@/components/storefront/header-dock";
-import { Footer } from "@/components/storefront/footer";
-import { StorefrontOverlays } from "@/components/storefront/storefront-overlays";
+import { StorefrontChrome } from "@/components/storefront/storefront-chrome";
 import { PwaRuntime } from "@/components/pwa/pwa-runtime";
 
 export function generateStaticParams() {
@@ -95,11 +92,9 @@ export default async function LocaleLayout({
         dir={typedLocale === "ar" ? "rtl" : "ltr"}
         className={`flex min-h-dvh flex-col bg-canvas text-ink ${typedLocale === "ar" ? "locale-ar" : ""}`}
       >
-        <HeaderDock locale={typedLocale} dict={dict} />
-        <ScrollProgressRail />
-        <main className="flex-1 overflow-x-clip">{children}</main>
-        <Footer locale={typedLocale} dict={dict} />
-        <StorefrontOverlays locale={typedLocale} dict={dict} />
+        <StorefrontChrome locale={typedLocale} dict={dict}>
+          {children}
+        </StorefrontChrome>
         <PwaRuntime locale={typedLocale} />
       </div>
     </RuntimeProviders>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import * as Tabs from "@radix-ui/react-tabs";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import {
@@ -10,17 +11,28 @@ import {
   Copy,
   Download,
   ExternalLink,
+  FolderKanban,
+  LayoutDashboard,
   Lock,
+  Menu,
   MessageCircle,
+  Moon,
+  Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   Pencil,
   Phone,
   Plus,
   RefreshCw,
   Save,
   Search,
+  Settings,
   ShieldCheck,
+  Sun,
   Tag,
   Trash2,
+  Truck,
+  Undo2,
   Users,
   X,
 } from "lucide-react";
@@ -43,13 +55,15 @@ import {
 } from "@/data/catalog";
 import { getWilayaLabel } from "@/data/wilayas";
 import { getDesksByWilaya, ZR_DESKS, ZR_SERVICE_RULES } from "@/data/zr-desks";
-import { EASE_OUT_EXPO, SPRING_TACTILE } from "@/lib/motion";
+import { EASE_OUT_EXPO, SPRING_TACTILE, switchThemeSmooth } from "@/lib/motion";
 import { useHovestStore, type CustomerOrder, type OrderStatus } from "@/lib/store/hovest-store";
 import { buildWhatsAppLink, cn, formatDZD, isValidAlgerianPhone, sanitizeAlgerianPhone } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HovestSelect } from "@/components/ui/hovest-select";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
+import { HovestEmblem } from "@/components/storefront/hovest-logo";
+import { LanguageSwitcher } from "@/components/storefront/language-switcher";
 
 const STATUS_COLUMNS: { id: OrderStatus; labelEn: string; labelFr: string; labelAr: string }[] = [
   { id: "pending_confirmation", labelEn: "To Confirm", labelFr: "À Confirmer", labelAr: "بانتظار التأكيد" },
@@ -109,11 +123,15 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
 
   const products = useHovestStore((s) => s.products);
   const addProduct = useHovestStore((s) => s.addProduct);
+  const removeProduct = useHovestStore((s) => s.removeProduct);
   const updateProductPrice = useHovestStore((s) => s.updateProductPrice);
   const updateProductCategory = useHovestStore((s) => s.updateProductCategory);
   const toggleProductStatus = useHovestStore((s) => s.toggleProductStatus);
   const toggleColorStock = useHovestStore((s) => s.toggleColorStock);
   const addProductColorway = useHovestStore((s) => s.addProductColorway);
+
+  const theme = useHovestStore((s) => s.theme);
+  const toggleTheme = useHovestStore((s) => s.toggleTheme);
 
   const wilayas = useHovestStore((s) => s.wilayas);
   const updateWilayaRate = useHovestStore((s) => s.updateWilayaRate);
@@ -136,8 +154,18 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
   const [pinError, setPinError] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
 
+  // Shell navigation & layout state
+  const [activeAdminTab, setActiveAdminTab] = useState("overview");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [catalogSearch, setCatalogSearch] = useState("");
+  const [catalogCatFilter, setCatalogCatFilter] = useState("all");
+  const [confirmDeleteProdId, setConfirmDeleteProdId] = useState<string | null>(null);
+  const [zrSubTab, setZrSubTab] = useState<"tariffs" | "desks">("tariffs");
+  const tariffsSnapshotRef = useRef<typeof wilayas | null>(null);
+
   // Orders filter & inline draft editors
-  const [activeAdminTab, setActiveAdminTab] = useState("orders");
   const [orderSearch, setOrderSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | OrderStatus>("all");
   const [trackingDrafts, setTrackingDrafts] = useState<Record<string, string>>({});
@@ -203,8 +231,8 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
   const [newPromoVal, setNewPromoVal] = useState(300);
   const [wilayaSearch, setWilayaSearch] = useState("");
   const [deskSearch, setDeskSearch] = useState("");
-  const [showDesksDirectory, setShowDesksDirectory] = useState(false);
   const [tariffsDirty, setTariffsDirty] = useState(false);
+  const [ownerWaDirty, setOwnerWaDirty] = useState(false);
   const [savedBanner, setSavedBanner] = useState<string | null>(null);
 
   const flashBanner = (msg: string) => {
@@ -313,6 +341,12 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
         const pData = await pollRes.json();
         if (pData?.votes && typeof pData.votes === "object") setPollVotes(pData.votes);
       }
+      setLastSyncedAt(
+        new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ" : "en-GB", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }).format(new Date())
+      );
     } finally {
       setSyncing(false);
     }
@@ -529,7 +563,11 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
     URL.revokeObjectURL(url);
   };
 
-  const pendingCount = orders.filter((o) => o.status === "pending_confirmation").length;
+  const pendingOrders = useMemo(
+    () => orders.filter((o) => o.status === "pending_confirmation"),
+    [orders]
+  );
+  const pendingCount = pendingOrders.length;
   const nonCancelled = orders.filter((o) => o.status !== "cancelled");
   const confirmedOrBeyond = orders.filter((o) =>
     ["confirmed", "packed", "dispatched", "delivered"].includes(o.status)
@@ -538,10 +576,48 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
     orders.length > 0 ? Math.round((confirmedOrBeyond / orders.length) * 100) : 0;
   const totalRevenue = nonCancelled.reduce((acc, o) => acc + o.totalDzd, 0);
   const totalPollVotes = Object.values(pollVotes).reduce((a, b) => a + b, 0);
+  const soldOutColorCount = useMemo(
+    () =>
+      products.reduce(
+        (sum, p) => sum + p.colorways.filter((c) => !c.inStock).length,
+        0
+      ),
+    [products]
+  );
+  const topWilayas = useMemo(() => {
+    const map = new Map<string, { code: string; name: string; count: number; rev: number }>();
+    for (const o of orders) {
+      if (o.status === "cancelled") continue;
+      const prev = map.get(o.wilayaCode);
+      if (prev) {
+        prev.count += 1;
+        prev.rev += o.totalDzd;
+      } else {
+        map.set(o.wilayaCode, { code: o.wilayaCode, name: o.wilayaName, count: 1, rev: o.totalDzd });
+      }
+    }
+    return Array.from(map.values())
+      .sort((a, b) => b.count - a.count || b.rev - a.rev)
+      .slice(0, 5);
+  }, [orders]);
+
+  const filteredCatalog = useMemo(() => {
+    const q = catalogSearch.trim().toLowerCase();
+    return products.filter((p) => {
+      if (catalogCatFilter !== "all" && p.category !== catalogCatFilter) return false;
+      if (!q) return true;
+      return (
+        p.title.toLowerCase().includes(q) ||
+        p.slug.toLowerCase().includes(q) ||
+        p.collection.toLowerCase().includes(q) ||
+        getCategoryLabel(p.category, categories, locale).toLowerCase().includes(q)
+      );
+    });
+  }, [products, categories, locale, catalogSearch, catalogCatFilter]);
 
   if (!authChecked) {
     return (
-      <div className="mx-auto max-w-md px-5 py-24 text-center font-mono text-xs text-muted">
+      <div className="flex min-h-dvh items-center justify-center bg-canvas px-5 font-mono text-xs text-muted">
         {t3(locale, "LOADING HOVEST OPS...", "CHARGEMENT ATELIER...", "جاري التحميل...")}
       </div>
     );
@@ -549,25 +625,33 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
 
   if (!authed) {
     return (
-      <div className="mx-auto max-w-md px-5 py-20">
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-canvas px-5 py-12">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
-          className="rounded-3xl border border-hairline bg-elevated p-7 sm:p-8 space-y-6 shadow-xl"
+          className="w-full max-w-md rounded-3xl border border-hairline bg-elevated p-7 sm:p-8 space-y-6 shadow-xl"
         >
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-brand text-emerald-ink">
-              <Lock className="h-5 w-5" />
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <HovestEmblem className="h-10 w-10 shrink-0" />
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-brand">
+                  HOVEST™ STUDIO
+                </p>
+                <h1 className="font-display text-lg font-bold">
+                  {t3(locale, "Admin Console", "Console Atelier", "لوحة الإدارة")}
+                </h1>
+              </div>
             </div>
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-brand">
-                HOVEST™ ORAN 31000
-              </p>
-              <h1 className="font-display text-xl font-bold">
-                {t3(locale, "HOVEST Studio Admin", "Accès Atelier HOVEST", "دخول إدارة الاستوديو")}
-              </h1>
-            </div>
+            <button
+              type="button"
+              onClick={(e) => switchThemeSmooth(toggleTheme, e)}
+              aria-label="Toggle theme"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-surface text-ink hover:border-emerald-brand transition-colors cursor-pointer"
+            >
+              {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            </button>
           </div>
 
           <form onSubmit={handleUnlock} className="space-y-4">
@@ -581,7 +665,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
                 autoFocus
                 value={pinInput}
                 onChange={(e) => setPinInput(e.target.value)}
-                placeholder="•••••"
+                placeholder="••••••"
                 className="w-full rounded-xl border border-hairline bg-surface/65 px-4 py-3 font-mono text-base tracking-[0.3em] focus:border-emerald-brand focus:outline-none"
               />
             </label>
@@ -593,6 +677,17 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
               <span>{t3(locale, "Unlock Console", "Déverrouiller l'Atelier", "فتح لوحة التحكم")}</span>
             </Button>
           </form>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline/70 pt-4">
+            <LanguageSwitcher locale={locale} variant="pills" />
+            <Link
+              href={`/${locale}`}
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted hover:text-emerald-brand transition-colors"
+            >
+              <span>{t3(locale, "Back to store", "Retour boutique", "العودة للمتجر")}</span>
+              <ExternalLink className="h-3 w-3" />
+            </Link>
+          </div>
         </motion.div>
       </div>
     );
@@ -1013,115 +1108,528 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
     }
   };
 
-  return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 space-y-8 overflow-x-clip">
-      {/* Top Bar */}
-      <div className="flex flex-col gap-4 border-b border-hairline pb-6 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-[0.14em] text-emerald-brand">
-            {t3(locale, "HOVEST™ ORAN 31000 • STUDIO CONSOLE", "HOVEST™ ORAN 31000 • CONSOLE ATELIER", "HOVEST™ وهران 31000 • إدارة")}
-          </p>
-          <h1 className="font-display text-2xl sm:text-4xl font-bold">
-            {t3(locale, "Orders & ZR Express Operations", "Gestion Commandes & ZR Express", "إدارة الطلبات والمبيعات")}
-          </h1>
-        </div>
+  const navItems: {
+    id: string;
+    label: string;
+    icon: typeof LayoutDashboard;
+    badge?: number;
+    urgent?: boolean;
+  }[] = [
+    { id: "overview", label: t3(locale, "Overview", "Aperçu", "نظرة عامة"), icon: LayoutDashboard },
+    {
+      id: "orders",
+      label: t3(locale, "Orders", "Commandes", "الطلبات"),
+      icon: Clock,
+      badge: pendingCount > 0 ? pendingCount : orders.length > 0 ? orders.length : undefined,
+      urgent: pendingCount > 0,
+    },
+    { id: "catalog", label: t3(locale, "Catalog", "Catalogue", "المنتجات"), icon: Package, badge: products.length },
+    { id: "categories", label: t3(locale, "Categories", "Catégories", "التصنيفات"), icon: FolderKanban, badge: categories.length },
+    { id: "promos", label: t3(locale, "Promos", "Promos", "الأكواد"), icon: Tag, badge: promoCodes.length },
+    { id: "vip", label: t3(locale, "VIP & Poll", "VIP & Sondage", "VIP والاستطلاع"), icon: Users, badge: vipLeads.length > 0 ? vipLeads.length : undefined },
+    { id: "zrexpress", label: t3(locale, "ZR Express", "ZR Express", "ZR Express"), icon: Truck },
+    { id: "settings", label: t3(locale, "Settings", "Paramètres", "الإعدادات"), icon: Settings },
+  ];
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button variant="outline" size="sm" onClick={() => void syncFromServer()} disabled={syncing}>
-            <RefreshCw className={cn("h-3.5 w-3.5", syncing && "animate-spin")} />
-            <span>{t3(locale, "Sync", "Synchroniser", "تحديث")}</span>
-          </Button>
-          <Button variant="emerald" size="sm" onClick={exportCsv} disabled={orders.length === 0}>
-            <Download className="h-3.5 w-3.5" />
-            <span>{t3(locale, "Export ZR CSV", "Exporter CSV ZR", "تصدير CSV")}</span>
-          </Button>
-          <Button variant="ghost" size="sm" onClick={handleLock} title={t3(locale, "Lock console", "Verrouiller", "قفل")}>
-            <Lock className="h-3.5 w-3.5" />
-          </Button>
-        </div>
-      </div>
+  const activeNavMeta = navItems.find((n) => n.id === activeAdminTab) ?? navItems[0];
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="rounded-2xl border border-hairline bg-elevated p-4 space-y-1">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
-            {t3(locale, "Needs Confirmation", "À Confirmer (Urgent)", "بانتظار الاتصال")}
-          </p>
-          <p className="font-display text-2xl font-bold text-signal tabular-nums">{pendingCount}</p>
-        </div>
-        <div className="rounded-2xl border border-hairline bg-elevated p-4 space-y-1">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
-            {t3(locale, "Confirmation Rate", "Taux Confirmation", "نسبة التأكيد")}
-          </p>
-          <p className="font-display text-2xl font-bold text-emerald-brand tabular-nums">
-            {confirmRate}%
-          </p>
-        </div>
-        <div className="rounded-2xl border border-hairline bg-elevated p-4 space-y-1">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
-            {t3(locale, "Active COD Revenue", "CA COD Actif", "إجمالي المداخيل")}
-          </p>
-          <p className="font-display text-2xl font-bold tabular-nums">
-            {formatDZD(totalRevenue, locale)}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-hairline bg-elevated p-4 space-y-1">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
-            {t3(locale, "VIP / Restock Leads", "Contacts VIP / Réassort", "قائمة VIP والتذكير")}
-          </p>
-          <p className="font-display text-2xl font-bold tabular-nums">{vipLeads.length}</p>
-        </div>
-      </div>
+  const handleSelectNav = (id: string) => {
+    setActiveAdminTab(id);
+    setMobileNavOpen(false);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }
+  };
 
-      <AnimatePresence>
-        {savedBanner && (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="rounded-xl border border-emerald-brand/40 bg-emerald-brand/10 px-4 py-2.5 font-mono text-xs text-emerald-brand"
+  const handleDeleteProduct = (prod: ProductItem) => {
+    if (products.length <= 1) {
+      flashBanner(t3(locale, "At least 1 piece is required.", "Au moins 1 pièce requise.", "يجب بقاء قطعة واحدة على الأقل."));
+      return;
+    }
+    const ok = removeProduct(prod.id);
+    if (ok) {
+      syncConfigToServer();
+      setConfirmDeleteProdId(null);
+      flashBanner(t3(locale, `${prod.title} deleted`, `${prod.title} supprimé`, `تم حذف ${prod.title}`));
+    }
+  };
+
+  const renderSidebarLinks = (compact: boolean) => (
+    <nav className="flex-1 space-y-1 px-2.5 py-3 overflow-y-auto" aria-label="Admin navigation">
+      {navItems.map((item) => {
+        const Icon = item.icon;
+        const active = activeAdminTab === item.id;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            title={compact ? item.label : undefined}
+            onClick={() => handleSelectNav(item.id)}
+            className={cn(
+              "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-start text-xs font-medium transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-brand/35",
+              compact && "justify-center px-0",
+              active
+                ? "bg-emerald-brand text-emerald-ink font-semibold"
+                : "text-muted hover:bg-surface hover:text-ink"
+            )}
           >
-            ✓ {savedBanner}
-          </motion.div>
+            <Icon className="h-4 w-4 shrink-0" />
+            {!compact && <span className="flex-1 truncate">{item.label}</span>}
+            {!compact && item.badge !== undefined && (
+              <span
+                className={cn(
+                  "rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums",
+                  active
+                    ? "bg-black/20 text-emerald-ink"
+                    : item.urgent
+                      ? "bg-signal/15 text-signal"
+                      : "bg-surface text-muted"
+                )}
+              >
+                {item.badge}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </nav>
+  );
+
+  return (
+    <div className="flex min-h-dvh w-full bg-canvas text-ink">
+      {/* Desktop Sticky Sidebar */}
+      <aside
+        className={cn(
+          "hidden lg:flex lg:sticky lg:top-0 lg:h-dvh shrink-0 flex-col border-e border-hairline bg-elevated transition-[width] duration-200",
+          sidebarCollapsed ? "w-[72px]" : "w-60"
+        )}
+      >
+        <div
+          className={cn(
+            "flex h-16 shrink-0 items-center border-b border-hairline px-3",
+            sidebarCollapsed ? "justify-center" : "justify-between gap-2"
+          )}
+        >
+          <button
+            type="button"
+            onClick={() => handleSelectNav("overview")}
+            className="flex min-w-0 items-center gap-2.5 text-start cursor-pointer"
+          >
+            <HovestEmblem className="h-8 w-8 shrink-0" />
+            {!sidebarCollapsed && (
+              <div className="min-w-0">
+                <p className="font-display text-xs font-bold tracking-wider truncate">HOVEST™</p>
+                <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-emerald-brand truncate">
+                  {t3(locale, "Studio Console", "Console Atelier", "لوحة الإدارة")}
+                </p>
+              </div>
+            )}
+          </button>
+          {!sidebarCollapsed && (
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed(true)}
+              aria-label="Collapse sidebar"
+              className="rounded-lg p-1.5 text-muted hover:bg-surface hover:text-ink transition-colors cursor-pointer"
+            >
+              <PanelLeftClose className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        {renderSidebarLinks(sidebarCollapsed)}
+
+        <div className="shrink-0 border-t border-hairline p-2.5 space-y-2">
+          {sidebarCollapsed ? (
+            <div className="flex flex-col items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSidebarCollapsed(false)}
+                aria-label="Expand sidebar"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted hover:bg-surface hover:text-ink cursor-pointer"
+              >
+                <PanelLeftOpen className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => switchThemeSmooth(toggleTheme, e)}
+                aria-label="Toggle theme"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted hover:bg-surface hover:text-ink cursor-pointer"
+              >
+                {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={handleLock}
+                title={t3(locale, "Lock console", "Verrouiller", "قفل")}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted hover:bg-signal/10 hover:text-signal cursor-pointer"
+              >
+                <Lock className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-2 px-1">
+                <LanguageSwitcher locale={locale} variant="pills" />
+                <button
+                  type="button"
+                  onClick={(e) => switchThemeSmooth(toggleTheme, e)}
+                  aria-label="Toggle theme"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface/75 text-ink hover:border-emerald-brand transition-colors cursor-pointer"
+                >
+                  {theme === "light" ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+                </button>
+              </div>
+              <div className="flex items-center justify-between gap-2 px-1">
+                <Link
+                  href={`/${locale}`}
+                  className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted hover:text-emerald-brand transition-colors"
+                >
+                  <span>{t3(locale, "Live Store", "Boutique", "المتجر")}</span>
+                  <ExternalLink className="h-3 w-3" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLock}
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-mono text-[11px] text-muted hover:bg-signal/10 hover:text-signal transition-colors cursor-pointer"
+                >
+                  <Lock className="h-3 w-3" />
+                  <span>{t3(locale, "Lock", "Quitter", "قفل")}</span>
+                </button>
+              </div>
+              <p className="px-1 font-mono text-[10px] text-muted/80">
+                {lastSyncedAt
+                  ? t3(locale, `Synced • ${lastSyncedAt}`, `Synchro • ${lastSyncedAt}`, `محدث • ${lastSyncedAt}`)
+                  : t3(locale, "Oran 31000 • Live", "Oran 31000 • En ligne", "وهران 31000 • متصل")}
+              </p>
+            </>
+          )}
+        </div>
+      </aside>
+
+      {/* Mobile Slide-Over Sidebar Drawer */}
+      <AnimatePresence>
+        {mobileNavOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileNavOpen(false)}
+              className="absolute inset-0 bg-black/50 backdrop-blur-xs"
+            />
+            <motion.aside
+              initial={{ x: isAr ? 280 : -280 }}
+              animate={{ x: 0 }}
+              exit={{ x: isAr ? 280 : -280 }}
+              transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+              className="absolute inset-y-0 start-0 flex w-72 max-w-[85vw] flex-col border-e border-hairline bg-elevated shadow-2xl"
+            >
+              <div className="flex h-14 items-center justify-between border-b border-hairline px-4">
+                <div className="flex items-center gap-2.5">
+                  <HovestEmblem className="h-7 w-7 shrink-0" />
+                  <span className="font-display text-xs font-bold tracking-wider">HOVEST™ STUDIO</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileNavOpen(false)}
+                  aria-label="Close navigation"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-surface text-ink cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              {renderSidebarLinks(false)}
+              <div className="border-t border-hairline p-3 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <LanguageSwitcher locale={locale} variant="pills" onSelect={() => setMobileNavOpen(false)} />
+                  <button
+                    type="button"
+                    onClick={(e) => switchThemeSmooth(toggleTheme, e)}
+                    aria-label="Toggle theme"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-surface text-ink cursor-pointer"
+                  >
+                    {theme === "light" ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+                  </button>
+                </div>
+                <div className="flex items-center justify-between px-1">
+                  <Link href={`/${locale}`} className="inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-brand">
+                    <span>{t3(locale, "Live Store", "Boutique", "المتجر")}</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </Link>
+                  <button type="button" onClick={handleLock} className="inline-flex items-center gap-1 font-mono text-[11px] text-muted hover:text-signal cursor-pointer">
+                    <Lock className="h-3 w-3" />
+                    <span>{t3(locale, "Lock", "Quitter", "قفل")}</span>
+                  </button>
+                </div>
+              </div>
+            </motion.aside>
+          </div>
         )}
       </AnimatePresence>
 
-      <Tabs.Root value={activeAdminTab} onValueChange={setActiveAdminTab} className="space-y-6">
-        <Tabs.List
-          aria-label={t3(locale, "Admin Sections", "Sections Admin", "أقسام لوحة التحكم")}
-          className="inline-flex max-w-full overflow-x-auto flex-nowrap items-center rounded-full border border-hairline bg-surface/75 p-1 gap-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {[
-            { id: "orders", label: t3(locale, `Orders (${orders.length})`, `Commandes (${orders.length})`, `الطلبات (${orders.length})`) },
-            { id: "catalog", label: t3(locale, "Catalog & Stock", "Catalogue & Stock", "المنتجات والمخزون") },
-            { id: "promos", label: t3(locale, `Promos (${promoCodes.length})`, `Promos (${promoCodes.length})`, `الأكواد (${promoCodes.length})`) },
-            { id: "vip", label: t3(locale, "VIP & Poll", "VIP & Sondage", `VIP (${vipLeads.length})`) },
-            { id: "zrexpress", label: "ZR Express (69)" },
-          ].map((t) => {
-            const active = activeAdminTab === t.id;
-            return (
-              <Tabs.Trigger
-                key={t.id}
-                value={t.id}
-                className={cn(
-                  "relative z-10 inline-flex min-h-9 shrink-0 items-center justify-center rounded-full px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap transition-colors cursor-pointer focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-brand/35",
-                  active
-                    ? "text-emerald-ink"
-                    : "text-muted hover:text-ink"
+      {/* Main Content Area */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Sticky Contextual Admin Top Bar */}
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-hairline bg-canvas/95 backdrop-blur-md px-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open navigation"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-hairline bg-elevated text-ink lg:hidden cursor-pointer"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+            <div className="min-w-0">
+              <h1 className="font-display text-base sm:text-xl font-bold truncate">
+                {activeNavMeta.label}
+              </h1>
+              <p className="hidden sm:block font-mono text-[10px] uppercase tracking-wider text-muted">
+                {t3(
+                  locale,
+                  `${pendingCount} pending call${pendingCount === 1 ? "" : "s"} • ${products.length} pieces • ${categories.length} categories`,
+                  `${pendingCount} à confirmer • ${products.length} pièces • ${categories.length} catégories`,
+                  `${pendingCount} بانتظار التأكيد • ${products.length} قطع • ${categories.length} تصنيفات`
                 )}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => void syncFromServer()} disabled={syncing}>
+              <RefreshCw className={cn("h-3.5 w-3.5", syncing && "animate-spin")} />
+              <span className="hidden sm:inline">{t3(locale, "Sync", "Synchro", "تحديث")}</span>
+            </Button>
+            <Button variant="emerald" size="sm" onClick={exportCsv} disabled={orders.length === 0}>
+              <Download className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{t3(locale, "Export CSV", "Export CSV", "تصدير CSV")}</span>
+            </Button>
+          </div>
+        </header>
+
+        <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 space-y-6 pb-24">
+          <AnimatePresence>
+            {savedBanner && (
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="rounded-xl border border-emerald-brand/40 bg-emerald-brand/10 px-4 py-2.5 font-mono text-xs text-emerald-brand"
               >
-                {active && (
-                  <motion.span
-                    layoutId="admin-main-tab"
-                    transition={SPRING_TACTILE}
-                    className="absolute inset-0 -z-10 rounded-full bg-emerald-brand"
-                  />
-                )}
-                <span>{t.label}</span>
-              </Tabs.Trigger>
-            );
-          })}
-        </Tabs.List>
+                ✓ {savedBanner}
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <Tabs.Root value={activeAdminTab} onValueChange={setActiveAdminTab} className="space-y-6">
+            {/* Overview Home View */}
+            <Tabs.Content value="overview" className="hovest-tab-content space-y-6">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter("pending_confirmation");
+                    handleSelectNav("orders");
+                  }}
+                  className="rounded-2xl border border-hairline bg-elevated p-4 text-start space-y-1 hover:border-signal/50 transition-colors cursor-pointer"
+                >
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                    {t3(locale, "Needs Confirmation", "À Confirmer", "بانتظار التأكيد")}
+                  </p>
+                  <p className="font-display text-2xl font-bold text-signal tabular-nums">{pendingCount}</p>
+                </button>
+                <div className="rounded-2xl border border-hairline bg-elevated p-4 space-y-1">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                    {t3(locale, "Confirmation Rate", "Taux Confirmation", "نسبة التأكيد")}
+                  </p>
+                  <p className="font-display text-2xl font-bold text-emerald-brand tabular-nums">
+                    {confirmRate}%
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-hairline bg-elevated p-4 space-y-1">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                    {t3(locale, "Active COD Revenue", "CA COD Actif", "إجمالي المداخيل")}
+                  </p>
+                  <p className="font-display text-2xl font-bold tabular-nums">
+                    {formatDZD(totalRevenue, locale)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleSelectNav("catalog")}
+                  className="rounded-2xl border border-hairline bg-elevated p-4 text-start space-y-1 hover:border-emerald-brand/50 transition-colors cursor-pointer"
+                >
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                    {t3(locale, "Sold-Out Colors", "Coloris Épuisés", "ألوان نفدت")}
+                  </p>
+                  <p className="font-display text-2xl font-bold tabular-nums">{soldOutColorCount}</p>
+                </button>
+              </div>
+
+              {/* Quick Actions Strip */}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Button
+                  type="button"
+                  variant="emerald"
+                  size="sm"
+                  onClick={() => {
+                    setShowManualOrder(true);
+                    handleSelectNav("orders");
+                  }}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>{t3(locale, "New Manual Order", "Commande Instagram / Tél", "طلب يدوي جديد")}</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setShowNewProduct(true);
+                    handleSelectNav("catalog");
+                  }}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>{t3(locale, "New Piece", "Nouvelle Pièce", "قطعة جديدة")}</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleSelectNav("categories")}
+                >
+                  <FolderKanban className="h-3.5 w-3.5" />
+                  <span>{t3(locale, "Manage Categories", "Gérer Catégories", "إدارة التصنيفات")}</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setZrSubTab("desks");
+                    handleSelectNav("zrexpress");
+                  }}
+                >
+                  <Truck className="h-3.5 w-3.5" />
+                  <span>{t3(locale, "ZR Desks (80)", "Bureaux ZR (80)", "مكاتب ZR (80)")}</span>
+                </Button>
+              </div>
+
+              <div className="grid gap-5 lg:grid-cols-12">
+                {/* Urgent Call Queue */}
+                <div className="lg:col-span-7 rounded-2xl border border-hairline bg-elevated p-5 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-display text-sm sm:text-base font-bold">
+                      {t3(locale, "Urgent Call Queue", "Appels Prioritaires", "طلبات تنتظر الاتصال")}
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectNav("orders")}
+                      className="font-mono text-[11px] font-semibold text-emerald-brand hover:underline cursor-pointer"
+                    >
+                      {t3(locale, "All orders →", "Voir tout →", "كل الطلبات")}
+                    </button>
+                  </div>
+
+                  {pendingOrders.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-hairline bg-surface/40 px-4 py-8 text-center space-y-2">
+                      <p className="font-semibold text-sm text-ink">
+                        {t3(locale, "Queue is clear", "Aucune commande en attente", "لا توجد طلبات معلقة")}
+                      </p>
+                      <p className="text-xs text-muted">
+                        {t3(
+                          locale,
+                          "New COD checkouts will appear here for phone confirmation.",
+                          "Les nouvelles commandes apparaîtront ici pour confirmation téléphonique.",
+                          "ستظهر الطلبات الجديدة هنا لتأكيدها عبر الهاتف."
+                        )}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {pendingOrders.slice(0, 5).map((o) => (
+                        <div
+                          key={o.id}
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hairline/70 bg-surface/50 px-3.5 py-3 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <p className="font-semibold text-ink truncate">
+                              {o.customerName}{" "}
+                              <span className="font-mono text-[11px] text-emerald-brand">
+                                • {o.wilayaCode} {o.wilayaName}
+                              </span>
+                            </p>
+                            <p className="font-mono text-[11px] text-muted">
+                              {o.id} • {formatDZD(o.totalDzd, locale)} • {o.deliveryMode.toUpperCase()}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <a
+                              href={`tel:${o.phone}`}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-hairline bg-elevated text-ink hover:border-emerald-brand"
+                              aria-label={`Call ${o.customerName}`}
+                            >
+                              <Phone className="h-3.5 w-3.5" />
+                            </a>
+                            <a
+                              href={buildWhatsAppLink(
+                                o.phone,
+                                `Salam ${o.customerName}, HOVEST™ ici pour confirmer votre commande ${o.id} (${formatDZD(o.totalDzd, locale)}).`
+                              )}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-brand text-emerald-ink"
+                              aria-label={`WhatsApp ${o.customerName}`}
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" />
+                            </a>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Top Wilayas Breakdown */}
+                <div className="lg:col-span-5 rounded-2xl border border-hairline bg-elevated p-5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-display text-sm sm:text-base font-bold">
+                      {t3(locale, "Top Wilayas", "Top Wilayas", "أكثر الولايات طلباً")}
+                    </h2>
+                    <Badge variant="emerald">{ZR_SERVICE_RULES.coveredWilayas} hubs</Badge>
+                  </div>
+
+                  {topWilayas.length === 0 ? (
+                    <p className="py-8 text-center text-xs text-muted">
+                      {t3(locale, "No orders yet to rank wilayas.", "Pas encore de commandes.", "لا توجد بيانات بعد.")}
+                    </p>
+                  ) : (
+                    <div className="space-y-3">
+                      {topWilayas.map((tw) => {
+                        const maxCount = topWilayas[0]?.count || 1;
+                        const pct = Math.round((tw.count / maxCount) * 100);
+                        return (
+                          <div key={tw.code} className="space-y-1">
+                            <div className="flex justify-between text-xs">
+                              <span className="font-medium truncate">
+                                {tw.code} • {tw.name}
+                              </span>
+                              <span className="font-mono text-muted shrink-0">
+                                {tw.count} • {formatDZD(tw.rev, locale)}
+                              </span>
+                            </div>
+                            <div className="h-1.5 overflow-hidden rounded-full bg-surface">
+                              <div className="h-full rounded-full bg-emerald-brand" style={{ width: `${pct}%` }} />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </Tabs.Content>
 
         {/* Tab 1: Orders Pipeline */}
         <Tabs.Content value="orders" className="hovest-tab-content space-y-5">
@@ -1621,8 +2129,8 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
           )}
         </Tabs.Content>
 
-        {/* Tab 2: Categories, Drops, Prices & Per-Color Stock */}
-        <Tabs.Content value="catalog" className="hovest-tab-content space-y-5">
+        {/* Dedicated Categories View */}
+        <Tabs.Content value="categories" className="hovest-tab-content space-y-5">
           {/* Dynamic Product Categories Manager */}
           <div className="rounded-2xl border border-hairline bg-elevated p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1841,16 +2349,38 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
               </Button>
             </form>
           </div>
+        </Tabs.Content>
 
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-xs text-muted">
-              {t3(
-                locale,
-                "Adjust prices, categories, stock status, or mark individual colors sold out.",
-                "Modifiez les prix, catégories, statuts ou coupez un coloris en rupture.",
-                "تحكم في الأسعار، التصنيفات، تفعيل القطع وتوفر كل لون."
-              )}
-            </p>
+        {/* Dedicated Catalog & Inventory View */}
+        <Tabs.Content value="catalog" className="hovest-tab-content space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2 flex-1">
+              <div className="relative flex-1 min-w-48 max-w-xs">
+                <Search className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted" />
+                <input
+                  type="text"
+                  value={catalogSearch}
+                  onChange={(e) => setCatalogSearch(e.target.value)}
+                  placeholder={t3(locale, "Search pieces...", "Rechercher une pièce...", "بحث في المنتجات...")}
+                  className="w-full rounded-xl border border-hairline bg-elevated ps-9 pe-3 py-2 text-xs focus:border-emerald-brand focus:outline-none"
+                />
+              </div>
+              <div className="w-40">
+                <HovestSelect
+                  size="sm"
+                  searchable={false}
+                  value={catalogCatFilter}
+                  onChange={setCatalogCatFilter}
+                  options={[
+                    { value: "all", label: t3(locale, "All categories", "Toutes", "كل التصنيفات") },
+                    ...categories.map((c) => ({
+                      value: c.id,
+                      label: getCategoryLabel(c.id, categories, locale),
+                    })),
+                  ]}
+                />
+              </div>
+            </div>
             <Button variant="emerald" size="sm" onClick={() => setShowNewProduct((v) => !v)}>
               <Plus className="h-3.5 w-3.5" />
               <span>{t3(locale, "New Piece", "Nouvelle Pièce", "إضافة قطعة جديدة")}</span>
@@ -2210,7 +2740,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
                 </tr>
               </thead>
               <tbody>
-                {products.map((p) => {
+                {filteredCatalog.map((p) => {
                   const draft = priceDrafts[p.id] ?? p.priceDzd;
                   return (
                     <tr key={p.id} className="border-b border-hairline/60 last:border-0">
@@ -2372,18 +2902,39 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
                         />
                       </td>
                       <td className="p-4">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            updateProductPrice(p.id, draft);
-                            syncConfigToServer();
-                            flashBanner(`${p.title} → ${formatDZD(draft, locale)}`);
-                          }}
-                        >
-                          <Save className="h-3.5 w-3.5" />
-                          <span>{t3(locale, "Save", "Enreg.", "حفظ")}</span>
-                        </Button>
+                        <div className="flex items-center gap-1.5">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              updateProductPrice(p.id, draft);
+                              syncConfigToServer();
+                              flashBanner(`${p.title} → ${formatDZD(draft, locale)}`);
+                            }}
+                          >
+                            <Save className="h-3.5 w-3.5" />
+                            <span>{t3(locale, "Save", "Enreg.", "حفظ")}</span>
+                          </Button>
+                          {confirmDeleteProdId === p.id ? (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteProduct(p)}
+                              className="rounded-full bg-signal px-2.5 py-1.5 font-mono text-[10px] font-bold text-white cursor-pointer"
+                            >
+                              {t3(locale, "Confirm", "Confirmer", "تأكيد")}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteProdId(p.id)}
+                              disabled={products.length <= 1}
+                              aria-label={`${t3(locale, "Delete", "Supprimer", "حذف")} ${p.title}`}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-signal/10 hover:text-signal disabled:opacity-30 cursor-pointer"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -2615,44 +3166,8 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
           </div>
         </Tabs.Content>
 
-        {/* Tab 5: Owner WhatsApp + ZR Express 69-Wilaya Table & 80 Official Desks */}
-        <Tabs.Content value="zrexpress" className="hovest-tab-content space-y-6">
-          <div className="rounded-2xl border border-hairline bg-elevated p-5 flex flex-col sm:flex-row sm:items-end gap-4">
-            <label className="w-full sm:flex-1 space-y-1.5">
-              <span className="font-mono text-xs uppercase text-muted">
-                {t3(
-                  locale,
-                  "HOVEST™ WhatsApp / Confirmation Phone",
-                  "Numéro WhatsApp / Téléphone HOVEST™ (Confirmation)",
-                  "رقم واتساب / هاتف HOVEST™ للتأكيد"
-                )}
-              </span>
-              <input
-                id="owner-whatsapp"
-                type="tel"
-                value={ownerWhatsApp}
-                onChange={(e) => setOwnerWhatsApp(e.target.value)}
-                className="w-full rounded-xl border border-hairline bg-surface px-3.5 py-2.5 font-mono text-sm"
-              />
-            </label>
-            <Button
-              variant="emerald"
-              onClick={() => {
-                syncConfigToServer();
-                flashBanner(
-                  t3(
-                    locale,
-                    `WhatsApp updated: ${ownerWhatsApp}`,
-                    `WhatsApp mis à jour : ${ownerWhatsApp}`,
-                    `تم تحديث رقم واتساب: ${ownerWhatsApp}`
-                  )
-                );
-              }}
-            >
-              {t3(locale, "Save", "Enregistrer", "حفظ")}
-            </Button>
-          </div>
-
+        {/* Tab 5: ZR Express 69-Wilaya Tariffs & 80 Official Desks */}
+        <Tabs.Content value="zrexpress" className="hovest-tab-content space-y-5">
           {/* Official ZR Express Network Stats */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="rounded-2xl border border-hairline bg-elevated p-4 space-y-0.5">
@@ -2716,262 +3231,414 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-hairline bg-surface/65 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-muted">
-            <span>
-              {t3(
-                locale,
-                "Stop Desk coverage synced with zrexpress.net (80 desks). Public tariff API is offline, so adjust your contracted Oran prices here and click Save Tariffs.",
-                "Couverture Stop Desk synchronisée avec zrexpress.net (80 bureaux). API tarifs publique indisponible - ajustez vos tarifs Oran ici puis cliquez sur Enregistrer.",
-                "تمت مزامنة المكاتب مع zrexpress.net (80 مكتباً). عدّل أسعار عقد وهران هنا ثم اضغط حفظ الأسعار."
-              )}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {/* Pill Switcher matching LanguageSwitcher */}
+            <div
+              role="tablist"
+              aria-label="ZR Express sections"
+              className="inline-flex max-w-full items-center rounded-full border border-hairline bg-surface/75 p-1 gap-0.5"
+            >
+              {(
+                [
+                  { id: "tariffs" as const, label: t3(locale, "Tariffs (69)", "Tarifs (69)", "الأسعار (69)") },
+                  { id: "desks" as const, label: t3(locale, `Desks (${ZR_DESKS.length})`, `Bureaux (${ZR_DESKS.length})`, `المكاتب (${ZR_DESKS.length})`) },
+                ] as const
+              ).map((sub) => {
+                const active = zrSubTab === sub.id;
+                return (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setZrSubTab(sub.id)}
+                    className={cn(
+                      "inline-flex min-h-9 items-center justify-center rounded-full px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-brand/35",
+                      active ? "bg-emerald-brand text-emerald-ink" : "text-muted hover:text-ink"
+                    )}
+                  >
+                    {sub.label}
+                  </button>
+                );
+              })}
+            </div>
+
             <a
               href="https://app.zrexpress.app/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold text-emerald-brand hover:underline"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-elevated px-3.5 py-2 font-mono text-[11px] font-semibold text-emerald-brand hover:border-emerald-brand transition-colors"
             >
               <span>app.zrexpress.app</span>
               <ExternalLink className="h-3 w-3" />
             </a>
           </div>
 
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <input
-                type="text"
-                value={wilayaSearch}
-                onChange={(e) => setWilayaSearch(e.target.value)}
-                placeholder={t3(
-                  locale,
-                  "Filter 69 wilayas (e.g. 31, Oran, Algiers, وهران)...",
-                  "Filtrer les 69 wilayas (ex : 31, Oran, Alger, وهران)...",
-                  "بحث في 69 ولاية (مثال: 31، وهران، الجزائر)..."
-                )}
-                className="w-full max-w-sm rounded-xl border border-hairline bg-elevated px-4 py-2.5 text-xs focus:border-emerald-brand focus:outline-none"
-              />
-              <div className="flex flex-wrap items-center gap-2">
+          {zrSubTab === "tariffs" ? (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <input
+                  type="text"
+                  value={wilayaSearch}
+                  onChange={(e) => setWilayaSearch(e.target.value)}
+                  placeholder={t3(
+                    locale,
+                    "Filter 69 wilayas (e.g. 31, Oran, Algiers, وهران)...",
+                    "Filtrer les 69 wilayas (ex : 31, Oran, Alger, وهران)...",
+                    "بحث في 69 ولاية (مثال: 31، وهران، الجزائر)..."
+                  )}
+                  className="w-full max-w-sm rounded-xl border border-hairline bg-elevated px-4 py-2.5 text-xs focus:border-emerald-brand focus:outline-none"
+                />
+                <p className="text-[11px] text-muted">
+                  {t3(
+                    locale,
+                    "Edit rates directly, then use the bottom bar to save or discard.",
+                    "Modifiez les tarifs puis validez via la barre en bas.",
+                    "عدّل الأسعار مباشرة ثم احفظها أو تراجع من الشريط السفلي."
+                  )}
+                </p>
+              </div>
+
+              <div className="overflow-x-auto rounded-2xl border border-hairline bg-elevated max-h-[560px]">
+                <table className="w-full text-start text-xs">
+                  <thead className="sticky top-0 bg-surface border-b border-hairline font-mono uppercase text-muted z-10">
+                    <tr>
+                      <th className="p-3 text-start">Wilaya</th>
+                      <th className="p-3 text-start">{t3(locale, "Home (DZD)", "Domicile (DA)", "للمنزل")}</th>
+                      <th className="p-3 text-start">{t3(locale, "Stopdesk (DZD)", "Bureau ZR (DA)", "المكتب")}</th>
+                      <th className="p-3 text-start">{t3(locale, "Desks", "Bureaux", "المكاتب")}</th>
+                      <th className="p-3 text-start">{t3(locale, "ETA", "Délai", "المدة")}</th>
+                      <th className="p-3 text-start">{t3(locale, "Tier", "Tarif", "المصدر")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredWilayas.map((w) => {
+                      const desks = getDesksByWilaya(w.code);
+                      const pickupCount = desks.filter((d) => d.pickup).length;
+                      return (
+                        <tr key={w.code} className="border-b border-hairline/50">
+                          <td className="p-3 font-medium whitespace-nowrap">
+                            {w.code} - {getWilayaLabel(w, locale)}
+                          </td>
+                          <td className="p-3">
+                            <input
+                              id={`dom-${w.code}`}
+                              aria-label={`Domicile ${w.nameFr}`}
+                              type="number"
+                              min={0}
+                              max={20000}
+                              step={50}
+                              value={w.domicile}
+                              onChange={(e) => {
+                                if (!tariffsSnapshotRef.current) {
+                                  tariffsSnapshotRef.current = wilayas.map((item) => ({ ...item }));
+                                }
+                                updateWilayaRate(w.code, Math.max(0, Number(e.target.value) || 0), w.stopdesk);
+                                setTariffsDirty(true);
+                              }}
+                              className="w-24 rounded-lg border border-hairline bg-surface px-2 py-1 font-mono"
+                            />
+                          </td>
+                          <td className="p-3">
+                            <input
+                              id={`desk-${w.code}`}
+                              aria-label={`Stopdesk ${w.nameFr}`}
+                              type="number"
+                              min={0}
+                              max={20000}
+                              step={50}
+                              value={w.stopdesk ?? ""}
+                              placeholder="-"
+                              onChange={(e) => {
+                                if (!tariffsSnapshotRef.current) {
+                                  tariffsSnapshotRef.current = wilayas.map((item) => ({ ...item }));
+                                }
+                                updateWilayaRate(
+                                  w.code,
+                                  w.domicile,
+                                  e.target.value === "" ? null : Math.max(0, Number(e.target.value) || 0)
+                                );
+                                setTariffsDirty(true);
+                              }}
+                              className="w-24 rounded-lg border border-hairline bg-surface px-2 py-1 font-mono"
+                            />
+                          </td>
+                          <td className="p-3 whitespace-nowrap">
+                            {desks.length > 0 ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDeskSearch(w.code);
+                                  setZrSubTab("desks");
+                                }}
+                                className="inline-flex items-center gap-1 rounded-full border border-emerald-brand/35 bg-emerald-brand/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-brand hover:bg-emerald-brand/20 cursor-pointer"
+                              >
+                                {pickupCount > 0
+                                  ? `${pickupCount} ${t3(locale, "desk" + (pickupCount > 1 ? "s" : ""), "bureau" + (pickupCount > 1 ? "x" : ""), "مكتب")}`
+                                  : t3(locale, "Hub only", "Hub seul", "مركز فقط")}
+                              </button>
+                            ) : (
+                              <span className="font-mono text-[10px] text-muted">
+                                {t3(locale, "Home only", "Domicile", "منزل فقط")}
+                              </span>
+                            )}
+                          </td>
+                          <td className="p-3 font-mono text-[11px] text-muted whitespace-nowrap">
+                            {w.etaDays.endsWith("h") ? w.etaDays : `${w.etaDays}d`}
+                          </td>
+                          <td className="p-3 font-mono text-[10px] text-muted whitespace-nowrap">
+                            {w.fromHighlight
+                              ? t3(locale, "Official", "Officiel", "رسمي")
+                              : t3(locale, "Regional", "Régional", "جهوي")}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-hairline bg-elevated p-4 sm:p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-display text-sm sm:text-base font-bold text-ink">
+                    {t3(
+                      locale,
+                      `Official ZR Express Desks (${filteredDesks.length}/${ZR_DESKS.length})`,
+                      `Bureaux Officiels ZR Express (${filteredDesks.length}/${ZR_DESKS.length})`,
+                      `مكاتب ZR Express الرسمية (${filteredDesks.length}/${ZR_DESKS.length})`
+                    )}
+                  </h3>
+                  <p className="text-[11px] text-muted">
+                    {t3(
+                      locale,
+                      `Support: ${ZR_SERVICE_RULES.supportPhone} • 40 sorting centers & 40 pickup offices`,
+                      `Support : ${ZR_SERVICE_RULES.supportPhone} • 40 centres de tri & 40 bureaux`,
+                      `الدعم: ${ZR_SERVICE_RULES.supportPhone} • 40 مركز فرز و40 مكتب`
+                    )}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <input
+                    type="text"
+                    value={deskSearch}
+                    onChange={(e) => setDeskSearch(e.target.value)}
+                    placeholder={t3(locale, "Search hub, wilaya, phone...", "Chercher bureau, wilaya, tél...", "بحث باسم المكتب أو الولاية...")}
+                    className="flex-1 sm:w-64 rounded-xl border border-hairline bg-surface px-3 py-2 text-xs focus:border-emerald-brand focus:outline-none"
+                  />
+                  {deskSearch && (
+                    <Button type="button" variant="outline" size="sm" onClick={() => setDeskSearch("")}>
+                      <X className="h-3.5 w-3.5" />
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 max-h-[520px] overflow-y-auto pe-1">
+                {filteredDesks.map((d) => (
+                  <div
+                    key={d.id}
+                    className="rounded-xl border border-hairline bg-surface/60 p-3 space-y-1.5 text-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-ink truncate">
+                          {locale === "ar" ? d.nameAr : d.name}
+                        </p>
+                        <p className="font-mono text-[10px] text-muted">
+                          {d.wilayaCode} • {d.commune}
+                        </p>
+                      </div>
+                      <Badge variant={d.pickup ? "emerald" : "outline"}>
+                        {d.type === "centre_de_tri"
+                          ? t3(locale, "HUB", "TRI", "فرز")
+                          : d.pickup
+                            ? t3(locale, "DESK", "BUREAU", "مكتب")
+                            : t3(locale, "NO PICKUP", "SANS RETRAIT", "بدون استلام")}
+                      </Badge>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+                      {d.phone ? (
+                        <span dir="ltr" className="inline-flex items-center gap-1 font-mono text-muted">
+                          <Phone className="h-3 w-3 text-emerald-brand shrink-0" />
+                          {d.phone}
+                        </span>
+                      ) : (
+                        <span className="font-mono text-[10px] text-muted">-</span>
+                      )}
+                      {d.mapsUrl && (
+                        <a
+                          href={d.mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-emerald-brand hover:underline"
+                        >
+                          <span>{t3(locale, "Map", "Carte", "خريطة")}</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </Tabs.Content>
+
+        {/* Tab 6: Dedicated Studio Settings */}
+        <Tabs.Content value="settings" className="hovest-tab-content space-y-5">
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="rounded-2xl border border-hairline bg-elevated p-5 space-y-4">
+              <div>
+                <h2 className="font-display text-sm sm:text-base font-bold">
+                  {t3(locale, "Order Confirmation Contact", "Contact Confirmation", "رقم تأكيد الطلبات")}
+                </h2>
+                <p className="text-xs text-muted mt-0.5">
+                  {t3(
+                    locale,
+                    "Used for customer WhatsApp links and COD order alerts.",
+                    "Utilisé pour les liens WhatsApp clients et notifications COD.",
+                    "يُستخدم في روابط واتساب الزبائن وتنبيهات الطلبات."
+                  )}
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <input
+                  id="owner-whatsapp"
+                  type="tel"
+                  value={ownerWhatsApp}
+                  onChange={(e) => {
+                    setOwnerWhatsApp(e.target.value);
+                    setOwnerWaDirty(true);
+                  }}
+                  className="flex-1 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 font-mono text-sm focus:border-emerald-brand focus:outline-none"
+                />
                 <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowDesksDirectory((v) => !v)}
-                >
-                  <span>
-                    {showDesksDirectory
-                      ? t3(locale, "Hide 80 Desks", "Masquer 80 Bureaux", "إخفاء المكاتب")
-                      : t3(locale, "Browse 80 Desks", "Voir les 80 Bureaux", "عرض 80 مكتباً")}
-                  </span>
-                </Button>
-                <Button
-                  type="button"
-                  variant={tariffsDirty ? "emerald" : "outline"}
-                  size="sm"
-                  disabled={!tariffsDirty}
+                  variant="emerald"
                   onClick={() => {
                     syncConfigToServer();
-                    setTariffsDirty(false);
+                    setOwnerWaDirty(false);
                     flashBanner(
-                      t3(locale, "ZR Express tariffs saved", "Tarifs ZR Express enregistrés", "تم حفظ أسعار ZR Express")
+                      t3(
+                        locale,
+                        `WhatsApp updated: ${ownerWhatsApp}`,
+                        `WhatsApp mis à jour : ${ownerWhatsApp}`,
+                        `تم تحديث رقم واتساب: ${ownerWhatsApp}`
+                      )
                     );
                   }}
                 >
                   <Save className="h-3.5 w-3.5" />
-                  <span>{t3(locale, "Save Tariffs", "Enregistrer Tarifs", "حفظ الأسعار")}</span>
+                  <span>{t3(locale, "Save", "Enregistrer", "حفظ")}</span>
                 </Button>
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-hairline bg-elevated max-h-[540px]">
-              <table className="w-full text-start text-xs">
-                <thead className="sticky top-0 bg-surface border-b border-hairline font-mono uppercase text-muted z-10">
-                  <tr>
-                    <th className="p-3 text-start">Wilaya</th>
-                    <th className="p-3 text-start">{t3(locale, "Home (DZD)", "Domicile (DA)", "للمنزل")}</th>
-                    <th className="p-3 text-start">{t3(locale, "Stopdesk (DZD)", "Bureau ZR (DA)", "المكتب")}</th>
-                    <th className="p-3 text-start">{t3(locale, "Desks", "Bureaux", "المكاتب")}</th>
-                    <th className="p-3 text-start">{t3(locale, "ETA", "Délai", "المدة")}</th>
-                    <th className="p-3 text-start">{t3(locale, "Tier", "Tarif", "المصدر")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredWilayas.map((w) => {
-                    const desks = getDesksByWilaya(w.code);
-                    const pickupCount = desks.filter((d) => d.pickup).length;
-                    return (
-                      <tr key={w.code} className="border-b border-hairline/50">
-                        <td className="p-3 font-medium whitespace-nowrap">
-                          {w.code} - {getWilayaLabel(w, locale)}
-                        </td>
-                        <td className="p-3">
-                          <input
-                            id={`dom-${w.code}`}
-                            aria-label={`Domicile ${w.nameFr}`}
-                            type="number"
-                            min={0}
-                            max={20000}
-                            step={50}
-                            value={w.domicile}
-                            onChange={(e) => {
-                              updateWilayaRate(w.code, Math.max(0, Number(e.target.value) || 0), w.stopdesk);
-                              setTariffsDirty(true);
-                            }}
-                            className="w-24 rounded-lg border border-hairline bg-surface px-2 py-1 font-mono"
-                          />
-                        </td>
-                        <td className="p-3">
-                          <input
-                            id={`desk-${w.code}`}
-                            aria-label={`Stopdesk ${w.nameFr}`}
-                            type="number"
-                            min={0}
-                            max={20000}
-                            step={50}
-                            value={w.stopdesk ?? ""}
-                            placeholder="-"
-                            onChange={(e) => {
-                              updateWilayaRate(
-                                w.code,
-                                w.domicile,
-                                e.target.value === "" ? null : Math.max(0, Number(e.target.value) || 0)
-                              );
-                              setTariffsDirty(true);
-                            }}
-                            className="w-24 rounded-lg border border-hairline bg-surface px-2 py-1 font-mono"
-                          />
-                        </td>
-                        <td className="p-3 whitespace-nowrap">
-                          {desks.length > 0 ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setDeskSearch(w.code);
-                                setShowDesksDirectory(true);
-                              }}
-                              className="inline-flex items-center gap-1 rounded-full border border-emerald-brand/35 bg-emerald-brand/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-brand hover:bg-emerald-brand/20 cursor-pointer"
-                            >
-                              {pickupCount > 0
-                                ? `${pickupCount} ${t3(locale, "desk" + (pickupCount > 1 ? "s" : ""), "bureau" + (pickupCount > 1 ? "x" : ""), "مكتب")}`
-                                : t3(locale, "Hub only", "Hub seul", "مركز فقط")}
-                            </button>
-                          ) : (
-                            <span className="font-mono text-[10px] text-muted">
-                              {t3(locale, "Home only", "Domicile", "منزل فقط")}
-                            </span>
-                          )}
-                        </td>
-                        <td className="p-3 font-mono text-[11px] text-muted whitespace-nowrap">
-                          {w.etaDays.endsWith("h") ? w.etaDays : `${w.etaDays}d`}
-                        </td>
-                        <td className="p-3 font-mono text-[10px] text-muted whitespace-nowrap">
-                          {w.fromHighlight
-                            ? t3(locale, "Official", "Officiel", "رسمي")
-                            : t3(locale, "Regional", "Régional", "جهوي")}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+            <div className="rounded-2xl border border-hairline bg-elevated p-5 space-y-4">
+              <div>
+                <h2 className="font-display text-sm sm:text-base font-bold">
+                  {t3(locale, "Console Preferences", "Préférences Console", "تفضيلات لوحة التحكم")}
+                </h2>
+                <p className="text-xs text-muted mt-0.5">
+                  {t3(
+                    locale,
+                    "Switch language, appearance, or lock your session.",
+                    "Changez la langue, le thème ou verrouillez la session.",
+                    "بدّل اللغة أو المظهر أو اقفل الجلسة الحالية."
+                  )}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <LanguageSwitcher locale={locale} variant="pills" />
+                <button
+                  type="button"
+                  onClick={(e) => switchThemeSmooth(toggleTheme, e)}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-hairline bg-surface/75 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink hover:border-emerald-brand transition-colors cursor-pointer"
+                >
+                  {theme === "light" ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+                  <span>{theme === "light" ? t3(locale, "Dark", "Sombre", "داكن") : t3(locale, "Light", "Clair", "فاتح")}</span>
+                </button>
+                <Button type="button" variant="outline" size="sm" onClick={handleLock}>
+                  <Lock className="h-3.5 w-3.5" />
+                  <span>{t3(locale, "Lock Console", "Verrouiller", "قفل الجلسة")}</span>
+                </Button>
+              </div>
             </div>
           </div>
 
-          {/* Searchable Directory of All 80 Official ZR Express Offices */}
-          <AnimatePresence>
-            {showDesksDirectory && (
-              <motion.div
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                className="rounded-2xl border border-emerald-brand/35 bg-elevated p-4 sm:p-5 space-y-4"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h3 className="font-display text-sm sm:text-base font-bold text-ink">
-                      {t3(
-                        locale,
-                        `Official ZR Express Desks (${filteredDesks.length}/${ZR_DESKS.length})`,
-                        `Bureaux Officiels ZR Express (${filteredDesks.length}/${ZR_DESKS.length})`,
-                        `مكاتب ZR Express الرسمية (${filteredDesks.length}/${ZR_DESKS.length})`
-                      )}
-                    </h3>
-                    <p className="text-[11px] text-muted">
-                      {t3(
-                        locale,
-                        `Support: ${ZR_SERVICE_RULES.supportPhone} • 40 sorting centers & 40 pickup offices`,
-                        `Support : ${ZR_SERVICE_RULES.supportPhone} • 40 centres de tri & 40 bureaux`,
-                        `الدعم: ${ZR_SERVICE_RULES.supportPhone} • 40 مركز فرز و40 مكتب`
-                      )}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 w-full sm:w-auto">
-                    <input
-                      type="text"
-                      value={deskSearch}
-                      onChange={(e) => setDeskSearch(e.target.value)}
-                      placeholder={t3(locale, "Search hub, wilaya, phone...", "Chercher bureau, wilaya, tél...", "بحث باسم المكتب أو الولاية...")}
-                      className="flex-1 sm:w-64 rounded-xl border border-hairline bg-surface px-3 py-2 text-xs focus:border-emerald-brand focus:outline-none"
-                    />
-                    {deskSearch && (
-                      <Button type="button" variant="outline" size="sm" onClick={() => setDeskSearch("")}>
-                        <X className="h-3.5 w-3.5" />
-                      </Button>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 max-h-[420px] overflow-y-auto pe-1">
-                  {filteredDesks.map((d) => (
-                    <div
-                      key={d.id}
-                      className="rounded-xl border border-hairline bg-surface/60 p-3 space-y-1.5 text-xs"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="font-semibold text-ink truncate">
-                            {locale === "ar" ? d.nameAr : d.name}
-                          </p>
-                          <p className="font-mono text-[10px] text-muted">
-                            {d.wilayaCode} • {d.commune}
-                          </p>
-                        </div>
-                        <Badge variant={d.pickup ? "emerald" : "outline"}>
-                          {d.type === "centre_de_tri"
-                            ? t3(locale, "HUB", "TRI", "فرز")
-                            : d.pickup
-                              ? t3(locale, "DESK", "BUREAU", "مكتب")
-                              : t3(locale, "NO PICKUP", "SANS RETRAIT", "بدون استلام")}
-                        </Badge>
-                      </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
-                        {d.phone ? (
-                          <span dir="ltr" className="inline-flex items-center gap-1 font-mono text-muted">
-                            <Phone className="h-3 w-3 text-emerald-brand shrink-0" />
-                            {d.phone}
-                          </span>
-                        ) : (
-                          <span className="font-mono text-[10px] text-muted">-</span>
-                        )}
-                        {d.mapsUrl && (
-                          <a
-                            href={d.mapsUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-emerald-brand hover:underline"
-                          >
-                            <span>{t3(locale, "Map", "Carte", "خريطة")}</span>
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <div className="rounded-2xl border border-hairline bg-elevated p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <h2 className="font-display text-sm sm:text-base font-bold">
+                {t3(locale, "Store Rules & Security", "Règles Boutique & Sécurité", "قواعد المتجر والأمان")}
+              </h2>
+              <p className="text-xs text-muted">
+                {t3(
+                  locale,
+                  "Bundle discount PACK2 (-400 DZD on 2+ pieces) is enforced server-side. Admin sessions use signed HttpOnly cookies.",
+                  "La remise PACK2 (-400 DA dès 2 pièces) est vérifiée côté serveur. Session admin protégée par cookie HttpOnly signé.",
+                  "خصم PACK2 (-400 دج لقطعتين+) محمي على الخادم، وجلسة الإدارة مشفرة بكوكي HttpOnly."
+                )}
+              </p>
+            </div>
+            <Badge variant="emerald">{t3(locale, "SECURED", "SÉCURISÉ", "محمي")}</Badge>
+          </div>
         </Tabs.Content>
       </Tabs.Root>
+        </div>
+
+        {/* Sticky Unsaved Changes Action Bar (Shopify Polaris Pattern) */}
+        <AnimatePresence>
+          {(tariffsDirty || ownerWaDirty) && (
+            <motion.div
+              initial={{ y: 80, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 80, opacity: 0 }}
+              transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+              className="fixed bottom-4 inset-x-4 lg:inset-x-auto lg:end-8 z-40 flex flex-wrap items-center justify-between gap-3 rounded-full border border-emerald-brand/40 bg-canvas/95 backdrop-blur-xl px-4 py-2.5 shadow-2xl"
+            >
+              <span className="font-mono text-[11px] font-semibold text-ink px-1">
+                {t3(locale, "Unsaved changes", "Modifications non enregistrées", "تغييرات غير محفوظة")}
+              </span>
+              <div className="flex items-center gap-2">
+                {tariffsDirty && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      if (tariffsSnapshotRef.current) {
+                        hydrateConfig({ wilayas: tariffsSnapshotRef.current });
+                        tariffsSnapshotRef.current = null;
+                      }
+                      setTariffsDirty(false);
+                      flashBanner(t3(locale, "Changes discarded", "Modifications annulées", "تم التراجع عن التغييرات"));
+                    }}
+                  >
+                    <Undo2 className="h-3.5 w-3.5" />
+                    <span>{t3(locale, "Discard", "Annuler", "تراجع")}</span>
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="emerald"
+                  size="sm"
+                  onClick={() => {
+                    syncConfigToServer();
+                    tariffsSnapshotRef.current = null;
+                    setTariffsDirty(false);
+                    setOwnerWaDirty(false);
+                    flashBanner(t3(locale, "All changes saved", "Toutes les modifications enregistrées", "تم حفظ جميع التغييرات"));
+                  }}
+                >
+                  <Save className="h-3.5 w-3.5" />
+                  <span>{t3(locale, "Save Changes", "Enregistrer", "حفظ التغييرات")}</span>
+                </Button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
