@@ -395,7 +395,7 @@ export async function POST(req: Request) {
     customerName,
     phone: cleanPhone,
     wilayaCode: matchedWilaya.code,
-    wilayaName: cleanText(payload.wilayaName, 60) || matchedWilaya.nameFr,
+    wilayaName: matchedWilaya.nameFr,
     commune,
     deliveryMode: effectiveMode,
     shippingDzd,
@@ -414,13 +414,16 @@ export async function POST(req: Request) {
     notifyTelegram(order),
   ]);
 
-  return NextResponse.json({
-    ok: true,
-    orderId: order.id,
-    phone: cleanPhone,
-    status: order.status,
-    order,
-  });
+  return NextResponse.json(
+    {
+      ok: true,
+      orderId: order.id,
+      phone: cleanPhone,
+      status: order.status,
+      order,
+    },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }
 
 export async function PATCH(req: Request) {
@@ -479,13 +482,13 @@ export async function PATCH(req: Request) {
     ...(body.deliveryMode ? { deliveryMode: body.deliveryMode } : {}),
     ...(cleanItems && cleanItems.length > 0 ? { items: cleanItems } : {}),
     ...(body.subtotalDzd !== undefined && Number.isFinite(subtotalNum)
-      ? { subtotalDzd: Math.max(0, Math.round(subtotalNum)) }
+      ? { subtotalDzd: Math.min(5_000_000, Math.max(0, Math.round(subtotalNum))) }
       : {}),
     ...(body.discountDzd !== undefined && Number.isFinite(discountNum)
-      ? { discountDzd: Math.max(0, Math.round(discountNum)) }
+      ? { discountDzd: Math.min(5_000_000, Math.max(0, Math.round(discountNum))) }
       : {}),
     ...(body.totalDzd !== undefined && Number.isFinite(totalNum)
-      ? { totalDzd: Math.max(0, Math.round(totalNum)) }
+      ? { totalDzd: Math.min(5_000_000, Math.max(0, Math.round(totalNum))) }
       : {}),
   });
 

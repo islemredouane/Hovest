@@ -73,23 +73,24 @@ export function verifyAdminSessionToken(token: string | undefined): boolean {
   }
 }
 
-/** Verifies admin privileges via signed HttpOnly session cookie or x-admin-pin header. */
-export async function isAuthorizedAdmin(req: Request): Promise<boolean> {
-  const pin = getAdminPin();
-  if (!pin) return false;
-  const headerPin = req.headers.get("x-admin-pin")?.trim();
-  if (headerPin && timingSafeMatch(headerPin, pin)) return true;
-
+/** Verifies admin privileges strictly via signed HttpOnly HMAC-SHA256 session cookie. */
+export async function isAuthorizedAdmin(req?: Request): Promise<boolean> {
+  void req;
+  if (!getAdminPin()) return false;
   const jar = await cookies();
   const token = jar.get(ADMIN_COOKIE_NAME)?.value;
   return verifyAdminSessionToken(token);
 }
 
-/** Basic CSRF origin guard for browser-originating state mutations. */
+/** CSRF origin & Sec-Fetch-Site guard for browser-originating state mutations. */
 export function isSameOriginRequest(req: Request): boolean {
+  const fetchSite = req.headers.get("sec-fetch-site")?.toLowerCase();
+  if (fetchSite === "cross-site") return false;
+
   const origin = req.headers.get("origin");
   if (!origin) return true; // Non-browser / server-to-server requests without Origin
-  const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  const rawHost = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  const host = rawHost?.split(",")[0]?.trim();
   if (!host) return false;
   try {
     const originHost = new URL(origin).host;

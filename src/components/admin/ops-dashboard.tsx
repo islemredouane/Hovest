@@ -144,6 +144,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
 
   const vipLeads = useHovestStore((s) => s.vipLeads);
   const setVipLeads = useHovestStore((s) => s.setVipLeads);
+  const clearPrivateData = useHovestStore((s) => s.clearPrivateData);
   const pollVotes = useHovestStore((s) => s.pollVotes);
   const setPollVotes = useHovestStore((s) => s.setPollVotes);
 
@@ -255,6 +256,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
     })
       .then((res) => {
         if (res.status === 401) {
+          clearPrivateData();
           setAuthed(false);
           setPinError(
             t3(
@@ -310,10 +312,11 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
       const [ordersRes, vipRes, cfgRes, pollRes] = await Promise.all([
         fetch("/api/orders", { cache: "no-store" }),
         fetch("/api/vip", { cache: "no-store" }),
-        fetch("/api/store-config", { cache: "no-store" }),
+        fetch("/api/store-config?scope=admin", { cache: "no-store" }),
         fetch("/api/poll", { cache: "no-store" }),
       ]);
-      if (ordersRes.status === 401 || vipRes.status === 401) {
+      if (ordersRes.status === 401 || vipRes.status === 401 || cfgRes.status === 401) {
+        clearPrivateData();
         setAuthed(false);
         setPinError(
           t3(
@@ -386,6 +389,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
 
   const handleLock = async () => {
     await fetch("/api/admin/auth", { method: "DELETE" });
+    clearPrivateData();
     setAuthed(false);
   };
 
@@ -418,6 +422,7 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
       body: JSON.stringify({ orderId, ...cleanPatch }),
     }).catch(() => null);
     if (patchRes?.status === 401) {
+      clearPrivateData();
       setAuthed(false);
       setPinError(
         t3(
@@ -521,8 +526,12 @@ export function OpsDashboard({ locale }: { locale: Locale }) {
   }, [deskSearch]);
 
   const exportCsv = () => {
-    const csvCell = (val: string | number) =>
-      `"${String(val).replace(/"/g, '""')}"`;
+    // Neutralize Excel/Sheets formula injection (=, +, -, @, tab, CR) before RFC-4180 quoting
+    const csvCell = (val: string | number) => {
+      const str = String(val);
+      const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
     const header =
       "OrderID,Date,Customer,Phone,WilayaCode,Wilaya,Commune,Mode,TotalQty,ShippingDZD,DiscountDZD,TotalDZD,TrackingZR,Status,Items\n";
     const rows = orders

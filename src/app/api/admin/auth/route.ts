@@ -67,9 +67,13 @@ export async function POST(req: Request) {
 
   const isHttps =
     req.url.startsWith("https://") ||
-    req.headers.get("x-forwarded-proto") === "https";
+    req.headers.get("x-forwarded-proto") === "https" ||
+    process.env.VERCEL === "1";
 
-  const res = NextResponse.json({ ok: true });
+  const res = NextResponse.json(
+    { ok: true },
+    { headers: { "Cache-Control": "no-store" } }
+  );
   res.cookies.set(ADMIN_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
@@ -84,7 +88,10 @@ export async function DELETE(req: Request) {
   if (!isSameOriginRequest(req)) {
     return NextResponse.json({ ok: false, error: "Origine non autorisée." }, { status: 403 });
   }
-  const res = NextResponse.json({ ok: true });
+  const res = NextResponse.json(
+    { ok: true },
+    { headers: { "Cache-Control": "no-store" } }
+  );
   res.cookies.delete(ADMIN_COOKIE_NAME);
   return res;
 }

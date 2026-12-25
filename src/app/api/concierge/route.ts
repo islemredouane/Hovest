@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import { BOXY_HOODIE_MEASUREMENTS, type GarmentSize } from "@/data/catalog";
 import { getWilayaLabel, WILAYA_RATES } from "@/data/wilayas";
 import { isValidLocale, type Locale } from "@/lib/i18n/config";
-import { parseJsonBody } from "@/lib/server/admin-auth";
+import { isSameOriginRequest, parseJsonBody } from "@/lib/server/admin-auth";
+import { checkRateLimit, getClientIp } from "@/lib/server/rate-limit";
+
+const CONCIERGE_MAX_REQUESTS = 40;
+const CONCIERGE_WINDOW_MS = 5 * 60 * 1000;
 
 interface ConciergeRequest {
   heightCm?: number;
@@ -25,6 +29,20 @@ function computeSize(height: number, weight: number, extra: boolean): GarmentSiz
 }
 
 export async function POST(req: Request) {
+  if (!isSameOriginRequest(req)) {
+    return NextResponse.json({ error: "Forbidden origin." }, { status: 403 });
+  }
+  const rate = checkRateLimit(
+    `concierge:${getClientIp(req)}`,
+    CONCIERGE_MAX_REQUESTS,
+    CONCIERGE_WINDOW_MS
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Please try again shortly." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
+    );
+  }
   const body = await parseJsonBody<ConciergeRequest>(req);
   if (!body) {
     return NextResponse.json({ error: "Invalid JSON request." }, { status: 400 });

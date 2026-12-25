@@ -78,5 +78,8 @@ export async function POST(req: Request) {
   };
 
   await saveVipLeadToDb(lead);
-  return NextResponse.json({ ok: true, lead });
+  return NextResponse.json(
+    { ok: true, lead },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }

@@ -153,6 +153,7 @@ interface HovestState {
   vipLeads: VipLead[];
   setVipLeads: (leads: VipLead[]) => void;
   addVipLead: (lead: VipLead) => void;
+  clearPrivateData: () => void;
 
   pollVotes: Record<string, number>;
   userPollChoice: string | null;
@@ -478,6 +479,7 @@ export const useHovestStore = create<HovestState>()(
             ),
           ],
         })),
+      clearPrivateData: () => set({ orders: [], vipLeads: [] }),
 
       pollVotes: { A: 37, B: 14, C: 19, D: 45 },
       userPollChoice: null,
@@ -544,6 +546,9 @@ export const useHovestStore = create<HovestState>()(
         return {
           ...currentState,
           ...persisted,
+          // Never rehydrate privileged admin datasets from localStorage
+          orders: [],
+          vipLeads: [],
           categories: mergeCategories(persisted.categories),
           products: migratedProducts,
           wilayas: mergeWilayaRates(persisted.wilayas),
@@ -556,9 +561,6 @@ export const useHovestStore = create<HovestState>()(
         products: state.products,
         wilayas: state.wilayas,
         ownerWhatsApp: state.ownerWhatsApp,
-        orders: state.orders,
-        promoCodes: state.promoCodes,
-        vipLeads: state.vipLeads,
         pollVotes: state.pollVotes,
         userPollChoice: state.userPollChoice,
         savedCustomer: state.savedCustomer,

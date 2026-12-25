@@ -188,10 +188,50 @@ function sanitizePromoCodes(val: unknown): unknown[] | null {
   return sanitized;
 }
 
-export async function GET() {
+function toPublicStoreConfig(config: StoredStoreConfig | null): StoredStoreConfig | null {
+  if (!config) return null;
+  const publicPromos = Array.isArray(config.promoCodes)
+    ? config.promoCodes
+        .filter(
+          (p): p is Record<string, unknown> =>
+            Boolean(p && typeof p === "object" && (p as Record<string, unknown>).active === true)
+        )
+        .map((p) => ({
+          code: p.code,
+          discountType: p.discountType,
+          value: p.value,
+          active: true,
+          usageCount: 0,
+        }))
+    : undefined;
+  return {
+    ...(config.categories !== undefined ? { categories: config.categories } : {}),
+    ...(config.products !== undefined ? { products: config.products } : {}),
+    ...(config.wilayas !== undefined ? { wilayas: config.wilayas } : {}),
+    ...(publicPromos !== undefined ? { promoCodes: publicPromos } : {}),
+    ...(config.ownerWhatsApp !== undefined ? { ownerWhatsApp: config.ownerWhatsApp } : {}),
+  };
+}
+
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  if (url.searchParams.get("scope") === "admin") {
+    if (!(await isAuthorizedAdmin(req))) {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+    const config = await getStoreConfigFromDb();
+    return NextResponse.json(
+      { ok: true, config },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   const config = await getStoreConfigFromDb();
   return NextResponse.json(
-    { ok: true, config },
+    { ok: true, config: toPublicStoreConfig(config) },
     {
       headers: {
         "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120",
