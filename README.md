@@ -148,10 +148,10 @@
     <td width="50%" valign="top">
       <h3>Backend, Security & Persistence</h3>
       <ul>
-        <li><strong>Signed Admin Sessions (Fail-Closed):</strong> HMAC-SHA256 <code>HttpOnly</code> session cookies (<code>admin-auth.ts</code>) with timing-safe SHA-256 PIN comparison, same-origin CSRF checks, and production fail-closed protection when <code>HOVEST_ADMIN_PIN</code> is unset.</li>
-        <li><strong>Strict Config & Input Validation:</strong> Category slug sanitization (blocking reserved/prototype-pollution IDs), in-use deletion guards, safe image URL checks (<code>/</code> or <code>https://</code> only), hex swatch validation, and server-side order size snapping.</li>
-        <li><strong>API Rate Limiting:</strong> Sliding-window protection (<code>rate-limit.ts</code>) across checkout orders, concierge queries, polls, VIP signups, and auth attempts.</li>
-        <li><strong>Server-Derived Pricing:</strong> Order totals, wilaya shipping fees, and promo discounts verified server-side on <code>POST /api/orders</code>.</li>
+        <li><strong>Cookie-Only Admin Sessions (Fail-Closed):</strong> Signed HMAC-SHA256 <code>HttpOnly</code> session cookies (<code>admin-auth.ts</code>, no header-PIN bypass) with timing-safe SHA-256 PIN verification, <code>Sec-Fetch-Site</code> + same-origin CSRF checks (including multi-value <code>x-forwarded-host</code>), <code>Cache-Control: no-store</code> on sensitive endpoints, and production fail-closed protection when <code>HOVEST_ADMIN_PIN</code> is unset.</li>
+        <li><strong>Strict Config & Client-Privacy Guards:</strong> Category slug sanitization (blocking reserved/prototype-pollution IDs), in-use deletion guards, safe image URL checks (<code>/</code> or <code>https://</code> only), hex swatch validation, server-side order size snapping, and zero <code>localStorage</code> persistence for <code>orders</code>, <code>vipLeads</code>, and <code>promoCodes</code> (cleared on Lock or <code>401</code>).</li>
+        <li><strong>API Rate Limiting:</strong> Sliding-window protection (<code>rate-limit.ts</code>) across checkout orders, concierge queries (<code>40/5m</code>), polls, VIP signups, and auth attempts (<code>5/15m</code>).</li>
+        <li><strong>Server-Derived Pricing:</strong> Order totals, wilaya shipping fees, canonical <code>wilayaName</code>, and promo discounts verified server-side on <code>POST /api/orders</code>.</li>
         <li><strong>Atomic Storage + Cloud Ready:</strong> Local atomic persistence with optional Supabase sync and Telegram bot order alerts.</li>
       </ul>
     </td>
@@ -161,7 +161,7 @@
         <li><strong>Dynamic Edge OG & Twitter Cards:</strong> Bespoke <code>1200×630</code> PNG cards generated per route, locale, and product slug via <code>next/og</code>.</li>
         <li><strong>Trilingual Hreflang Alternates:</strong> Canonical URLs & <code>en-DZ</code>, <code>fr-DZ</code>, <code>ar-DZ</code> alternate tags across every indexable route.</li>
         <li><strong>AI Engine Optimization (AEO):</strong> Structured <code>public/llms.txt</code> manifesto + JSON-LD <code>Organization</code>, <code>Product</code>, and <code>BreadcrumbList</code> schemas.</li>
-        <li><strong>Zero-Leak Public UI:</strong> Admin routes are excluded from public storefront navigation, isolated from storefront chrome via <code>StorefrontChrome</code>, marked <code>noindex, nofollow</code>, and disallowed in <code>robots.ts</code>.</li>
+        <li><strong>Zero-Leak Public UI:</strong> Admin routes are excluded from public storefront navigation, isolated from storefront chrome via <code>StorefrontChrome</code>, marked <code>noindex, nofollow</code>, and disallowed in <code>robots.ts</code> alongside <code>/*/checkout</code>, <code>/*/track</code>, and <code>/api/</code>.</li>
       </ul>
     </td>
   </tr>
@@ -176,8 +176,8 @@
 The private operations dashboard (`/[locale]/admin` → `OpsDashboard`) runs inside an **isolated app shell** (`StorefrontChrome` strips the public navbar, marketing footer, VIP signup form, Bag drawer, Fit Finder, Command Search, and scroll rail) with `noindex, nofollow` metadata. On desktop it uses a collapsible left sidebar (`240px` ↔ `72px` icon rail) and on mobile an RTL-aware slide-over navigation drawer, paired with a contextual sticky top bar and a Shopify-style **Sticky Unsaved Changes Bar** (`Discard` / `Save Changes`).
 
 ### Authentication & Security Model
-1. **Isolated PIN Gate (`POST /api/admin/auth`):** Centered lock screen (no exposed PIN hints) validating the owner PIN via SHA-256 `timingSafeEqual` (`admin-auth.ts`), same-origin CSRF checks, rate limiting (`5` attempts per `15` minutes per IP), and failing closed with `503` in production if `HOVEST_ADMIN_PIN` is unset.
-2. **Signed `HttpOnly` Cookie (`hovest_admin_session`):** Issues a 7-day HMAC-SHA256 signed session token so the raw PIN is never stored in browser storage or cookies.
+1. **Isolated PIN Gate (`POST /api/admin/auth`):** Centered lock screen (no exposed PIN hints) validating the owner PIN via SHA-256 `timingSafeEqual` (`admin-auth.ts`), `Sec-Fetch-Site` + same-origin CSRF checks, rate limiting (`5` attempts per `15` minutes per IP), and failing closed with `503` in production if `HOVEST_ADMIN_PIN` is unset.
+2. **Signed `HttpOnly` Cookie (`hovest_admin_session`):** Issues a 7-day HMAC-SHA256 signed session token (cookie-only, no `x-admin-pin` header fallback, `Cache-Control: no-store`). Raw PINs and privileged admin datasets (`orders`, `vipLeads`, `promoCodes`) are never persisted in browser storage and are cleared via `clearPrivateData()` on Lock or `401`.
 
 <div align="center">
   <img src=".github/assets/screen-admin-studio.webp" alt="HOVEST Isolated Shopify-Style Admin Console Overview with Sample Orders" width="100%" />
@@ -200,7 +200,7 @@ The private operations dashboard (`/[locale]/admin` → `OpsDashboard`) runs ins
 | Section | Operational Capabilities |
 | :--- | :--- |
 | **1. Overview** | Actionable KPI cards (*Needs Confirmation*, *Confirmation Rate*, *Active COD Revenue*, *Sold-Out Colors*), quick-action shortcuts, **Urgent Call Queue** (1-tap phone call & WhatsApp confirmation), and **Top Wilayas** ranking. |
-| **2. Orders** | Search by name/phone/wilaya/`HV-` code, 5-stage status transitions (`To Confirm` → `Confirmed` → `Packed` → `ZR Express` → `Delivered` / `Cancelled`), inline tracking code & note editing, manual Instagram/WhatsApp order entry, 1-click WhatsApp confirmation message, and **ZR Express CSV export**. |
+| **2. Orders** | Search by name/phone/wilaya/`HV-` code, 5-stage status transitions (`To Confirm` → `Confirmed` → `Packed` → `ZR Express` → `Delivered` / `Cancelled`), inline tracking code & note editing, manual Instagram/WhatsApp order entry, 1-click WhatsApp confirmation message, and **ZR Express CSV export** with formula-injection sanitization (`=`, `+`, `-`, `@`, tab, CR). |
 | **3. Catalog** | Search & category filter, **New Piece** builder with 15 studio preset swatches + custom EN/FR/AR colorways (color picker, hex validation, image URL, default swatch, GSM & collection), inline price edits, `active` vs `archive` toggle, per-colorway stock toggle + quick `+` colorway add, and 2-step **Delete Piece** confirmation. |
 | **4. Categories** | Full EN/FR/AR category CRUD (up to `40` categories) with per-category sizing mode (`apparel` `S-XL`, `one-size`, `dimensions`), live storefront sync, and in-use deletion guards. |
 | **5. Promos** | Create fixed-amount (`DZD`) or percentage (`%`) promo codes and toggle active campaigns in real time. |
@@ -212,12 +212,12 @@ The private operations dashboard (`/[locale]/admin` → `OpsDashboard`) runs ins
 
 | Endpoint | Methods | Purpose |
 | :--- | :--- | :--- |
-| `/api/admin/auth` | `GET`, `POST`, `DELETE` | Check session status, unlock via PIN (`HttpOnly` HMAC cookie, fail-closed in prod), and lock/logout. |
-| `/api/orders` | `GET`, `POST`, `PATCH` | Phone/code order lookup (public), server-priced COD order creation with `ONE_SIZE` & valid-size snapping + Telegram alert, and admin pipeline updates. |
-| `/api/store-config` | `GET`, `PATCH` | Public hydration of live categories/catalog/wilayas/promos and hardened admin persistence (slug, hex, image URL & orphan-category checks). |
-| `/api/concierge` | `POST` | Server-side boxy hoodie sizing recommendation (`S`–`XL`) + wilaya ZR Express fee & ETA trace. |
+| `/api/admin/auth` | `GET`, `POST`, `DELETE` | Check session status, unlock via PIN (cookie-only `HttpOnly` HMAC, `no-store`, fail-closed in prod), and lock/logout. |
+| `/api/orders` | `GET`, `POST`, `PATCH` | Phone/code order lookup (public), server-priced COD order creation (`no-store`, canonical `wilayaName`, `ONE_SIZE` & valid-size snapping, Telegram alert), and admin pipeline updates (`0–5,000,000 DZD` bounds, `no-store`). |
+| `/api/store-config` | `GET`, `PATCH` | Public `GET` returns live categories/catalog/wilayas and active promos only (`usageCount: 0`, `s-maxage=30`); authenticated `GET ?scope=admin` returns full config (`no-store`); hardened admin `PATCH` (slug, hex, image URL & orphan-category checks). |
+| `/api/concierge` | `POST` | Same-origin, rate-limited (`40/5m`) server-side boxy hoodie sizing recommendation (`S`–`XL`) + wilaya ZR Express fee & ETA trace. |
 | `/api/poll` | `GET`, `POST` | Community next-colorway vote tally and rate-limited vote switching. |
-| `/api/vip` | `GET`, `POST` | VIP & restock contact capture (public) and admin lead retrieval. |
+| `/api/vip` | `GET`, `POST` | VIP & restock contact capture (public, `no-store`) and authenticated admin lead retrieval. |
 
 ---
 
@@ -297,7 +297,7 @@ Every shareable route generates its own `1200×630` PNG social card via `src/lib
 
 | Route Pattern | Open Graph & Twitter Files | Card Focus |
 | :--- | :--- | :--- |
-| `/` & `/[locale]` | `src/app/opengraph-image.tsx` • `src/app/[locale]/opengraph-image.tsx` | Localized flagship banner (`URBAN LEGACY` + `NEW PERSON`) |
+| `/` & `/[locale]` | `src/app/opengraph-image.tsx` & `twitter-image.tsx` • `src/app/[locale]/opengraph-image.tsx` & `twitter-image.tsx` | Localized flagship banner (`URBAN LEGACY` + `NEW PERSON`) |
 | `/[locale]/drops` | `src/app/[locale]/drops/opengraph-image.tsx` & `twitter-image.tsx` | Active FW26/27 Drops (`340 GSM` • `15 Colorways` • `69 Wilayas`) |
 | `/[locale]/archive` | `src/app/[locale]/archive/opengraph-image.tsx` & `twitter-image.tsx` | Studio Editions `2025–SS26` gallery card |
 | `/[locale]/lookbook` | `src/app/[locale]/lookbook/opengraph-image.tsx` & `twitter-image.tsx` | Oran Studio Lookbook editorial spread |
